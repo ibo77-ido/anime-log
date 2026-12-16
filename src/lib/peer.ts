@@ -28,11 +28,16 @@ export type PeerPhase =
   | 'waiting'
   | 'joining'
   | 'connecting'
+  | 'files'
   | 'exchanging'
   | 'merging'
   | 'verifying'
   | 'done'
   | 'error'
+
+export type PeerMode = 'library' | 'files'
+export interface PeerFile { name: string; bytes: number; base64: string }
+export const MAX_PEER_FILE_BYTES = 8 * 1024 * 1024
 
 export interface PeerProgress {
   phase: PeerPhase
@@ -72,10 +77,19 @@ export interface PeerInvite {
   url: string
   image: string
   temporary: boolean
+  origin?: string
 }
 
 export function readPeerCode(hash: string): string | null {
-  return /^#peer=(\d{6})$/.exec(hash)?.[1] ?? null
+  return /^#peer=(\d{6})(?:&via=[^&]+)?$/.exec(hash)?.[1] ?? null
+}
+
+export const hostedPwa = import.meta.env.MODE === 'mobile-pwa'
+
+export function readPeerOrigin(hash: string): string | undefined {
+  if (!hostedPwa) return undefined
+  const origin = new URLSearchParams(hash.slice(1)).get('via')
+  return origin && /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/i.test(origin) ? origin : undefined
 }
 
 interface Msg {
@@ -105,10 +119,11 @@ export function peerFingerprint({ works, seasons, logs, graves = [] }: Snapshot)
   return `${content.length}/${hashString(content)}`
 }
 
-async function post(path: string, body: unknown, signal?: AbortSignal): Promise<any> {
+async function post(path: string, body: unknown, signal?: AbortSignal, origin = ''): Promise<any> {
   let res: Response
   try {
-    res = await fetch(path, {
+    res = await fetch(origin + path, {
+      redirect: 'error',
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
@@ -128,9 +143,9 @@ async function post(path: string, body: unknown, signal?: AbortSignal): Promise<
   return json
 }
 
-async function get(path: string, signal?: AbortSignal): Promise<any> {
+async function get(path: string, signal?: AbortSignal, origin = ''): Promise<any> {
   const timeout = AbortSignal.timeout(35_000)
-  const res = await fetch(path, { signal: signal ? AbortSignal.any([signal, timeout]) : timeout })
+  const res = await fetch(origin + path, { redirect: 'error', signal: signal ? AbortSignal.any([signal, timeout]) : timeout })
   let json: any = null
   try {
     json = await res.json()
@@ -158,8 +173,8 @@ function deviceName(): string {
 }
 
 /** 发起：拿到配对码和二维码。不写任何盘。 */
-export async function createRoom(): Promise<PeerRoom> {
-  const json = await post('/api/peer/room', { name: deviceName() })
+export async function createRoom(mode: PeerMode = 'library'): Promise<PeerRoom> {
+  const json = await post('/api/peer/room', { name: deviceName(), mode })
   return {
     code: String(json.code),
     token: String(json.token),
@@ -193,13 +208,14 @@ export async function tunnelState(): Promise<{ wanted: boolean; ready: boolean; 
 }
 
 /** 加入：只带配对码，不需要知道对方在哪——会合服务在同一台电脑上 */
-export async function joinRoom(code: string): Promise<{ token: string; host: string; expiresAt: number }> {
+export async function joinRoom(code: string, origin?: string): Promise<{ token: string; host: string; mode: PeerMode; expiresAt: number }> {
   const clean = code.replace(/\D/g, '').slice(0, 6)
   if (clean.length !== 6) throw new Error('配对码是 6 位数字')
-  const json = await post('/api/peer/join', { code: clean, name: deviceName() })
+  const json = await post('/api/peer/join', { code: clean, name: deviceName() }, undefined, origin)
   return {
     token: String(json.token),
     host: String(json.host || ''),
+    mode: (json.mode === 'files' ? 'files' : 'library') as PeerMode,
     expiresAt: Number(json.expiresAt) || Date.now() + 15 * 60_000,
   }
 }
@@ -215,9 +231,10 @@ export class PeerSession {
   private cursor = 0
   private stopped = false
   private mayHaveChanged = false
+  private fileReceiver?: (file: PeerFile) => void
   private onProgress: (p: PeerProgress) => void
 
-  constructor(token: string, onProgress: (p: PeerProgress) => void) {
+  constructor(token: string, onProgress: (p: PeerProgress) => void, private origin = '') {
     this.token = token
     this.onProgress = onProgress
   }
@@ -227,7 +244,7 @@ export class PeerSession {
   }
 
   private async say(type: string, data: unknown) {
-    await post('/api/peer/say', { token: this.token, type, data }, this.abort.signal)
+    await post('/api/peer/say', { token: this.token, type, data }, this.abort.signal, this.origin)
   }
 
   /** 后台收消息。长轮询挂 20 秒，被 abort 时安静退出 */
@@ -237,6 +254,7 @@ export class PeerSession {
         const json = await get(
           `/api/peer/recv?token=${encodeURIComponent(this.token)}&after=${this.cursor}&wait=20000`,
           this.abort.signal,
+          this.origin,
         )
         if (this.stopped) return
         for (const m of json.messages as Msg[]) {
@@ -245,7 +263,8 @@ export class PeerSession {
             this.fail('对方离开了，这次同步没做完')
             return
           }
-          this.inbox.push(m)
+          if (m.type === 'file' && this.fileReceiver) this.fileReceiver(m.data as PeerFile)
+          else this.inbox.push(m)
         }
       } catch (e: any) {
         if (this.abort.signal.aborted || this.stopped) return
@@ -277,7 +296,19 @@ export class PeerSession {
     return null
   }
 
-  async run(host: boolean, expiresAt: number): Promise<void> {
+  async sendFile(file: File) {
+    if (file.size > MAX_PEER_FILE_BYTES) throw new Error('单个文件最大 8 MiB')
+    const base64 = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onerror = () => reject(new Error('无法读取这个文件'))
+      reader.onload = () => resolve(String(reader.result).split(',', 2)[1] ?? '')
+      reader.readAsDataURL(file)
+    })
+    await this.say('file', { name: file.name, bytes: file.size, base64 })
+  }
+
+  async run(host: boolean, expiresAt: number, receiveFile?: (file: PeerFile) => void): Promise<void> {
+    this.fileReceiver = receiveFile
     void this.pump()
     try {
       if (host) {
@@ -299,7 +330,9 @@ export class PeerSession {
       }
       const approved = await this.waitFor((m) => m.type === 'peer-approved', expiresAt - Date.now())
       if (!approved) return this.fail('等不到确认，配对码已过期')
-      await this.exchange()
+      if (receiveFile) {
+        this.emit({ phase: 'files', message: '已连接，两端都可选择并发送文件。' })
+      } else await this.exchange()
     } catch (e) {
       this.fail(e instanceof Error ? e.message : '读写番库时出错')
     }
@@ -406,6 +439,6 @@ export class PeerSession {
     this.stopped = true
     this.abort.abort()
     this.inbox = []
-    void post('/api/peer/say', { token: this.token, type: notice, data: null }).catch(() => {})
+    void post('/api/peer/say', { token: this.token, type: notice, data: null }, undefined, this.origin).catch(() => {})
   }
 }

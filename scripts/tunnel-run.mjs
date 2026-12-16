@@ -26,10 +26,9 @@ import http from 'node:http'
 import https from 'node:https'
 import os from 'node:os'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import QRCode from 'qrcode'
 
-const APP = path.resolve(fileURLToPath(new URL('..', import.meta.url)))
+const APP = 'F:\\anime-log'
 const PORT = 5273
 // 由 launch-all.mjs 拉起时带 --managed：父进程（启动器）没了就自己退出，
 // 不留孤儿进程占着窗口/轮询。单独运行时不启用，行为与以前一致。

@@ -1272,7 +1272,17 @@ const server = http.createServer(async (req, res) => {
     if (publicPeer && ((url.pathname.startsWith('/api/') && !url.pathname.startsWith('/api/peer/') && url.pathname !== '/api/health') || url.pathname === '/dump.html')) {
       return send(res, 403, { ok: false, error: '此公网入口仅用于设备配对同步' })
     }
-    if (url.pathname.startsWith('/api/')) {
+    const pwaPeer = publicPeer && req.headers.origin === 'https://ibo77-ido.github.io' &&
+      ['/api/peer/join', '/api/peer/say', '/api/peer/recv'].includes(url.pathname)
+    if (pwaPeer) {
+      res.setHeader('Access-Control-Allow-Origin', 'https://ibo77-ido.github.io')
+      res.setHeader('Vary', 'Origin')
+      if (req.method === 'OPTIONS') {
+        res.writeHead(204, { 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Content-Type' })
+        return res.end()
+      }
+    }
+    if (url.pathname.startsWith('/api/') && !pwaPeer) {
       const { origin, host, 'sec-fetch-site': site } = req.headers
       if (site === 'cross-site' || (origin && origin !== `http://${host}` && origin !== `https://${host}`)) {
         return send(res, 403, { ok: false, error: '只允许番账页面调用接口' })
@@ -1362,7 +1372,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (url.pathname === '/api/health') {
-      return send(res, 200, { ok: true, at: Date.now() })
+      return send(res, 200, { ok: true, at: Date.now(), ...(process.env.ANIME_LOG_DESKTOP_INSTANCE ? { desktopInstance: process.env.ANIME_LOG_DESKTOP_INSTANCE } : {}) })
     }
 
     if (url.pathname === '/api/bili/search') {
@@ -1731,7 +1741,7 @@ const server = http.createServer(async (req, res) => {
         })
       }
       const lanAddress = !publicPeer && HOST === '0.0.0.0' && ['/api/peer/room', '/api/peer/invites'].includes(url.pathname) ? lanAddresses()[0] : undefined
-      return await handlePeer(req, res, url, { send, readBody, lanAddress, publicPeer, publicUrl: peerTunnel.url, temporary: peerTunnel.temporary })
+      return await handlePeer(req, res, url, { send, readBody, lanAddress, publicPeer, publicUrl: peerTunnel.url, temporary: peerTunnel.temporary, pwaUrl: process.env.ANIME_LOG_DESKTOP_APP === '1' ? 'https://ibo77-ido.github.io/anime-log/' : undefined })
     }
 
     if (url.pathname === '/api/sync/pull') {
@@ -2009,3 +2019,13 @@ server.listen(PORT, HOST, () => {
     }
   }
 })
+
+// Desktop shutdown closes the public tunnel before terminating its HTTP service.
+function stopService() {
+  peerTunnel.stop()
+  server.close(() => process.exit(0))
+  server.closeAllConnections()
+  setTimeout(() => process.exit(0), 1500).unref()
+}
+process.once('SIGTERM', stopService)
+process.once('SIGINT', stopService)

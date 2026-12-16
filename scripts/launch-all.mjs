@@ -28,9 +28,8 @@ import fs from 'node:fs'
 import http from 'node:http'
 import os from 'node:os'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 
-const APP = path.resolve(fileURLToPath(new URL('..', import.meta.url)))
+const APP = 'F:\\anime-log'
 const PORT = 5273
 
 const children = []

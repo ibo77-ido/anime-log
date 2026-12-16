@@ -25,8 +25,8 @@ const call = async (path, body, opts) => {
   return out
 }
 
-const create = async (name = '电脑') => {
-  const out = await call('/api/peer/room', { name })
+const create = async (name = '电脑', mode = 'library') => {
+  const out = await call('/api/peer/room', { name, mode })
   assert.equal(out.status, 200)
   assert.match(out.body.code, /^\d{6}$/)
   return out.body
@@ -92,6 +92,26 @@ test('先完成的一端不打断另一端核对；双方完成才关闭房间',
   assert.ok(!inbox.body.messages.some((m) => m.type === 'peer-left' || m.type === 'room-closed'))
   assert.equal((await say(guest.token, '__done')).status, 200)
   assert.equal((await recv(guest.token)).status, 404)
+})
+
+test('文件房间按会话模式限制消息，并支持双方传递合法文件', async () => {
+  const host = await create('电脑', 'files')
+  const joined = await call('/api/peer/join', { code: host.code, name: '手机' })
+  const guest = joined.body
+  assert.equal(joined.status, 200)
+  assert.equal(guest.mode, 'files')
+  await say(host.token, '__accept')
+
+  const payload = (name, bytes) => ({ name, bytes: Buffer.byteLength(bytes), base64: Buffer.from(bytes).toString('base64') })
+  const sentByHost = payload('电脑发送.txt', 'desktop to phone')
+  const sentByGuest = payload('手机发送.txt', 'phone to desktop')
+  assert.equal((await say(host.token, 'file', sentByHost)).status, 200)
+  assert.equal((await say(guest.token, 'file', sentByGuest)).status, 200)
+  assert.deepEqual((await recv(guest.token)).body.messages.filter((message) => message.type === 'file').map((message) => message.data), [sentByHost])
+  assert.deepEqual((await recv(host.token)).body.messages.filter((message) => message.type === 'file').map((message) => message.data), [sentByGuest])
+  assert.equal((await say(host.token, 'snap', { works: [] })).status, 409)
+  assert.equal((await say(guest.token, 'file', payload('../private.txt', 'no'))).status, 400)
+  assert.equal((await say(guest.token, 'file', { name: 'oversized.bin', bytes: 8 * 1024 * 1024 + 1, base64: '' })).status, 400)
 })
 
 test('配对码不对时明确报错，不猜一个房间塞进去', async () => {

@@ -9,7 +9,8 @@
  * 只在安全上下文注册（HTTPS 或 localhost）。局域网 http://192.168.x.x
  * 上浏览器根本不给 service worker，这一点没法绕，注册侧会自己跳过。
  */
-const CACHE = 'anime-log-shell-v3'
+const ROOT = new URL(self.registration.scope).pathname
+const CACHE = `anime-log-shell-v4${ROOT === '/' ? '' : ROOT}`
 
 /**
  * 预缓存「入口页 + 它引用的资源」。
@@ -21,7 +22,7 @@ const CACHE = 'anime-log-shell-v3'
 async function cacheShell(cache, res) {
   if (!res.ok) throw new Error('入口页没拿到')
   const html = await res.clone().text()
-  const assets = [...new Set([...html.matchAll(/(?:src|href)="(\/assets\/[^"?#]+\.(?:js|css))"/g)].map((m) => m[1]))]
+  const assets = [...new Set([...html.matchAll(/(?:src|href)="([^"?#]*\/assets\/[^"?#]+\.(?:js|css))"/g)].map((m) => m[1]))]
   if (!assets.some((url) => url.endsWith('.js'))) throw new Error('入口页缺少应用资源')
   const missing = (await Promise.all(assets.map(async (url) => (await cache.match(url)) ? null : url))).filter(Boolean)
   // 新版资源齐备后才换入口；代理的错误页也不能当做脚本或样式缓存。
@@ -34,13 +35,13 @@ async function cacheShell(cache, res) {
     return [url, response]
   }))
   await Promise.all(resources.map(([url, response]) => cache.put(url, response)))
-  await cache.put('/', res)
+  await cache.put(ROOT, res)
 }
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
-      await cacheShell(await caches.open(CACHE), await fetch('/', { cache: 'no-store' }))
+      await cacheShell(await caches.open(CACHE), await fetch(ROOT, { cache: 'no-store' }))
       await self.skipWaiting()
     })(),
   )
@@ -49,13 +50,13 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && /^anime-log-shell-v\d+$/.test(k)).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && (ROOT === '/' ? /^anime-log-shell-v\d+$/.test(k) : k.startsWith('anime-log-shell-') && k.endsWith(ROOT))).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   )
 })
 
 const isAsset = (url) => /\/assets\/[\w.-]+-[\w-]{8}\.(?:js|css)$/.test(url.pathname)
-const shellFiles = new Set(['/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'])
+const shellFiles = new Set(['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'].map(file => ROOT + file))
 
 self.addEventListener('fetch', (event) => {
   const req = event.request
@@ -67,7 +68,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/api/')) return
 
   // 页面导航：network-first，断了才用缓存那份壳
-  if (req.mode === 'navigate' && (url.pathname === '/' || url.pathname === '/index.html')) {
+  if (req.mode === 'navigate' && (url.pathname === ROOT || url.pathname === ROOT + 'index.html')) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE)
       try {
@@ -75,7 +76,7 @@ self.addEventListener('fetch', (event) => {
         await cacheShell(cache, res.clone())
         return res
       } catch {
-        return (await cache.match('/')) ?? Response.error()
+        return (await cache.match(ROOT)) ?? Response.error()
       }
     })())
     return

@@ -82,11 +82,12 @@ function newToken() {
   return randomBytes(24).toString('base64url')
 }
 
-function makeRoom(hostName) {
+function makeRoom(hostName, mode) {
   const code = newCode()
   const hostId = newToken()
   const room = {
     code,
+    mode,
     hostId,
     expiresAt: Date.now() + ROOM_TTL,
     members: new Map([[hostId, { id: hostId, name: String(hostName || '这台设备').slice(0, 40) }]]),
@@ -103,7 +104,7 @@ function makeRoom(hostName) {
   return { room, hostId }
 }
 
-async function invitesOf(room, req, { lanAddress, publicPeer, publicUrl, temporary }) {
+async function invitesOf(room, req, { lanAddress, publicPeer, publicUrl, temporary, pwaUrl }) {
   const origin = originOf(req, lanAddress)
   const lan = publicPeer ? '' : origin
   const wan = publicPeer ? origin : publicUrl || ''
@@ -113,9 +114,10 @@ async function invitesOf(room, req, { lanAddress, publicPeer, publicUrl, tempora
     ...(!wan ? [] : [{ kind: 'public', origin: wan, temporary: temporary || wan.endsWith('.trycloudflare.com') }]),
     ...(!lan || lan === wan ? [] : [{ kind: 'lan', origin: lan, temporary: false }]),
   ].map(async ({ kind, origin, temporary }) => {
-    const url = `${origin}/#peer=${room.code}`
+    const pwa = kind === 'public' && pwaUrl && /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/i.test(origin)
+    const url = pwa ? `${pwaUrl}#peer=${room.code}&via=${encodeURIComponent(origin)}` : `${origin}/#peer=${room.code}`
     const image = await QRCode.toDataURL(url, { margin: 2, width: 320, errorCorrectionLevel: 'M' }).catch(() => '')
-    return { kind, url, image, temporary }
+    return { kind, url, image, temporary, origin }
   }))
   room.invite = { key, result }
   return result
@@ -184,7 +186,7 @@ export async function handlePeer(req, res, url, { send, readBody, ...network }) 
     const body = await readBody(req, 4096)
     sweep()
     if (rooms.size >= MAX_ROOMS) return send(res, 429, { ok: false, error: '配对房间太多，请稍后再试' })
-    const { room, hostId } = makeRoom(body?.name)
+    const { room, hostId } = makeRoom(body?.name, body?.mode === 'files' ? 'files' : 'library')
     const invites = await invitesOf(room, req, network)
     // 顶层 joinUrl/image 明确取公网入口；没有公网时才退回局域网，供开发联调
     const preferred = invites.find((invite) => invite.kind === 'public') ?? invites[0]
@@ -232,6 +234,7 @@ export async function handlePeer(req, res, url, { send, readBody, ...network }) 
       code,
       token: id,
       role: 'guest',
+      mode: room.mode,
       host: host?.name ?? '',
       expiresAt: room.expiresAt,
       members: room.members.size,
@@ -267,8 +270,18 @@ export async function handlePeer(req, res, url, { send, readBody, ...network }) 
       if (room.done.size === MAX_MEMBERS) closeRoom(room)
       return send(res, 200, { ok: true, seq: room.seq })
     }
-    if ((type !== 'snap' && type !== 'sig') || room.done.has(member.id) || room.exchanged >= MAX_EXCHANGE_MESSAGES) {
+    const allowed = room.mode === 'files' ? type === 'file' : type === 'snap' || type === 'sig'
+    if (!allowed || room.done.has(member.id) || room.exchanged >= MAX_EXCHANGE_MESSAGES) {
       return send(res, 409, { ok: false, error: '这次同步不再接收消息' })
+    }
+    if (type === 'file') {
+      const { name, bytes, base64 } = body?.data ?? {}
+      if (typeof name !== 'string' || name.length < 1 || name.length > 255 || /[\x00-\x1f/\\]/.test(name) ||
+          !Number.isSafeInteger(bytes) || bytes < 0 || bytes > 8 * 1024 * 1024 ||
+          typeof base64 !== 'string' || base64.length !== Math.ceil(bytes / 3) * 4 ||
+          !/^[A-Za-z0-9+/]*={0,2}$/.test(base64) || Buffer.from(base64, 'base64').length !== bytes) {
+        return send(res, 400, { ok: false, error: '文件格式不正确，或超过 8 MiB' })
+      }
     }
     room.exchanged += 1
     const seq = push(room, member.id, type, body?.data ?? null)

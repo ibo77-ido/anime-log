@@ -1,0 +1,16 @@
+{
+  "name": "fanzhang-windows",
+  "version": "0.3.0",
+  "private": true,
+  "description": "番账桌面版；AI 番剧助手、局域网与公网设备互传",
+  "main": "main.mjs",
+  "scripts": {
+    "fetch-runtime": "node ../../scripts/fetch-windows-runtime.mjs",
+    "stage": "node ../../scripts/stage-windows.mjs",
+    "dist": "npm run fetch-runtime && node node_modules/electron/install.js && npm run stage && node ../../scripts/build-windows.mjs"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.8.0"
+  }
+}

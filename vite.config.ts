@@ -2,7 +2,8 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'node:path'
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  base: mode === 'mobile-pwa' ? '/anime-log/' : '/',
   plugins: [react()],
   resolve: {
     alias: {
@@ -30,4 +31,4 @@ export default defineConfig({
       '/api': { target: 'http://127.0.0.1:5274', changeOrigin: false, xfwd: true },
     },
   },
-})
+}))

@@ -27,6 +27,9 @@ _frames/
 /style-proposal-*.html
 /shot-pkg-qr.png
 *.zip
+/desktop/windows/.cache/
+/desktop/windows/.stage/
+/desktop/windows/bin/
 
 # local secrets
 .env
@@ -132,3 +135,5 @@ _frames/
 /scripts/verify-verbatim.mjs
 /scripts/verify-wall.mjs
 /scripts/verify-youku-eps.mjs
+
+/desktop/windows/node_modules/

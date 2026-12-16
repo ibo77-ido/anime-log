@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>番账</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icon-192.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <!-- 外部源站首次打开前先把 DNS/TLS 握手做掉；页面本身仍由外站返回 -->
+  <link rel="dns-prefetch" href="//bgm.lat" />
+  <link rel="preconnect" href="https://bgm.lat" />
+  <link rel="dns-prefetch" href="//bgmimg.anibt.net" />
+  <link rel="preconnect" href="https://bgmimg.anibt.net" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="番账" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <script>
+    (function () {
+      try {
+        var m = localStorage.getItem('anime-log-theme') || 'auto';
+        var dark = m === 'dark' || (m === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        var c = dark ? '#131211' : '#faf9f7';
+        var meta = document.createElement('meta');
+        meta.name = 'theme-color';
+        meta.content = c;
+        document.head.appendChild(meta);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

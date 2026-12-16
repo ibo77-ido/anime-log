@@ -1,0 +1,3 @@
+@echo off
+cd /d "%~dp0"
+powershell.exe -NoProfile -Command "$server = ([string][char]34) + (Join-Path $PWD 'server\index.mjs') + ([string][char]34) + ' --resident'; $port = 5273; if ($env:PORT -and (-not [int]::TryParse($env:PORT, [ref]$port) -or $port -lt 1 -or $port -gt 65535)) { throw 'Invalid PORT (expected 1-65535)' }; $ids = @(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue).OwningProcess; foreach ($pidToStop in ($ids | Sort-Object -Unique)) { $p = Get-CimInstance Win32_Process -Filter ('ProcessId = ' + $pidToStop); if ($p.Name -eq 'node.exe' -and $p.CommandLine -and $p.CommandLine.Trim().EndsWith($server, [StringComparison]::OrdinalIgnoreCase)) { Stop-Process -Id $pidToStop -ErrorAction Stop } }"

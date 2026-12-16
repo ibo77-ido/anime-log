@@ -1,0 +1,36 @@
+{
+  "name": "anime-log",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "start": "node scripts/start.mjs",
+    "server": "node server/index.mjs",
+    "prod": "run-server.cmd",
+    "prod:lan": "run-server.cmd --lan",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run && node --test server/assistant.test.mjs server/assistant-cloud-settings.test.mjs server/assistant-research.test.mjs server/bili-timeline.test.mjs server/domestic-schedule.test.mjs server/peer.test.mjs server/peer-tunnel.test.mjs server/bgm-search.test.mjs server/bili-search.test.mjs server/external.test.mjs server/media-type.test.mjs server/youku.test.mjs"
+  },
+  "dependencies": {
+    "dexie": "^4.0.11",
+    "lucide-react": "0.468.0",
+    "opencc-js": "1.4.2",
+    "pinyin-pro": "3.29.5",
+    "qrcode": "^1.5.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "undici": "^8.13.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "fake-indexeddb": "^6.2.8",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,324 @@
+import { useEffect, useRef, useState } from 'react'
+import {
+  createRoom,
+  joinRoom,
+  PeerSession,
+  readPeerCode,
+  roomInvites,
+  tunnelState,
+  type PeerInvite,
+  type PeerPhase,
+  type PeerProgress,
+  type PeerRoom,
+} from '@/lib/peer'
+
+/**
+ * 「设备同步」区块。
+ *
+ * 两台设备各自离线记账，见面时一方发起、另一方加进来，然后互相补齐。
+ * 发起方不是主库：它的库和对方的库地位相同，合并规则里没有任何「以谁为准」。
+ *
+ * 两条入口都做成「不用再点一下」：
+ *   · 扫码进来 —— hash 里带着配对码，挂载即开始，同步、合并、核对一气跑完
+ *   · 手输配对码 —— 满 6 位就自动连，不必再去点「加入」
+ */
+const PHASE_LABEL: Record<PeerPhase, string> = {
+  creating: '正在发起…',
+  waiting: '等待加入',
+  joining: '正在加入…',
+  connecting: '连接中',
+  exchanging: '交换数据',
+  merging: '合并',
+  verifying: '核对',
+  done: '已完成',
+  error: '没成功',
+}
+
+/**
+ * 正式包里的配对二维码固定走 Cloudflare 隧道。
+ *
+ * 局域网二维码在校园网、公司网、酒店 Wi-Fi 下经常打不开；开发环境还要保留
+ * 局域网联调能力，所以只在生产构建里强制 public。
+ */
+const REQUIRE_PUBLIC_QR = !import.meta.env.DEV
+
+export default function PeerSync({ onToast, requested }: { onToast: (message: string) => void; requested?: 'create' | 'join' }) {
+  const [room, setRoom] = useState<PeerRoom | null>(null)
+  const [joinCode, setJoinCode] = useState('')
+  const [wantJoin, setWantJoin] = useState(requested === 'join')
+  useEffect(() => { if (requested) setWantJoin(requested === 'join') }, [requested])
+  const [progress, setProgress] = useState<PeerProgress | null>(null)
+  const [left, setLeft] = useState(0)
+  const [invites, setInvites] = useState<PeerInvite[]>([])
+  const [network, setNetwork] = useState<PeerInvite['kind'] | null>(null)
+  /** 公网入口还没建好：这时候发起只会得到局域网码，先拦一下 */
+  const [noPublicYet, setNoPublicYet] = useState(false)
+  const panel = useRef<HTMLDivElement>(null)
+  const session = useRef<PeerSession | null>(null)
+  const request = useRef<object | null>(null)
+  const lastAttempt = useRef('')
+  const phase = progress?.phase
+  const waitingRoom = !!room && phase === 'waiting'
+
+  const reset = (retryCode = false) => {
+    request.current = null
+    session.current?.stop()
+    session.current = null
+    setRoom(null)
+    setInvites([])
+    setNetwork(null)
+    setProgress(null)
+    if (!retryCode) setJoinCode('')
+    setWantJoin(retryCode)
+    setNoPublicYet(false)
+  }
+
+  /**
+   * 发起前的守门。
+   *
+   * 有公网入口正在建立时，先别让用户拿到局域网码：那张码在校园网、公司网、
+   * 酒店 Wi-Fi 下手机根本连不上（客户端隔离），扫了只会浪费时间。
+   * 等公网就绪再发起，二维码才会是外面能打开的那个 HTTPS 地址。
+   */
+  const beginHost = async () => {
+    const t = await tunnelState()
+    if ((REQUIRE_PUBLIC_QR || t.wanted) && !t.ready) {
+      setNoPublicYet(true)
+      return
+    }
+    setNoPublicYet(false)
+    void start(true)
+  }
+
+  const start = async (host: boolean, codeOverride?: string) => {
+    if (session.current || request.current) return
+    const code = (codeOverride ?? joinCode).replace(/\D/g, '')
+    if (!host && code.length !== 6) { onToast('配对码是 6 位数字'); return }
+    const pending = {}
+    request.current = pending
+    setProgress(host ? { phase: 'creating', message: '正在创建配对码…' } : { phase: 'joining', message: '正在连接…' })
+    try {
+      const r = await (host ? createRoom() : joinRoom(code))
+      const s = new PeerSession(r.token, setProgress)
+      if (request.current !== pending) { s.stop(); return }
+      if ('code' in r) {
+        setRoom(r)
+        setInvites(r.invites ?? [])
+      }
+      session.current = s
+      void s.run(host, r.expiresAt)
+    } catch (e: any) {
+      if (request.current === pending) setProgress({ phase: 'error', message: String(e?.message || e) })
+    } finally {
+      if (request.current === pending) request.current = null
+    }
+  }
+  const takeInvite = useRef<(code: string) => void>(() => {})
+  takeInvite.current = (code) => {
+    if (request.current || (session.current && phase !== 'done' && phase !== 'error')) {
+      onToast('当前同步还在进行，请完成或取消后再扫码。')
+      return
+    }
+    reset()
+    setJoinCode(code)
+    lastAttempt.current = code
+    void start(false, code)
+    panel.current?.scrollIntoView({ block: 'center' })
+  }
+
+  /**
+   * 扫二维码进来的：地址里带 #peer=123456。
+   * 直接开始，不摆输入框、不等人点「加入」——扫码的意义就是不用再操作一次。
+   * 同时听 hashchange：在已经打开的页面里再扫一次，只变 hash 不会重载。
+   */
+  useEffect(() => {
+    const take = () => {
+      const code = readPeerCode(window.location.hash)
+      if (!code) return
+      // 只认一次：把地址栏擦干净，刷新不该再自动连一遍
+      window.history.replaceState(null, '', window.location.pathname + window.location.search)
+      takeInvite.current(code)
+    }
+    // 开发模式的 StrictMode 会立即卸载一次，不能抢先消耗二维码。
+    const initial = window.setTimeout(take, 0)
+    window.addEventListener('hashchange', take)
+    return () => { window.clearTimeout(initial); window.removeEventListener('hashchange', take) }
+  }, [])
+
+  /** 手输配对码：满 6 位自动连，不用再点按钮 */
+  useEffect(() => {
+    if (joinCode.length !== 6) { lastAttempt.current = ''; return }
+    if (progress || session.current || request.current) return
+    if (lastAttempt.current === joinCode) return
+    lastAttempt.current = joinCode
+    void start(false)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [joinCode])
+
+  /** 关掉设置、切到别的 tab 时必须断：否则后台还在长轮询，房间也一直占着 */
+  useEffect(() => () => {
+    request.current = null
+    session.current?.stop()
+    session.current = null
+  }, [])
+
+  // 配对码的有效期倒计时
+  useEffect(() => {
+    if (!room) return
+    const tick = () => setLeft(Math.max(0, Math.ceil((room.expiresAt - Date.now()) / 60_000)))
+    tick()
+    const t = window.setInterval(tick, 5000)
+    return () => window.clearInterval(t)
+  }, [room])
+
+  useEffect(() => {
+    if (!waitingRoom || !room || !room.invites) return
+    const controller = new AbortController()
+    const refresh = () => roomInvites(room.token, AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]))
+      .then((current) => { if (!controller.signal.aborted) setInvites(current) })
+      .catch(() => {})
+    const timer = window.setInterval(() => void refresh(), 5000)
+    return () => { window.clearInterval(timer); controller.abort() }
+  }, [room, waitingRoom])
+
+  const running = !!phase && phase !== 'done' && phase !== 'error'
+  const publicInvite = invites.find((i) => i.kind === 'public') ?? null
+  const devInvite = REQUIRE_PUBLIC_QR ? null : invites.find((i) => i.kind === network) ?? invites[0]
+  const qr = REQUIRE_PUBLIC_QR
+    ? publicInvite
+    : devInvite ?? (room?.invites === undefined ? { image: room?.image, url: room?.joinUrl, kind: 'lan', temporary: false } : null)
+  const busyRun = running && !waitingRoom
+  const canCancel = phase === 'creating' || phase === 'joining' || phase === 'connecting'
+
+  return (
+    <div className="peer-sync" ref={panel}>
+      {!progress && (
+        wantJoin ? (
+          <div className="peer-join">
+            <input
+              className="data-input peer-code-input"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="输入另一台显示的 6 位配对码"
+              value={joinCode}
+              onChange={(e) => setJoinCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              aria-label="六位配对码"
+              data-workflow-control="pair_join"
+            />
+            <button className="data-btn primary" disabled={joinCode.length !== 6} onClick={() => void start(false)}>
+              加入
+            </button>
+            <button className="data-btn" onClick={() => { setWantJoin(false); setJoinCode('') }}>取消</button>
+            <p className="data-sub peer-join-hint">输满 6 位就开始连接，不用再点「加入」。</p>
+          </div>
+        ) : (
+          <>
+            <div className="data-row">
+              <span className="data-label">
+                两台设备互相补齐
+                <i className="data-sub">
+                  各记各的，连接后双向合并。会合服务临时转发番库，不写入服务器文件；两台设备都不是主库。
+                </i>
+              </span>
+              <span className="data-actions">
+                <button className="data-btn primary" data-workflow-control="pair_create" onClick={() => void beginHost()}>发起</button>
+                <button className="data-btn" onClick={() => setWantJoin(true)}>加入</button>
+              </span>
+            </div>
+            {noPublicYet && (
+              <div className="data-row peer-pending" role="status">
+                <span className="data-label">
+                  公网入口还没就绪
+                  <i className="data-sub">
+                    配对二维码固定使用 Cloudflare 隧道，不再生成局域网地址。等窗口出现
+                    「Cloudflare 公网入口已就绪」再点发起；如果一直不出现，检查 cloudflared
+                    是否随包完整，或等几分钟避开 Cloudflare 限流。
+                  </i>
+                </span>
+                <button className="data-btn" onClick={() => void beginHost()}>再试一次</button>
+              </div>
+            )}
+            <p className="data-sub peer-offline-hint">
+              手机要离线重开，请先用固定的 HTTPS 地址在线打开一次。普通局域网 HTTP 地址不能离线重开。
+              公网入口只用于设备配对，不提供在线检索或旧口令备份。
+            </p>
+          </>
+        )
+      )}
+
+      {waitingRoom && room && (
+        <div className="peer-room">
+          <div className="peer-code" aria-label={`配对码 ${room.code}`}>
+            {room.code.split('').map((d, i) => <span key={i}>{d}</span>)}
+          </div>
+          {!REQUIRE_PUBLIC_QR && invites.length > 1 && (
+            <div className="data-actions" aria-label="扫码网络">
+              {invites.map((i) => <button key={i.kind} className={`data-btn${qr?.kind === i.kind ? ' primary' : ''}`}
+                aria-pressed={qr?.kind === i.kind} onClick={() => setNetwork(i.kind)}>{i.kind === 'public' ? '公网' : '局域网'}</button>)}
+            </div>
+          )}
+          {qr?.image
+            ? <img className="peer-qr" src={qr.image} alt={qr.kind === 'public' ? '公网配对二维码' : '局域网配对二维码'} />
+            : null}
+          {qr?.url && <span className="data-sub" style={{ overflowWrap: 'anywhere' }}>{new URL(qr.url).host}</span>}
+          {qr?.temporary && <p className="data-sub">临时公网地址重开可能变化。手机已有番库时，优先在平时使用的地址输入配对码。</p>}
+          <p className="data-sub">
+            {qr?.image
+              ? '另一台设备扫码即可，连上后自动开始。若它平时用的是别的地址，请在原地址手输上面的配对码，避免打开另一份本地库。'
+              /* 正式包只出 Cloudflare 二维码；没有公网就不给局域网码，避免扫了打不开。 */
+              : REQUIRE_PUBLIC_QR
+                ? '没有生成公网二维码：Cloudflare 公网入口未就绪。请用「启动番账.bat」并等窗口出现「Cloudflare 公网入口已就绪」；「仅本机」模式不会生成二维码。'
+                : '没有生成二维码：这个番账只对本机开放，别的设备连不进来。想用手机连，请关掉后用启动番账.bat 重新启动，再点发起。'}
+          </p>
+          <p className="data-sub peer-expire">配对码还有约 {left} 分钟有效 · 对方加入后自动开始，不需要再确认</p>
+          <button className="data-btn" onClick={() => reset()}>取消</button>
+        </div>
+      )}
+
+      {busyRun && (
+        <div className="peer-run" role="status">
+          <span className="peer-phase">{PHASE_LABEL[phase]}</span>
+          <span className="peer-note">{progress?.message}</span>
+          {canCancel && (
+            <span className="data-actions">
+              <button className="data-btn" onClick={() => reset()}>取消</button>
+            </span>
+          )}
+        </div>
+      )}
+
+      {phase === 'done' && (
+        <div className={progress?.verified ? 'peer-done' : 'peer-done peer-warn'} role="status">
+          <b>{progress?.verified ? '两端已经一致' : '合并完成，有差异被保留'}</b>
+          <span>{progress?.message}</span>
+          {typeof progress?.before === 'number' && typeof progress?.after === 'number' && (
+            <i className="data-sub">本设备在库作品：{progress.before} 部 → {progress.after} 部</i>
+          )}
+          {!!progress?.result?.conflicts && (
+            <i className="data-sub">
+              检测到一边删除、另一边随后编辑的记录，建议检查两边的记录再决定保留哪一份。
+            </i>
+          )}
+          {progress?.verified && <i className="data-sub">本地回收站保留的副本不算作差异。</i>}
+          {!progress?.verified && (
+            <i className="data-sub">
+              请检查两边的记录或重新同步；未确认一致前，请保留两份本地库。
+            </i>
+          )}
+          <button className="data-btn" onClick={() => reset()}>完成</button>
+        </div>
+      )}
+
+      {phase === 'error' && (
+        <div className="peer-done peer-warn" role="alert">
+          <b>这次没同步成</b>
+          <span>{progress?.message}</span>
+          <i className="data-sub">{progress?.mayHaveChanged
+            ? '至少一台设备可能已写入部分结果，重新同步会继续比对。'
+            : '本次尚未发送这台设备的番库，可以重新配对。'}</i>
+          <button className="data-btn" onClick={() => reset(!!joinCode)}>{joinCode ? '返回配对' : '知道了'}</button>
+        </div>
+      )}
+    </div>
+  )
+}

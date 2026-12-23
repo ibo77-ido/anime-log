@@ -1,6 +1,7 @@
 import { db } from '@/db'
 import { saveAutoRegion } from '@/lib/backfillRegion'
-import { detailPath, sourceIdOf, sourceOf } from '@/lib/source'
+import { canRefreshLinkedSeason, refreshLinkedSeason } from '@/lib/seasonDetails'
+import { sourceIdOf, sourceOf } from '@/lib/source'
 import type { Region, Season } from '@/types'
 
 /**
@@ -12,8 +13,7 @@ import type { Region, Season } from '@/types'
  * 刻意**不碰**的东西：
  *   - 季名（`label`）——自动按位置改名会造出数据源里没有的「第 4 季」
  *   - 手动设过的总集数（`totalEpsManual`）
- *   - 分集表——那是 `refreshSeasonEpisodes` 的活，它还要顺带平移观看日志，
- *     放进批量里一旦中途失败，一半季平移了一半没平移，很难收拾
+ *   - 已看进度和观看日志：同一个条目的分集只按编号补全，不做重编号。
  */
 const BILI_GAP = 260
 const BGM_PARALLEL = 4
@@ -35,8 +35,8 @@ export async function refreshAllData(
   signal?: AbortSignal
 ): Promise<RefreshAllResult> {
   const works = (await db.works.toArray()).filter((w) => !w.deletedAt)
-  const workIds = new Set(works.map((w) => w.id))
-  const seasons = (await db.seasons.toArray()).filter((s) => workIds.has(s.workId))
+  const titleOf = new Map(works.map((w) => [w.id, w.title]))
+  const seasons = (await db.seasons.toArray()).filter((s) => titleOf.has(s.workId))
   const out: RefreshAllResult = {
     seasons: seasons.length,
     refreshed: 0,
@@ -62,53 +62,21 @@ export async function refreshAllData(
   }
 
   const refreshOne = async (s: Season) => {
-    const src = sourceOf(s)
-    if (src === 'iqiyi') {
-      // 聚合条目没有可复用的详情接口，产地和集数都查不了
-      out.skipped += 1
-      tick()
-      return
-    }
-    if (sourceIdOf(s) == null) {
-      out.skipped += 1
-      tick()
-      return
-    }
-    const path = detailPath(s)
-    if (!path) {
-      out.skipped += 1
-      tick()
-      return
-    }
-    try {
-      const res = await fetch(path, { signal })
-      const j = await res.json().catch(() => null)
-      if (!res.ok || !j?.ok || (j.seasonId != null && j.seasonId !== sourceIdOf(s))) throw new Error('条目核对失败')
-      const now = Date.now()
-      const patch: Partial<Season> = { syncedAt: now }
-      if (typeof j.cover === 'string' && j.cover) patch.coverUrl = j.cover
-      if (typeof j.airedEps === 'number') patch.airedEps = j.airedEps
-      // 手动定过的总集数不动
-      if (!s.totalEpsManual && typeof j.totalEps === 'number' && j.totalEps > 0) patch.totalEps = j.totalEps
-      await db.seasons.update(s.id, patch)
-      out.refreshed += 1
-      recordRegion(s, j.region)
-    } catch {
-      out.failed += 1
+    const title = s.sourceTitle || s.entryTitle || titleOf.get(s.workId)
+    if (!canRefreshLinkedSeason(s, title)) out.skipped += 1
+    else {
+      const result = await refreshLinkedSeason(s, title, signal)
+      if (result) {
+        out.refreshed += 1
+        recordRegion(s, result.region)
+      } else if (!signal?.aborted) out.failed += 1
     }
     tick()
   }
 
-  // Bangumi 的季可以并行几条；B 站要压着来，查太快会风控
-  const bili = seasons.filter((s) => sourceOf(s) === 'bili')
+  // Bangumi 可少量并发；播放平台串行，避免刷新全库时同时打大量分集请求。
   const bgm = seasons.filter((s) => sourceOf(s) === 'bgm')
-  const other = seasons.filter((s) => sourceOf(s) === 'iqiyi')
-
-  // 外站聚合没有可复用的详情接口，直接记「跳过」
-  for (let i = 0; i < other.length; i += 1) {
-    out.skipped += 1
-    tick()
-  }
+  const platforms = seasons.filter((s) => sourceOf(s) !== 'bgm')
 
   for (let i = 0; i < bgm.length; i += BGM_PARALLEL) {
     if (signal?.aborted) { out.aborted = true; break }
@@ -116,10 +84,10 @@ export async function refreshAllData(
   }
 
   if (!out.aborted) {
-    for (const s of bili) {
+    for (const s of platforms) {
       if (signal?.aborted) { out.aborted = true; break }
       await refreshOne(s)
-      if (bili.length > 1) await sleep(BILI_GAP)
+      if (sourceOf(s) === 'bili' && platforms.length > 1) await sleep(BILI_GAP)
     }
   }
 

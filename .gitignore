@@ -137,3 +137,4 @@ _frames/
 /scripts/verify-youku-eps.mjs
 
 /desktop/windows/node_modules/
+/src/lib/audit-real-dump.test.ts

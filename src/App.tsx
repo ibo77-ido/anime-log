@@ -15,7 +15,7 @@ import {
 import { applyProgress, completeProgress, setResumePoint, setSeasonStatus, setTotalEps, undoLog, type ApplyResult, type ProgressCompletion } from '@/lib/progress'
 import { guessMeta } from '@/lib/guess'
 import { coverSrc, hueOf, initialOf } from '@/lib/cover'
-import { fullyAired, progressBitsForSeason, workPercent, workProgress } from '@/lib/runstate'
+import { progressBitsForSeason, workPercent, workProgress } from '@/lib/runstate'
 import { planBangumiRetry, recoverBangumiRetry, searchFallback, rankByRelevance } from '@/lib/query'
 import { parseSearchEdition, scopeRelation, searchEditionGrade, searchItemScope, searchScope } from '@/lib/searchScope'
 import {
@@ -33,9 +33,9 @@ import {
 import { useBiliSearch } from '@/lib/useBiliSearch'
 import { mergeWorks, relinkWork } from '@/lib/relink'
 import { enrichExternalItem, enrichItem, previewSearchItem } from '@/lib/enrich'
-import { adoptSourceTotal, needsSeasonDetails, refreshLinkedSeason } from '@/lib/seasonDetails'
+import { adoptSourceTotal, canRefreshLinkedSeason, needsSeasonDetails, refreshLinkedSeason, shouldPollSeasonDetails } from '@/lib/seasonDetails'
 import { isStandaloneItem } from '@/lib/standalone'
-import { detailPath, externalPage, sourceIdOf, sourceItemKey, sourceName, sourceOf, tencentCidOf, youkuDetailPath } from '@/lib/source'
+import { externalPage, sourceIdOf, sourceItemKey, sourceName, sourceOf, tencentCidOf, youkuDetailPath } from '@/lib/source'
 import { backfillRegion } from '@/lib/backfillRegion'
 import { backfillSourceId } from '@/lib/backfillSourceId'
 import { crossSourceDetails, matchSearchItems, prioritizeSeasonCoverage, seasonCoverage } from '@/lib/crossSource'
@@ -1757,21 +1757,16 @@ export default function App() {
     let cancelled = false
 
     const run = async () => {
-      const all = await db.seasons.toArray()
-      const todo = all
-        .filter(
-          (s) =>
-            s.status === 'watching' &&
-            detailPath(s) != null &&
-            needsSeasonDetails(s)
-        )
-        .slice(0, 8)
+      const [all, works] = await Promise.all([db.seasons.toArray(), db.works.toArray()])
+      const titleOf = new Map(works.filter((w) => !w.deletedAt).map((w) => [w.id, w.title]))
+      const todo = all.filter((s) => titleOf.has(s.workId) &&
+        shouldPollSeasonDetails(s, s.sourceTitle || s.entryTitle || titleOf.get(s.workId))).slice(0, 8)
 
       let changed = 0
       for (const s of todo) {
         if (cancelled) return
         try {
-          const result = await refreshLinkedSeason(s)
+          const result = await refreshLinkedSeason(s, s.sourceTitle || s.entryTitle || titleOf.get(s.workId))
           if (cancelled) return
           if (result?.aired != null && result.aired > (s.airedEps ?? 0)) changed += 1
         } catch {
@@ -1812,12 +1807,14 @@ export default function App() {
       airedPollBusy.current = true
       try {
         const s = await db.seasons.get(seasonId)
-        if (!s || s.status !== 'watching' || detailPath(s) == null) return
+        if (!s || s.status !== 'watching') return
         // 刚问过就别重复问：打开详情时 refreshViewed 已经查过一轮
         if (s.syncedAt && Date.now() - s.syncedAt < ACTIVE_AIRED_POLL_MS - 5_000) return
         const w = await db.works.get(s.workId)
+        const title = s.sourceTitle || s.entryTitle || w?.title
+        if (!w || w.deletedAt || !canRefreshLinkedSeason(s, title)) return
         const before = s.airedEps
-        const result = await refreshLinkedSeason(s, w?.title)
+        const result = await refreshLinkedSeason(s, title)
         if (!cancelled && result?.aired != null && (before == null || result.aired > before)) {
           setToast({
             message: `《${w?.title ?? '这一季'}》已更新到第 ${result.aired} 集`,
@@ -1853,14 +1850,10 @@ export default function App() {
       airedPollBusy.current = true
       try {
         const [all, works] = await Promise.all([db.seasons.toArray(), db.works.toArray()])
-        const titleOf = new Map(works.map((w) => [w.id, w.title]))
-        const eligible = all.filter(
-          (s) =>
-            s.status === 'watching' &&
-            detailPath(s) != null &&
-            !fullyAired(s) &&
-            needsSeasonDetails(s)
-        )
+        const titleOf = new Map(works.filter((w) => !w.deletedAt).map((w) => [w.id, w.title]))
+        // 不能用旧的「已播 = 总集数」永久排除在追作品（有些源会边播边扩充总集数）。
+        const eligible = all.filter((s) => titleOf.has(s.workId) &&
+          shouldPollSeasonDetails(s, s.sourceTitle || s.entryTitle || titleOf.get(s.workId)))
         if (!eligible.length) return
 
         // 从上次停下的地方接着来，别每次都只看前 12 部
@@ -1871,7 +1864,7 @@ export default function App() {
 
         for (const s of batch) {
           if (cancelled) return
-          await refreshLinkedSeason(s, titleOf.get(s.workId))
+          await refreshLinkedSeason(s, s.sourceTitle || s.entryTitle || titleOf.get(s.workId))
           await new Promise((r) => setTimeout(r, 500))
         }
       } finally {

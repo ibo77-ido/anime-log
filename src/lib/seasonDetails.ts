@@ -2,7 +2,7 @@ import { db } from '@/db'
 import { keepKnownEpisodes } from '@/lib/enrich'
 import { searchFallback } from '@/lib/query'
 import { detailPath, externalPage, sameSourceItem, sourceIdOf } from '@/lib/source'
-import type { EpisodeMeta, Season } from '@/types'
+import type { EpisodeMeta, Region, Season } from '@/types'
 
 type Detail = {
   ok?: boolean
@@ -13,23 +13,38 @@ type Detail = {
   totalEps?: number | null
   airedEps?: number | null
   finished?: boolean
+  region?: Region | null
 }
 
-export async function refreshLinkedSeason(s: Season, workTitle?: string): Promise<{ aired: number | null; hasEpisodes: boolean } | null> {
+export function canRefreshLinkedSeason(s: Season, title?: string): boolean {
+  return sourceIdOf(s) != null && (detailPath(s) != null || (s.source === 'iqiyi' && !!title?.trim()))
+}
+
+export function shouldPollSeasonDetails(s: Season, title?: string): boolean {
+  return s.status === 'watching' && canRefreshLinkedSeason(s, title) && needsSeasonDetails(s)
+}
+
+export async function refreshLinkedSeason(s: Season, workTitle?: string, signal?: AbortSignal): Promise<{
+  aired: number | null; hasEpisodes: boolean; region?: Region | null
+} | null> {
   const id = sourceIdOf(s)
   if (id == null) return null
   let pageUrl = s.pageUrl
   let path = detailPath(s)
   try {
     if (!path && s.source === 'iqiyi' && workTitle) {
-      const { items } = await searchFallback('/api/iqiyi/search', workTitle)
+      const { items } = await searchFallback('/api/iqiyi/search', workTitle, signal)
       const found = items.find((it) => sameSourceItem(s, it) && externalPage(it.pageUrl))
       pageUrl = found?.pageUrl
       path = found ? detailPath({ ...s, pageUrl }) : null
     }
     if (!path) return null
     if (path.startsWith('/api/iqiyi/show?') && workTitle) path += `&kw=${encodeURIComponent(workTitle)}`
-    const json: Detail = await (await fetch(path, { signal: AbortSignal.timeout(18000) })).json()
+    const timeout = AbortSignal.timeout(18000)
+    const response = await fetch(path, { signal: signal ? AbortSignal.any([signal, timeout]) : timeout })
+    if (!response.ok) return null
+    const json: Detail = await response.json()
+    signal?.throwIfAborted()
     if (!json?.ok || (json.seasonId != null && json.seasonId !== id) ||
         (s.source === 'iqiyi' && !Array.isArray(json.episodes))) return null
 
@@ -58,7 +73,7 @@ export async function refreshLinkedSeason(s: Season, workTitle?: string): Promis
         patch.progressAt = current.progressAt ?? current.updatedAt
       }
       await db.seasons.update(s.id, { ...patch, syncedAt: now })
-      return { aired: patch.airedEps ?? null, hasEpisodes: !!json.episodes?.length }
+      return { aired: patch.airedEps ?? null, hasEpisodes: !!json.episodes?.length, region: json.region }
     })
   } catch {
     return null

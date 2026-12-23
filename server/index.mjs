@@ -25,7 +25,8 @@ import { bangumiScriptAliasMatches, bangumiScriptQuery, enrichBangumiMatches, me
 import { mediaTypeOf } from './media-type.mjs'
 import { biliSeasonMetadata, isStandalone } from './media-classification.mjs'
 import { biliSearchAliases, searchBiliCatalog } from './bili-search.mjs'
-import { parseYoukuShow, youkuVideoId } from './youku.mjs'
+import { readBiliEpisodes } from './bili-episodes.mjs'
+import { completeYoukuShow, parseYoukuShow, youkuVideoId } from './youku.mjs'
 import { iqiyiSearch, iqiyiShow, tencentSearch, tencentShow } from './external.mjs'
 import { catalogAliasMatches, readCatalogAliases, titleMatchGrade } from '../shared/search-title.mjs'
 import { handlePeer } from './peer.mjs'
@@ -640,42 +641,6 @@ async function biliSeasonDetail(seasonId) {
 
   const r = j.result || {}
   if (r.season_id != null && Number(r.season_id) !== Number(seasonId)) throw new Error('B 站返回了不同的季度')
-  const list = Array.isArray(r.episodes) ? r.episodes : []
-
-  /*
-   * B 站的分集数组里同一集号可能重复出现（分段/花絮共用集号），
-   * 直接摊开会出现「20 21 22」各来两遍。按集号去重，顺便用发布时间算「播到第几集」。
-   */
-  const now = Date.now()
-  const seen = new Set()
-  const eps = []
-  let airedEps = 0
-  for (let i = 0; i < list.length; i += 1) {
-    const e = list[i]
-    const no = Number(e.title ?? e.index ?? i + 1)
-    if (!Number.isFinite(no) || no <= 0 || seen.has(no)) continue
-    seen.add(no)
-    const publishedAt = Number(e.pub_time) * 1000
-    if ((publishedAt || 0) <= now) airedEps += 1
-    eps.push({ no, title: String(e.long_title || e.share_copy || '').slice(0, 40),
-      ...(Number.isSafeInteger(publishedAt) && publishedAt > 0 && { publishedAt }) })
-  }
-  eps.sort((a, b) => a.no - b.no)
-
-  /*
-   * B 站对连载番的 total 完全不可靠：凡人修仙传直接返回 0，
-   * 分集数组还有 321 条（混着预告、花絮），长度也不是集数。
-   * 唯一可信的是 publish.is_finish。
-   * - 标了完结：total 或去重后的分集数就是终点
-   * - 没标完结：只有 total 明显大于已播数时，才当作「计划集数」用；否则终点未知
-   */
-  const finished = Number(r.publish?.is_finish) === 1
-  const announced = Number(r.total) || null
-  const totalEps = finished
-    ? announced || eps.length || null
-    : announced != null && airedEps > 0 && announced > airedEps
-      ? announced
-      : null
 
   return {
     /*
@@ -685,20 +650,26 @@ async function biliSeasonDetail(seasonId) {
      */
     title: String(r.season_title || r.title || ''),
     seasonId: Number(seasonId),
-    totalEps,
-    airedEps: airedEps || null,
-    /** 明确告诉前端「这部有没有播完」，用来判断库里的总集数是不是旧的误判 */
-    finished,
+    ...readBiliEpisodes(r),
     region: regionOfArea(r.areas),
     cover: withThumb(r.cover),
-    episodes: eps,
   }
 }
 
 /** Bangumi 条目详情：搜索不返回分集，得单独查一次 */
 async function bangumiSubject(id, signal) {
   const local = bgmCatalog?.get(id)
-  if (local) return normalizeBangumiSubject(local)
+  try {
+    const live = await fetchBangumiSubject(id, signal)
+    // 在线元数据能返回，但没有分集时，仍可用归档兜底。
+    return local?.eps?.length && !live.episodes.length ? normalizeBangumiSubject(local) : live
+  } catch (error) {
+    if (!local || signal?.aborted) throw error
+    return normalizeBangumiSubject(local)
+  }
+}
+
+async function fetchBangumiSubject(id, signal) {
   const route = `/subject/${encodeURIComponent(id)}?responseGroup=large`
   const [primary, backup] = BGM_SOURCES
   const budget = within(16500, signal)
@@ -783,46 +754,31 @@ function bgmEpisodes(rows, id) {
 const bgmAirDate = (e) => /^\d{4}-\d{2}-\d{2}$/.test(e.airdate) && !e.airdate.startsWith('0000-')
 const bgmAirKnown = (e) => e.status === 'Air' || bgmAirDate(e)
 
+const bgmDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' })
+
 function normalizeBangumiSubject(j) {
-  /*
-   * 分集里带 airdate 和 status（Bangumi 用 status:'Air' 标已播）。
-   * 这两个字段原来被丢掉了，于是 Bangumi 条目进来后「已播集数」永远是空：
-   * 详情页不显示「更新到第几集 / 落后几集」，连载完结的也永远标不成「看完」。
-   * 现在按「已播出」的条数算 airedEps —— 拿不到就留 null，别瞎猜。
-   */
   const rawEps = bgmEpisodes(j.eps, j.id)
-  const today = new Date()
-  const ymd =
-    `${today.getFullYear()}-` +
-    `${String(today.getMonth() + 1).padStart(2, '0')}-` +
-    `${String(today.getDate()).padStart(2, '0')}`
-  const airedCount = rawEps.filter((e) => e.status === 'Air' || (bgmAirDate(e) && e.airdate <= ymd)).length
-
-  /*
-   * 分集号要归一到「季内第几集」。
-   *
-   * Bangumi 的 sort 是**整个系列的累计编号**：《沧元图 第二季》从 31 开始，
-   * 第三季从 70 开始。原样存进来，详情页就会写「第 31 集」而用户以为在看第 1 集，
-   * 进度、追平、看完判定全都跟着错。
-   * 减掉首集的偏移量即可；第一季本来就从头开始，offset=0，行为不变。
-   */
+  const today = bgmDay.format(Date.now())
+  // Bangumi 的 sort 可能是跨季累计集号；保留季内编号，只用正片的已播证据推进。
   const offset = bangumiEpisodeOffset(rawEps) ?? 0
-
-  const eps = rawEps
-    .map((e) => {
-      const raw = Number(e.sort ?? e.ep ?? 0)
-      const no = raw - offset
-      if (!Number.isFinite(no) || no <= 0) return null
-      return { no, title: String(e.name_cn || e.name || '').slice(0, 40),
-        ...(bgmAirDate(e) && { airDate: e.airdate }) }
-    })
-    .filter(Boolean)
-
+  const episodes = new Map()
+  const confirmed = new Set()
+  let firstScheduled = false
+  for (const e of rawEps) {
+    const no = Number(e.sort ?? e.ep) - offset
+    if (!Number.isFinite(no) || no <= 0) continue
+    const airDate = bgmAirDate(e) ? e.airdate : null
+    const title = String(e.name_cn || e.name || '').slice(0, 40)
+    if (!episodes.get(no)?.title) episodes.set(no, { no, title, ...(airDate && { airDate }) })
+    if (airDate ? airDate <= today : e.status === 'Air') confirmed.add(no)
+    if (no === 1 && airDate && airDate > today) firstScheduled = true
+  }
+  const eps = [...episodes.values()].sort((a, b) => a.no - b.no)
   const totalEps = bgmCount(j.eps_count)
-  // 已播不能超过总集数：数据源偶尔会多算一集（预告/总集篇）
-  const airedEps =
-    rawEps.length === 0 || (totalEps ?? 0) > eps.length || rawEps.some((e) => !bgmAirKnown(e))
-      ? null : Math.min(airedCount, totalEps ?? airedCount)
+  // 未来分集资料不齐也不抹掉已确认的正片；遇到缺号或缺播出证据就停。
+  let prefix = 0
+  while ((totalEps == null || prefix < totalEps) && confirmed.has(prefix + 1)) prefix += 1
+  const airedEps = prefix || (firstScheduled ? 0 : null)
 
   const sourceTypeLabel = j.platform?.trim() || null
   const title = j.name_cn || j.name || ''
@@ -1035,19 +991,8 @@ async function youkuShow(id, identityOnly = false) {
   }
   const main = await load(id, 9000)
   if (!main) return hit?.data ?? null
-  const { showId, alternateVideos, ...out } = main
-  if (identityOnly) return { showId }
-  if (out.airedEps > out.episodes.length && alternateVideos.length) {
-    const episodes = new Map(out.episodes.map((ep) => [ep.no, ep]))
-    for (const page of await Promise.all(alternateVideos.map((vid) => load(vid, 3000)))) {
-      if (page?.showId !== showId) continue
-      for (const ep of page.episodes) {
-        if (ep.no <= out.airedEps && !episodes.get(ep.no)?.title) episodes.set(ep.no, ep)
-      }
-    }
-    out.episodes = [...episodes.values()].sort((a, b) => a.no - b.no)
-  }
-  const result = { ...out, showId }
+  if (identityOnly) return { showId: main.showId }
+  const result = await completeYoukuShow(main, (vid) => load(vid, 3000))
   rememberCached(youkuCache, id, { at: Date.now(), data: result }, 256)
   return result
 }

@@ -10,7 +10,7 @@
     "prod": "npm run dist --prefix desktop/windows",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run && node --test server/assistant.test.mjs server/assistant-cloud-settings.test.mjs server/assistant-research.test.mjs server/bili-timeline.test.mjs server/domestic-schedule.test.mjs server/peer.test.mjs server/peer-tunnel.test.mjs server/bgm-search.test.mjs server/bili-search.test.mjs server/external.test.mjs server/media-type.test.mjs server/youku.test.mjs"
+    "test": "vitest run && node --test server/assistant.test.mjs server/assistant-cloud-settings.test.mjs server/assistant-research.test.mjs server/bili-timeline.test.mjs server/bili-episodes.test.mjs server/domestic-schedule.test.mjs server/peer.test.mjs server/peer-tunnel.test.mjs server/bgm-search.test.mjs server/bili-search.test.mjs server/external.test.mjs server/media-type.test.mjs server/youku.test.mjs"
   },
   "dependencies": {
     "dexie": "^4.0.11",

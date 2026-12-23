@@ -372,3 +372,41 @@ test('腾讯电影读取同一卡片明确给出的地区，不以语言代替',
   const items = parseTencentSearch({ errcode: 0, normalList: { errcode: 0, itemList: [movie, noArea] } }, '邻座的怪同学')
   assert.deepEqual(items.map(([, item]) => item.region), ['jp', null])
 })
+
+
+test('腾讯摘要落后时只用专辑片单自己明确标为正片的视频修正', async (t) => {
+  const album = 'syncqq01'
+  const vids = ['newFull', 'trailer', 'wrongAlbum', 'unknown']
+  const video = (id, no, covers = [album], category = ['正片'], kind = 1) => ({ id, retcode: 0,
+    fields: { vid: id, title: id, episode: no, cover_list: covers, category_map: category, positive_trailer: kind, duration: '1200' } })
+  t.mock.method(globalThis, 'fetch', async (url) => Response.json({ results: new URL(url).hostname === 'data.video.qq.com'
+    ? [{ id: album, retcode: 0, fields: { episode_all: 26, episode_updated: '更新至20集', video_ids: vids } }]
+    : [video('newFull', 21), video('trailer', 22, [album], ['预告片'], 2), video('wrongAlbum', 99, ['another']),
+      video('unknown', 23, [album], ['正片'], 0), video('notRequested', 100)] }))
+  const result = await tencentShow(album)
+  assert.equal(result.airedEps, 21)
+  assert.equal(result.totalEps, 26)
+  assert.deepEqual(result.episodes, [{ no: 21, title: 'newFull' }])
+})
+
+test('爱奇艺翻过 200 集上限，只用同专辑已上线正片修正 latestOrder', async (t) => {
+  const aid = '709101'
+  const now = Date.now()
+  const full = (no, props) => ({ order: no, name: `第${no}集`, contentType: 1, effective: true,
+    publishTime: now - 1000, playUrl: 'https://www.iqiyi.com/v_abcd.html', ...props })
+  const fetcher = t.mock.method(globalThis, 'fetch', async (url) => {
+    const params = new URL(url).searchParams
+    assert.equal(params.get('aid'), aid)
+    assert.equal(params.get('size'), '200')
+    const page = Number(params.get('page'))
+    const epsodelist = page === 1 ? Array.from({ length: 200 }, (_, i) => full(i + 1)) : [
+      full(201), full(202, { contentType: 3 }), full(203, { publishTime: now + 3600000 }), full(204, { effective: false }),
+    ]
+    return Response.json({ data: { albumId: aid, page: 2, total: 240, latestOrder: 200, hasMore: false, epsodelist } })
+  })
+  const result = await iqiyiShow(aid)
+  assert.equal(fetcher.mock.calls.length, 2)
+  assert.equal(result.airedEps, 201)
+  assert.equal(result.episodes.length, 201)
+  assert.deepEqual(result.episodes.at(-1), { no: 201, title: '第201集' })
+})

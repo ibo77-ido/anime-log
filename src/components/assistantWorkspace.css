@@ -1,0 +1,73 @@
+/* One host. Width changes move the same dialog without remounting the conversation. */
+#root { --ai-rail:clamp(380px,31.5vw,460px); }
+.assistant-host.has-dock { width:calc(100% - var(--ai-rail)); }
+.assistant-host.has-dock .app.split-layout { grid-template-columns:minmax(0,1fr); gap:16px; padding:16px; }
+.assistant-host.has-dock[data-layout=dock] .split-detail { display:none; }
+.assistant-host.has-dock[data-layout=triple] .app.split-layout { grid-template-columns:minmax(360px,2fr) minmax(540px,3fr); }
+.assistant-host.has-dock .weekly-app,.assistant-host.has-dock .bgm-layout {max-width:100%;min-width:0}
+.assistant-host.has-dock .library-pane { container:ai-library / inline-size; }
+@container ai-library (max-width:490px){.library-pane .topbar {gap:6px}.library-pane .stats {gap:6px;flex-wrap:wrap}.library-pane .stats>span,.library-pane .stats>.split{display:none}.library-pane .entry-tab{font-size:13px;padding-inline:6px}}
+.ask-here {display:inline-flex;gap:4px;align-items:center;font-size:13px;color:var(--accent);padding:5px 8px;white-space:nowrap;border-radius:8px;min-height:32px}
+.ask-here:hover {background:var(--accent-soft)}
+.assistant-dialog[data-layout] { --pad:clamp(14px,3.2vw,21px);position:fixed;inset:0 0 auto auto;width:var(--ai-rail); max-height:none;height:var(--assistant-vh,100dvh);border:none;border-left:1px solid var(--line);border-radius:0;padding-top:env(safe-area-inset-top);box-shadow:none;overflow:hidden;z-index:25;isolation:isolate; }
+.assistant-dialog[data-layout=phone] {width:100%;border:none}
+.assistant-dialog[data-layout=drawer] {width:min(560px,calc(100% - 32px))}
+html:has(.assistant-dialog:modal) {overflow:hidden}
+.assistant-dialog [hidden] {display:none!important}
+.assistant-dialog[data-layout] .assistant-header {padding:12px 12px 1px var(--pad);border:0;gap:2px}
+.assistant-dialog[data-layout] .assistant-brand h2 {font-size:19px;white-space:nowrap}
+.assistant-dialog[data-layout] .assistant-brand svg{fill:var(--accent)}
+.ai-sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.assistant-dialog .ai-tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.ai-tabs button {position:relative;height:46px;font-size:14px;color:var(--text-2)}
+.ai-tabs button[aria-pressed=true] {color:var(--accent);font-weight:650}
+.ai-tabs button[aria-pressed=true]::after {content:'';position:absolute;width:48%;left:26%;bottom:0;height:3px;background:currentColor;border-radius:4px}
+.ai-scope {margin:15px var(--pad) 0;position:relative;z-index:5}
+.ai-scope>button {display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:9px 12px;border-radius:10px;background:color-mix(in srgb,var(--accent-soft) 32%,var(--bg));font-size:13px;color:var(--text-2);min-height:40px}
+.ai-scope>button>b {flex:1;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.ai-scope svg:first-child,.ai-title h3 svg {color:var(--accent)}
+.ai-scope-options {position:absolute;inset:calc(100% + 4px) 0 auto;display:grid;gap:4px;background:var(--sheet);border:1px solid var(--line);box-shadow:0 10px 32px #13382a1f;border-radius:12px;padding:12px;overflow:auto;max-height:calc(var(--assistant-vh,100dvh) - 175px);font-size:14px}
+.ai-scope-options button,.ai-more>div>button {padding:8px 10px;text-align:left;border-radius:8px;overflow-wrap:anywhere}
+.ai-scope-options button:hover,.ai-more>div>button:hover {color:var(--accent);background:var(--accent-soft)}
+.ai-scope-options small,.ai-more small {color:var(--text-2);margin:6px 0}
+.ai-frozen {display:flex;justify-content:space-between;gap:12px;align-items:center;margin:8px var(--pad) 0;color:var(--text-2);font-size:12px;overflow-wrap:anywhere}
+.ai-frozen button {color:var(--accent)}
+.assistant-dialog[data-layout] .assistant-content {padding:14px var(--pad);overscroll-behavior:contain;scrollbar-width:thin;min-width:0}
+.assistant-dialog .ai-overview {display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.ai-title,.ai-title h3,.ai-title button,.ai-empty,.ai-more summary,.ai-resume {display:flex;align-items:center;gap:6px}
+.ai-title {justify-content:space-between;min-height:31px;margin-bottom:7px}
+.ai-title h3 {font-size:15px;margin:0;gap:8px}
+.ai-title h3 svg {width:17px}
+.ai-title button {color:var(--text-2);font-size:13px;gap:3px;min-height:32px}
+.ai-title button svg {width:14px}
+.ai-title button:hover,.ai-more summary:hover {color:var(--accent)}
+.ai-resume,.ai-idea,.ai-empty {position:relative;width:100%;border-radius:13px;overflow:hidden;text-align:left}
+.ai-empty {background:var(--surface-2);min-height:98px;padding:16px;color:var(--accent);font-size:14px;justify-content:space-between}
+.ai-empty span {flex:1;color:var(--text-2)}
+.ai-resume {background:#245854;isolation:isolate;padding:16px;min-height:116px;color:#fff;justify-content:space-between}
+.ai-resume img,.ai-resume:after {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 37%;z-index:-2}
+.ai-resume:after {content:'';background:linear-gradient(98deg,#092b29ef 0%,#082925ac 39%,#08292528 86%);z-index:-1}
+.ai-resume>span {display:grid;gap:4px;font-size:13px;min-width:0}
+.ai-resume strong {font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ai-resume small {font-size:12px}
+.ai-resume svg {width:32px;height:32px;flex:none;border-radius:50%;padding:5px;border:1px solid #ffffffa1;background:#0829254d}
+.ai-idea {display:grid;gap:7px;background:color-mix(in srgb,var(--accent-soft) 61%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 18%,var(--surface));padding:13px 15px;min-height:102px;isolation:isolate}
+.ai-idea strong{font-size:15px}
+.ai-idea span {color:var(--accent);font-size:13px;font-weight:600}
+.ai-idea svg {position:absolute;bottom:0;right:0;color:var(--accent);height:100%;max-width:46%;z-index:-1}
+.ai-more {font-size:13px;color:var(--text-2)}
+.ai-more summary {justify-content:center;cursor:pointer;min-height:34px;list-style:none}
+.ai-more>div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-block:6px;gap:5px}
+.ai-more>div>button {background:var(--surface-2)}
+.assistant-dialog[data-layout] .assistant-form {padding:8px calc(var(--pad) - 2px) max(15px,env(safe-area-inset-bottom));max-height:46%;overflow:auto;flex:none}
+.assistant-dialog[data-layout] .assistant-composer {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:3px 6px;border:1px solid color-mix(in srgb,var(--accent) 39%,var(--line));border-radius:16px;background:var(--surface);padding:8px 10px;box-shadow:0 3px 12px #0734260a}
+.assistant-dialog[data-layout] .assistant-composer:focus-within {border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.assistant-dialog[data-layout] .assistant-composer textarea {grid-row:1;grid-column:1/-1;min-height:36px;height:36px;font-size:14px;line-height:1.5;width:100%}
+.assistant-dialog[data-layout] .assistant-composer textarea {height:48px}
+.ai-model {grid-column:2;text-align:right;color:var(--text-2);font-size:12px;text-overflow:ellipsis;white-space:nowrap;min-width:0;overflow:hidden}
+.ai-model:before {content:'';display:inline-block;vertical-align:middle;margin-right:6px;border-radius:50%;width:6px;height:6px;background:var(--accent-2)}
+.assistant-dialog[data-layout] .assistant-send {grid-column:3;width:35px;height:35px;border-radius:50%}
+.assistant-dialog .assistant-content>* {max-width:100%}
+@media(max-height:780px){.assistant-dialog[data-layout] .assistant-header{padding-top:6px}.ai-tabs button{height:38px}.ai-scope{margin-top:8px}.assistant-dialog .ai-overview{gap:9px}.ai-resume,.ai-idea{min-height:92px;padding:11px 14px}.assistant-dialog[data-layout] .assistant-form{padding-block:5px max(8px,env(safe-area-inset-bottom))}}
+@media(max-width:365px){.assistant-dialog .assistant-tools{gap:0}.assistant-dialog[data-layout] .assistant-brand h2{font-size:16px}.assistant-dialog .assistant-brand{gap:6px}.ai-idea svg{max-width:40%}.assistant-dialog .assistant-icon{width:34px}.pickbar-top{flex-wrap:wrap}.pickbar-tools{flex-wrap:wrap;gap:3px}}
+@media(prefers-reduced-motion:reduce){.assistant-dialog *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

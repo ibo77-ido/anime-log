@@ -1,0 +1,69 @@
+.assistant-tasks {
+  container-type: inline-size; min-width: 0; color: var(--text); font-size: 14px; line-height: 1.55;
+  overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
+}
+.assistant-dialog > .assistant-tasks { min-height: 0; flex: 1; padding: 16px 20px; overflow: auto; }
+.assistant-tasks :is(h3, p, ol, ul) { margin: 0; }
+.assistant-tasks h3, .assistant-tasks button, .at-heading, .at-actions, .at-row-head, .at-filter, .at-empty, .at-notices p {
+  display: flex; align-items: center; gap: 8px;
+}
+.assistant-tasks h3 { font-size: 18px; line-height: 1.4; }
+.assistant-tasks svg { flex: none; vertical-align: middle; }
+.assistant-tasks h3 svg { color: var(--accent); }
+.assistant-tasks small { display: block; color: var(--muted); font-size: 12px; }
+.assistant-tasks button, .assistant-tasks select, .assistant-tasks input:not([type=checkbox]) {
+  min-height: 44px; min-width: 0; max-width: 100%; color: inherit; border-radius: 10px; font: inherit;
+}
+.assistant-tasks button { cursor: pointer; min-width: 44px; padding: 8px 10px; justify-content: center; color: var(--accent); }
+.assistant-tasks button:hover:not(:disabled) { background: var(--accent-soft); }
+.assistant-tasks button:disabled { cursor: default; opacity: .56; }
+.assistant-tasks :is(input:not([type=checkbox]), select) { display: block; background: var(--surface); border: 1px solid var(--line); padding: 8px; }
+.assistant-tasks :is(input, button, summary, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.assistant-tasks > section + section { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 20px; }
+.at-heading { justify-content: space-between; }
+.at-filter, .at-actions { flex-wrap: wrap; gap: 4px; }
+.at-filter { margin: 12px 0; }
+.at-filter input { flex: 1 1 138px; }
+.at-list, .at-lines, .at-detail, .at-receipt, .at-line, .at-detail header, .at-refresh { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.at-list, .assistant-tasks h3 + .at-entry { margin-top: 12px; }
+.assistant-tasks .at-entry, .at-line, .at-receipt {
+  padding: 14px; background: var(--surface); border-radius: 14px; border: 1px solid var(--line);
+}
+.assistant-tasks .at-entry { width: 100%; justify-content: space-between; text-align: left; color: var(--text); }
+.at-entry > span, .at-row-head > div { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.at-entry > span > span { color: var(--muted); font-size: 13px; }
+.at-entry strong, .at-row-head strong { font-weight: 600; font-size: 15px; line-height: 1.4; }
+.assistant-tasks .at-empty { margin-top: 12px; padding: 16px; color: var(--muted); background: var(--surface-2); border-radius: 12px; }
+.assistant-tasks .at-more { width: 100%; background: var(--surface-2); }
+.at-notices:not(:empty) { position: sticky; top: 0; z-index: 2; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.at-detail header, .at-refresh { gap: 6px; }
+.at-detail header p { font-size: 13px; color: var(--muted); }
+.at-detail header .at-hint, .at-hint { padding: 8px 10px; background: var(--surface-2); color: var(--text); border-radius: 8px; font-size: 13px; }
+.at-lines { list-style: none; padding: 0; }
+.at-line, .at-receipt { gap: 8px; }
+.at-line.is-selected { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.at-row-head > div { flex: 1; }
+.at-cover { flex: none; position: relative; display: grid; place-items: center; width: 34px; height: 46px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); overflow: hidden; font-size: 16px; }
+.at-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.at-check { width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; }
+.at-check input { margin: 0; width: 20px; height: 20px; accent-color: var(--accent); }
+.at-edit, .at-confirm { padding: 10px; background: var(--surface-2); border-radius: 10px; }
+.at-edit input, .at-choice select { width: 100%; margin-top: 6px; }
+.at-evidence summary { cursor: pointer; padding-block: 11px; min-height: 44px; font-size: 13px; color: var(--muted); }
+.at-actions { justify-content: flex-end; }
+.at-actions:empty { display: none; }
+.at-line .at-actions > button:first-child:not(:last-child) { margin-right: auto; }
+.at-submit { padding: 10px 0; border-block: 1px solid var(--line); }
+.at-submit small { margin-bottom: 4px; }
+.assistant-tasks button.at-primary { padding-inline: 16px; font-weight: 600; background: var(--accent); color: var(--on-accent); }
+.assistant-tasks button.at-primary:hover:not(:disabled) { background: var(--accent); filter: brightness(.94); }
+.at-receipt p { white-space: pre-wrap; }
+.at-receipt ul { padding-inline-start: 20px; }
+.at-receipt .at-undo { justify-self: end; }
+.assistant-tasks .at-danger, .at-notices [role=alert] { color: var(--danger); }
+@container (max-width: 340px) {
+  .assistant-tasks .at-entry, .at-line, .at-receipt { padding: 12px; }
+  .assistant-tasks button:not(.at-entry) { padding-inline: 7px; }
+  .at-row-head { gap: 6px; }
+  .at-submit .at-primary { flex: 1 0 auto; }
+}

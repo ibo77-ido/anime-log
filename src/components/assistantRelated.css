@@ -1,0 +1,22 @@
+.ai-related { display:grid; grid-template-columns:minmax(0, 1fr); gap:10px; min-width:0; color:var(--text); font-size:14px; overflow-wrap:anywhere; }
+.ai-related h4, .ai-related h5, .ai-related button, .ai-related .rel-line { display:flex; align-items:center; gap:7px; }
+.ai-related h4, .ai-related h5 { margin:0; font-weight:650; font-size:15px; }
+.ai-related h5 { font-size:14px; }
+.ai-related svg { color:var(--accent); flex-shrink:0; }
+.ai-related p { margin:0; color:var(--text-2); font-size:13px; line-height:1.6; }
+.ai-related button, .ai-related summary { padding:5px 0; color:var(--accent); cursor:pointer; font-size:13px; min-height:32px; }
+.ai-related button:hover, .ai-related summary:hover { text-decoration:underline; }
+.ai-related .rel-line { justify-content:space-between; flex-wrap:wrap; gap:4px 10px; }
+.ai-related .rel-line > strong { min-width:0; flex:1 1 120px; }
+.ai-related .rel-line details[open] { width:100%; }
+.ai-related select { display:block; min-width:0; max-width:100%; width:100%; padding:8px; font:inherit; border:1px solid var(--line-strong); border-radius:9px; color:var(--text); background:var(--surface); }
+.ai-related .rel-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; padding:3px; border-radius:11px; background:var(--surface-2); }
+.ai-related .rel-tabs button { padding:6px 2px; justify-content:center; color:var(--text-2); border-radius:8px; }
+.ai-related .rel-tabs button[aria-pressed=true] { background:var(--surface); color:var(--accent); font-weight:600; }
+.ai-related ul { margin:0; padding:0; list-style:none; }
+.ai-related li { padding:9px 0 5px; }
+.ai-related li + li, .ai-related .rel-query { border-top:1px solid var(--line); }
+.ai-related li > p { margin-block:3px; }
+.ai-related .rel-kind { padding:2px 7px; color:var(--text-2); background:var(--surface-2); font-size:12px; border-radius:6px; }
+.ai-related .rel-order, .ai-related .rel-query { display:grid; gap:8px; grid-template-columns:minmax(0,1fr); padding-top:10px; }
+.ai-related .rel-check { border-left:2px solid var(--accent); padding:8px 12px; background:var(--surface-2); border-radius:0 9px 9px 0; }

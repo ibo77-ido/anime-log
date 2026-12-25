@@ -1,0 +1,63 @@
+.brief-heading, .brief-heading h4, .brief-news-row, .brief-news-foot, .brief-line, .brief-line label {
+  display: flex; align-items: center; gap: 8px; min-width: 0;
+}
+.brief-heading { justify-content: space-between; flex-wrap: wrap; }
+.brief-heading h4 { margin: 0; color: var(--text); font-size: 15px; font-weight: 650; }
+.brief-heading h4 svg, .brief-settings summary svg { color: var(--accent); }
+.brief-news, .brief-settings { min-width: 0; color: var(--text); font-size: 14px; overflow-wrap: anywhere; }
+.brief-news button, .brief-settings button:not(.data-btn) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 3px; padding: 4px 0; min-height: 32px;
+  border: 0; background: transparent; color: var(--accent); font: inherit; font-size: 13px; cursor: pointer;
+}
+.brief-settings button:disabled { opacity: .54; cursor: default; }
+.brief-settings button:not(.data-btn):hover, .brief-news button:hover:not(.brief-news-row) { text-decoration: underline; }
+.brief-news-list { margin-top: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 0 12px; }
+.brief-news .brief-news-row {
+  display: flex; gap: 12px; width: 100%; text-align: left; min-height: 68px; padding: 8px 0; border-radius: 0; color: var(--text);
+}
+.brief-news button.brief-news-row:hover b { color: var(--accent); }
+.brief-news-row + .brief-news-row { border-top: 1px solid var(--line); }
+.brief-cover {
+  flex: 0 0 38px; height: 50px; overflow: hidden; border-radius: 6px; background: var(--accent-soft); color: var(--accent);
+  display: grid; place-items: center; font-size: 17px;
+}
+.brief-cover img { height: 50px; width: 38px; object-fit: cover; }
+.brief-copy { min-width: 0; flex: 1; }
+.brief-copy b, .brief-copy small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.brief-copy b { font-size: 14px; margin-bottom: 3px; }
+.brief-copy small, .brief-settings p, .brief-line > span { color: var(--text-2); font-size: 13px; line-height: 1.55; }
+.brief-news-row time, .brief-news-foot small, .brief-settings small { font-size: 12px; color: var(--text-2); font-weight: 400; }
+.brief-news-foot { flex-wrap: wrap; gap: 4px; }
+.brief-news-foot button { margin-left: auto; }
+.brief-news-foot small { margin-top: 4px; }
+.brief-settings { max-width: 540px; margin: 0 0 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.brief-settings summary { cursor: pointer; padding: 8px 0; font-weight: 550; }
+.brief-settings > summary { font-size: 15px; }
+.brief-settings summary svg { vertical-align: -3px; margin: 0 3px; }
+.brief-settings summary small { margin-left: 5px; }
+.brief-content, .brief-editor, .brief-inbox { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.brief-content { padding-top: 5px; }
+.brief-content p { margin: 0; }
+.brief-content > button { justify-self: start; }
+.brief-line { flex-wrap: wrap; gap: 4px 14px; }
+.brief-line label { gap: 6px; flex-wrap: wrap; min-height: 32px; }
+.brief-line input[type='checkbox'] { margin: 0; accent-color: var(--accent); width: 16px; height: 16px; }
+.brief-settings input, .brief-settings select { max-width: 100%; min-width: 0; }
+.brief-settings select, .brief-settings input[type='time'] {
+  color: var(--text); font: inherit; padding: 6px 8px; border-radius: 8px;
+  border: 1px solid var(--line-strong); background: var(--surface); min-height: 34px;
+}
+.brief-settings input[type='file'] { padding-block: 6px; }
+.brief-editor { background: var(--surface-2); padding: 12px; border-radius: 12px; }
+.brief-editor fieldset, .brief-editor legend { border: none; min-width: 0; padding: 0; margin: 0; }
+.brief-editor legend { font-weight: 600; margin-bottom: 3px; }
+.brief-editor .brief-preview { border-left: 2px solid var(--accent); padding-left: 10px; }
+.brief-rule, .brief-inbox, .brief-batch + .brief-batch { border-top: 1px solid var(--line); padding-top: 10px; }
+.brief-rule strong, .brief-inbox strong { display: block; margin-bottom: 4px; font-weight: 600; }
+.brief-inbox ul { margin: 0; padding: 0; list-style: none; }
+.brief-inbox li { padding-top: 6px; }
+@media (max-width: 480px), (max-height: 780px) {
+  .brief-news .brief-news-row { min-height: 56px; gap: 8px; padding: 6px 0; }
+  .brief-cover, .brief-cover img { width: 32px; flex-basis: 32px; height: 42px; }
+  .brief-line { column-gap: 10px; }
+}

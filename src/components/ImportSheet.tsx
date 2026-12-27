@@ -1,3 +1,4 @@
+import AskAssistant from './AskAssistant'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { uid } from '@/db'
 import { canReviewFallback, type ImportRow, type ParsedRow } from '@/lib/importer'
@@ -308,6 +309,7 @@ export default function ImportSheet({ writing, onClose, onDone, onSubmit, inLibr
         <div className="imp-head">
           <h2>批量导入</h2>
           <div className="imp-head-actions">
+            <AskAssistant modal scope={{kind:'native',label:`导入草稿 · ${rows.length} 行`,ids:[]}}/>
             {draft && (stage === 'pick' || stage === 'resume' || stage === 'result') && (
               <button className="imp-close" onClick={discard}>放弃草稿</button>
             )}

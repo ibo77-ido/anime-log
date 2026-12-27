@@ -1,10 +1,19 @@
 import { execFileSync } from 'node:child_process'
-import { cp, mkdir, readdir, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const stage = path.join(root, 'desktop', 'windows', '.stage')
+const desktop = path.join(root, 'desktop', 'windows')
+const { version } = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'))
+if (!version || version !== JSON.parse(await readFile(path.join(desktop, 'package.json'), 'utf8')).version) {
+  throw Error('桌面版与根项目版本不一致，已停止打包。')
+}
+// 候选版单独安装，不更新稳定版的程序、快捷方式和用户资料。
+const candidate = version.includes('-')
+const productName = candidate ? '番账 RC' : '番账'
+const appId = candidate ? 'cn.fanzhang.desktop.rc' : 'cn.fanzhang.desktop'
+const stage = path.join(desktop, '.stage')
 const projectRoot = path.join(root, 'node_modules')
 await rm(stage, { recursive: true, force: true })
 await mkdir(stage, { recursive: true })
@@ -36,10 +45,10 @@ for (const entry of packages.split(String.fromCharCode(10)).slice(1)) {
   await cp(entry, path.join(stage, 'node_modules', relative), { recursive: true })
 }
 
-await writeFile(path.join(stage, 'package.json'), JSON.stringify({ name: 'fanzhang-desktop', version: '0.3.0', productName: '番账', description: '番账桌面版；AI 番剧助手、局域网与公网设备互传', main: 'main.mjs', type: 'module', author: '番账', license: 'Unlicense' }, null, 2) + String.fromCharCode(10))
+await writeFile(path.join(stage, 'package.json'), JSON.stringify({ name: candidate ? 'fanzhang-desktop-rc' : 'fanzhang-desktop', version, productName, description: '番账桌面版；AI 番剧助手、局域网与公网设备互传', main: 'main.mjs', type: 'module', author: '番账', license: 'Unlicense' }, null, 2) + String.fromCharCode(10))
 await writeFile(path.join(stage, 'electron-builder.yml'), [
-  'appId: cn.fanzhang.desktop',
-  'productName: 番账',
+  `appId: ${appId}`,
+  `productName: ${productName}`,
   `electronDist: \"${path.join(root, 'desktop', 'windows', 'node_modules', 'electron', 'dist').replaceAll('\\', '/')}\"`,
   'asar: true',
   'npmRebuild: false',
@@ -80,7 +89,7 @@ await writeFile(path.join(stage, 'electron-builder.yml'), [
   '  allowElevation: false',
   '  createDesktopShortcut: true',
   '  createStartMenuShortcut: true',
-  '  shortcutName: 番账',
+  `  shortcutName: ${productName}`,
   '  deleteAppDataOnUninstall: false',
   '  differentialPackage: false',
   '',

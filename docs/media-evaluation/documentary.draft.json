@@ -1,0 +1,232 @@
+[
+  {
+    "id": "doc001",
+    "kind": "纪录片",
+    "query": "纳瓦尔尼",
+    "target": "Navalny (film) · 2022 · 纪录长片",
+    "expected": [
+      "wikidata:item:Q110550428"
+    ],
+    "evidence": "https://en.wikipedia.org/wiki/Navalny_(film) ; https://www.wikidata.org/wiki/Q110550428 (P136=Q93204，P577=2022)"
+  },
+  {
+    "id": "doc002",
+    "kind": "纪录片",
+    "query": "火山挚恋",
+    "target": "Fire of Love (2022 film) · 2022 · 纪录长片",
+    "expected": [
+      "wikidata:item:Q111167838"
+    ],
+    "evidence": "https://en.wikipedia.org/wiki/Fire_of_Love_(2022_film) ; https://www.wikidata.org/wiki/Q111167838 (P136=Q93204，P577=2022)"
+  },
+  {
+    "id": "doc003",
+    "kind": "纪录片",
+    "query": "生生相息",
+    "target": "All That Breathes · 2022 · 纪录长片",
+    "expected": [
+      "wikidata:item:Q111662938"
+    ],
+    "evidence": "https://en.wikipedia.org/wiki/All_That_Breathes ; https://www.wikidata.org/wiki/Q111662938 (P136=Q93204，P577=2022)"
+  },
+  {
+    "id": "doc004",
+    "kind": "纪录片",
+    "query": "美人们与流血事件",
+    "target": "All the Beauty and the Bloodshed · 2022 · 纪录长片",
+    "expected": [
+      "wikidata:item:Q113445202"
+    ],
+    "evidence": "https://en.wikipedia.org/wiki/All_the_Beauty_and_the_Bloodshed ; https://www.wikidata.org/wiki/Q113445202 (P136=Q93204，P577=2022)"
+  },
+  {
+    "id": "doc005",
+    "kind": "纪录片",
+    "query": "無形惡虎：印度父親護女之戰",
+    "target": "To Kill a Tiger · 2022 · 纪录长片",
+    "expected": [
+      "wikidata:item:Q113714249"
+    ],
+    "evidence": "https://en.wikipedia.org/wiki/To_Kill_a_Tiger ; https://www.wikidata.org/wiki/Q113714249 (P136=Q93204，P577=2022)"
+  },
+  {
+    "id": "doc006",
+    "kind": "纪录片",
+    "query": "碎片之家",
+    "target": "A House Made of Splinters · 2022 · 纪录长片",
+    "expected": [
+      "wikidata:item:Q111043036"
+    ],
+    "evidence": "https://en.wikipedia.org/wiki/A_House_Made_of_Splinters ; https://www.wikidata.org/wiki/Q111043036 (P136=Q93204，P577=2022)"
+  },
+  {
+    "id": "doc007",
+    "kind": "纪录片",
+    "query": "柏比·瓦恩：街头总统",
+    "target": "Bobi Wine: The People's President · 2022 · 纪录长片",
+    "expected": [
+      "wikidata:item:Q116814497"
+    ],
+    "evidence": "https://en.wikipedia.org/wiki/Bobi_Wine%3A_The_People's_President ; https://www.wikidata.org/wiki/Q116814497 (P136=Q93204，P577=2022)"
+  },
+  {
+    "id": "doc008",
+    "kind": "纪录片",
+    "query": "永恆的記憶",
+    "target": "The Eternal Memory · 2023 · 纪录长片",
+    "expected": [
+      "wikidata:item:Q116555909"
+    ],
+    "evidence": "https://en.wikipedia.org/wiki/The_Eternal_Memory ; https://www.wikidata.org/wiki/Q116555909 (P136=Q93204，P577=2023)"
+  },
+  {
+    "id": "doc009",
+    "kind": "纪录片",
+    "query": "奧勒法的女兒們",
+    "target": "Four Daughters (2023 film) · 2023 · 纪录长片",
+    "expected": [
+      "wikidata:item:Q117705910"
+    ],
+    "evidence": "https://en.wikipedia.org/wiki/Four_Daughters_(2023_film) ; https://www.wikidata.org/wiki/Q117705910 (P136=Q93204，P577=2023)"
+  },
+  {
+    "id": "doc010",
+    "kind": "纪录片",
+    "query": "20 Days in Mariupol",
+    "target": "20 Days in Mariupol · 2023 · 纪录长片",
+    "expected": [
+      "wikidata:item:Q116542843"
+    ],
+    "evidence": "https://en.wikipedia.org/wiki/20_Days_in_Mariupol ; https://www.wikidata.org/wiki/Q116542843 (P136=Q93204，P577=2023)"
+  },
+  {
+    "id": "doc011",
+    "kind": "纪录片",
+    "query": "Sugarcane",
+    "target": "Sugarcane (film) · 2024 · 纪录长片",
+    "expected": [
+      "wikidata:item:Q124309715"
+    ],
+    "evidence": "https://en.wikipedia.org/wiki/Sugarcane_(film) ; https://www.wikidata.org/wiki/Q124309715 (P136=Q93204，P577=2024)"
+  },
+  {
+    "id": "doc012",
+    "kind": "纪录片",
+    "query": "瓷器战争",
+    "target": "Porcelain War · 2024 · 纪录长片",
+    "expected": [
+      "wikidata:item:Q124364998"
+    ],
+    "evidence": "https://en.wikipedia.org/wiki/Porcelain_War ; https://www.wikidata.org/wiki/Q124364998 (P136=Q93204，P577=2024)"
+  },
+  {
+    "id": "doc013",
+    "kind": "纪录片",
+    "query": "黑箱日誌",
+    "target": "Black Box Diaries · 2024 · 纪录长片",
+    "expected": [
+      "wikidata:item:Q124365850"
+    ],
+    "evidence": "https://en.wikipedia.org/wiki/Black_Box_Diaries ; https://www.wikidata.org/wiki/Q124365850 (P136=Q93204，P577=2024)"
+  },
+  {
+    "id": "doc014",
+    "kind": "纪录片",
+    "query": "爵士樂政變大陰謀",
+    "target": "Soundtrack to a Coup d'Etat · 2024 · 纪录长片",
+    "expected": [
+      "wikidata:item:Q124365100"
+    ],
+    "evidence": "https://en.wikipedia.org/wiki/Soundtrack_to_a_Coup_d'Etat ; https://www.wikidata.org/wiki/Q124365100 (P136=Q93204，P577=2024)"
+  },
+  {
+    "id": "doc015",
+    "kind": "纪录片",
+    "query": "唯一的家园",
+    "target": "No Other Land · 2024 · 纪录长片",
+    "expected": [
+      "wikidata:item:Q124440294"
+    ],
+    "evidence": "https://en.wikipedia.org/wiki/No_Other_Land ; https://www.wikidata.org/wiki/Q124440294 (P136=Q93204，P577=2024)"
+  },
+  {
+    "id": "doc016",
+    "kind": "纪录片",
+    "query": "Perfectly a Strangeness",
+    "target": "Perfectly a Strangeness · 2024 · 纪录短片",
+    "expected": [
+      "wikidata:item:Q131716624"
+    ],
+    "evidence": "https://en.wikipedia.org/wiki/Perfectly_a_Strangeness ; https://www.wikidata.org/wiki/Q131716624 (P136=Q93204，P577=2024)"
+  },
+  {
+    "id": "doc017",
+    "kind": "纪录片",
+    "query": "完美鄰居：鄰里衝突悲劇實錄",
+    "target": "The Perfect Neighbor · 2025 · 纪录长片",
+    "expected": [
+      "wikidata:item:Q131905847"
+    ],
+    "evidence": "https://en.wikipedia.org/wiki/The_Perfect_Neighbor ; https://www.wikidata.org/wiki/Q131905847 (P136=Q93204，P577=2025)"
+  },
+  {
+    "id": "doc018",
+    "kind": "纪录片",
+    "query": "Mr. Nobody Against Putin",
+    "target": "Mr Nobody Against Putin · 2025 · 纪录长片",
+    "expected": [
+      "wikidata:item:Q131976228"
+    ],
+    "evidence": "https://en.wikipedia.org/wiki/Mr_Nobody_Against_Putin ; https://www.wikidata.org/wiki/Q131976228 (P136=Q93204，P577=2025)"
+  },
+  {
+    "id": "doc019",
+    "kind": "纪录片",
+    "query": "滴水穿石",
+    "target": "Cutting Through Rocks · 2025 · 纪录长片",
+    "expected": [
+      "wikidata:item:Q131961485"
+    ],
+    "evidence": "https://en.wikipedia.org/wiki/Cutting_Through_Rocks ; https://www.wikidata.org/wiki/Q131961485 (P136=Q93204，P577=2025)"
+  },
+  {
+    "id": "doc020",
+    "kind": "纪录片",
+    "query": "Come See Me in the Good Light",
+    "target": "Come See Me in the Good Light · 2025 · 纪录长片",
+    "expected": [
+      "wikidata:item:Q131957207"
+    ],
+    "evidence": "https://en.wikipedia.org/wiki/Come_See_Me_in_the_Good_Light ; https://www.wikidata.org/wiki/Q131957207 (P136=Q93204，P577=2025)"
+  },
+  {
+    "id": "doc021",
+    "kind": "纪录片",
+    "query": "阿拉巴馬囚途",
+    "target": "The Alabama Solution · 2025 · 纪录长片",
+    "expected": [
+      "wikidata:item:Q131978291"
+    ],
+    "evidence": "https://en.wikipedia.org/wiki/The_Alabama_Solution ; https://www.wikidata.org/wiki/Q131978291 (P136=Q93204，P577=2025)"
+  },
+  {
+    "id": "doc022",
+    "kind": "纪录片",
+    "query": "All the Empty Rooms",
+    "target": "All the Empty Rooms · 2025 · 纪录短片",
+    "expected": [
+      "wikidata:item:Q136031766"
+    ],
+    "evidence": "https://en.wikipedia.org/wiki/All_the_Empty_Rooms ; https://www.wikidata.org/wiki/Q136031766 (P136=Q93204，P577=2025)"
+  },
+  {
+    "id": "doc023",
+    "kind": "纪录片",
+    "query": "The Devil Is Busy",
+    "target": "The Devil Is Busy · 2024 · 纪录短片",
+    "expected": [
+      "wikidata:item:Q137534365"
+    ],
+    "evidence": "https://en.wikipedia.org/wiki/The_Devil_Is_Busy ; https://www.wikidata.org/wiki/Q137534365 (P136=Q93204，P577=2024)"
+  }
+]

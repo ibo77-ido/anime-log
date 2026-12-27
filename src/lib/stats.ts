@@ -1,6 +1,22 @@
 import type { ProgressLog, Season } from '@/types'
 import { watchDateOf } from '@/lib/watchdate'
 
+// 旧快照的显式 undo 要在筛选观看日期前按操作顺序消解。
+// 只撤回同季紧邻的逆操作；孤立 undo（包括撤回减集）本身不算观看。
+export function withoutUndo(logs: ProgressLog[]) {
+  if (!logs.some(log => log.source === 'undo')) return logs
+  const bySeason = new Map<string, ProgressLog[]>()
+  for (const log of [...logs].sort((a, b) => a.at - b.at)) {
+    const stack = bySeason.get(log.seasonId) ?? []
+    if (log.source === 'undo') {
+      const last = stack.at(-1)
+      if (last?.toEp === log.fromEp && last.fromEp === log.toEp) stack.pop()
+    } else stack.push(log)
+    bySeason.set(log.seasonId, stack)
+  }
+  return [...bySeason.values()].flat()
+}
+
 /**
  * 区间内的净推进集数。
  *
@@ -22,7 +38,7 @@ export function netEpisodes(logs: ProgressLog[], start: number, end: number): Ne
   const bySeason = new Map<string, ProgressLog[]>()
   const days = new Set<string>()
 
-  for (const l of logs) {
+  for (const l of withoutUndo(logs)) {
     if (l.source === 'reset' || l.source === 'fix') continue
     const at = watchDateOf(l).ts
     if (at < start || at >= end) continue
@@ -45,15 +61,7 @@ export function netEpisodes(logs: ProgressLog[], start: number, end: number): Ne
   return { total, perSeason, days }
 }
 
-/**
- * 本月看了多少集。
- *
- * 只累加正增量：
- * - 弃番会写一条 `fromEp → 0` 的 reset 日志，直接算差值会把「弃了 5 集」记成 -5；
- * - `−1` 退回一集也算负增量，但它只是修正，不该让本月数字变小；
- * - 撤销是真删日志，所以不会重复扣；
- * - 体检修正只是把写错的值拨正，不是真的看了，所以也不计入。
- */
+/** 按本地观看月汇总各季的正净推进，普通减集仍参与当月抵扣。 */
 export function monthEpisodes(logs: ProgressLog[], now = new Date()): number {
   const start = new Date(now.getFullYear(), now.getMonth(), 1).getTime()
   const end = new Date(now.getFullYear(), now.getMonth() + 1, 1).getTime()

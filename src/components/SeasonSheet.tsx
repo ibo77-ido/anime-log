@@ -1,3 +1,4 @@
+import AskAssistant from '@/components/AskAssistant'
 import { useEffect, useRef, useState } from 'react'
 import { db, deleteSeason, detachSeason, moveSeasonTo, renameSeason } from '@/db'
 import { useLive } from '@/lib/useLive'
@@ -172,7 +173,7 @@ export default function SeasonSheet({ workId, title, onClose, onToast, initialTa
     <div className="merge-confirm-mask" onClick={onClose}>
       <div className="merge-confirm season-sheet" onClick={(e) => e.stopPropagation()}>
         <div className="trash-head">
-          <h3>管理季度</h3>
+          <h3>管理季度</h3><AskAssistant modal scope={{kind:'native',label:`管理季度 · ${title}`,ids:seasons.map(s => s.id)}} />
           <button className="merge-close" onClick={onClose} aria-label="关闭">×</button>
         </div>
         <p className="merge-confirm-hint">

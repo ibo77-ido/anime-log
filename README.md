@@ -2,7 +2,9 @@
 
 **把每一集看过，记得清清楚楚。** 一款以本地资料为先的番剧收藏、观看记录和跨设备整理工具。没有账号体系，不会自动把整库上传到云端。
 
-> **Windows 下载**：打开 [番账 GitHub Releases](https://github.com/ibo77-ido/anime-log/releases/latest)，下载 `Fanzhang-Setup-0.3.0-x64.exe`。安装程序自动创建桌面图标和开始菜单入口；安装后双击 **番账** 即可运行，不再需要 `.cmd`、`.bat`、终端或另外安装 Node.js。
+> **R7 候选版**：[下载 0.4.0-rc.1](https://github.com/ibo77-ido/anime-log/releases/tag/v0.4.0-rc.1) · [更新与迁移说明](docs/release-notes-0.4.0-rc.1.md)。安装后打开 **番账 RC**，资料独立，首次空库。通过「设置 → 数据 → 试用影视书架」开启跨媒介记录。可在详情探索作品关系网。该版本不替换稳定版，也不更新已部署的手机 PWA。
+>
+> **Windows 稳定版下载**：打开 [番账 GitHub Releases](https://github.com/ibo77-ido/anime-log/releases/latest)，下载 `Fanzhang-Setup-0.3.0-x64.exe`。安装程序自动创建桌面图标和开始菜单入口；安装后双击 **番账** 即可运行，不再需要 `.cmd`、`.bat`、终端或另外安装 Node.js。
 >
 > **Android 下载/安装**：本项目提供**可安装的 PWA，不提供假装成原生 APK 的包**。在 Android Chrome 中打开[番账 PWA](https://ibo77-ido.github.io/anime-log/)，或扫 Windows 版「设置 → 数据 → 设备同步」生成的**公网二维码**，随后使用 Chrome「安装应用／添加到主屏幕」。选「局域网」二维码时，可直接在手机浏览器使用，但普通 `http://局域网 IP` 不满足 Android PWA 的 HTTPS 安装条件。
 

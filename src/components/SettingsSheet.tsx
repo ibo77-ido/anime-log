@@ -1,5 +1,9 @@
-import { useLayoutEffect, useRef } from 'react'
-import type { RefObject } from 'react'
+import { useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react'
+import { BookOpen, Database, FileInput, HardDriveDownload, Keyboard, MonitorSmartphone, SlidersHorizontal, Sparkles, X } from 'lucide-react'
+import MediaLaunchSettings from './MediaLaunchSettings'
+import MediaCatalogSettings from './MediaCatalogSettings'
+import AskAssistant from './AskAssistant'
+import AssistantSubscriptions from './AssistantSubscriptions'
 import AssistantModelSettings from './AssistantModelSettings'
 import ShortcutPanel from './ShortcutSettings'
 import DataSheet from './DataSheet'
@@ -9,26 +13,48 @@ import type { DataFlow, ShortcutControl } from '../../shared/assistant-app-actio
 import type { ShortcutMap } from '@/lib/shortcuts'
 import type { RegionSuggestion } from '@/lib/backfillRegion'
 import type { ParsedRow } from '@/lib/importer'
-import type { BiliItem } from '@/types'
+import type { BiliItem, SeasonRow } from '@/types'
+import './settingsSheet.css'
 
-/**
- * 设置面板。
- *
- * 顶栏以前挤着「导入 / 选择 / 数据 / 设置」四个入口，窄屏上正好把搜索框挤走。
- * 现在把它们收成两枚：选择、设置。设置里包含模型配置和原有分区——
- * 快捷键（本地面板）、数据（原「数据与同步」面板）、导入（原「批量导入」面板）。
- * 后两者都以 embedded 方式渲染，不再各自带一层全屏遮罩。
- */
-export type SettingsTab = 'shortcuts' | 'data' | 'import' | 'assistant'
+const TABS = [
+  { id: 'shortcuts', label: '快捷键', icon: Keyboard },
+  { id: 'data', label: '数据', icon: Database },
+  { id: 'import', label: '导入', icon: FileInput },
+  { id: 'assistant', label: 'AI 助手', icon: Sparkles },
+] as const
 
-const TABS: { id: SettingsTab; label: string }[] = [
-  { id: 'shortcuts', label: '快捷键' },
-  { id: 'data', label: '数据' },
-  { id: 'import', label: '导入' },
-  { id: 'assistant', label: 'AI 助手' },
-]
+export type SettingsTab = (typeof TABS)[number]['id']
+
+const QUICK_LINKS = [
+  { id: 'backup', label: '备份搬家', icon: HardDriveDownload },
+  { id: 'sync', label: '设备同步', icon: MonitorSmartphone },
+  { id: 'shelf', label: '影视书架', icon: BookOpen },
+  { id: 'platforms', label: '平台偏好', icon: SlidersHorizontal },
+] as const
+
+type DataTarget = (typeof QUICK_LINKS)[number]['id']
+
+// 方向键只移动焦点，按 Enter / 空格才挂载新页，避免路过导入页时读取草稿、注册拖放。
+function moveTabFocus(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  const count = TABS.length
+  let next: number
+  switch (event.key) {
+    case 'ArrowRight': next = (index + 1) % count; break
+    case 'ArrowLeft': next = (index + count - 1) % count; break
+    case 'Home': next = 0; break
+    case 'End': next = count - 1; break
+    default: return
+  }
+  event.preventDefault()
+  document.getElementById(`settings-tab-${TABS[next].id}`)?.focus()
+}
 
 interface Props {
+  mediaLab: boolean
+  onMediaLabChange: (enabled: boolean) => void
+  rows?: SeasonRow[]
+  onOpenCalendar?: (date: string) => void
   dataOperation?: DataFlow
   requestedShortcut?: ShortcutControl
   dataSection?: 'backup' | 'sync' | 'refresh' | 'import'
@@ -54,19 +80,37 @@ interface Props {
 }
 
 export default function SettingsSheet({
-  tab, onTabChange, onClose, dataSection, dataOperation, requestedShortcut,
+  mediaLab, onMediaLabChange, rows, onOpenCalendar, tab, onTabChange, onClose, dataSection, dataOperation, requestedShortcut,
   shortcuts, onShortcutsChange,
   onToast, onOpenDoctor, onOpenMove, onOpenHistory, onReviewRegion,
   importKey, importWriting, onSubmitImport, onImportDone, inLibrary,
 }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const shelf = useRef<HTMLElement>(null)
+  const platforms = useRef<HTMLDivElement>(null)
+  const [target, setTarget] = useState<DataTarget>()
 
   useLayoutEffect(() => {
     const element = dialog.current!
     const previous = document.activeElement as HTMLElement | null
     element.showModal()
+    element.querySelector<HTMLButtonElement>('.settings-tab[aria-selected="true"]')?.focus({ preventScroll: true })
     return () => { element.close(); previous?.focus({ preventScroll: true }) }
   }, [])
+
+  // 备份和同步沿用 DataSheet 的分区定位；书架和平台在它之外，只定位，不切换开关。
+  useLayoutEffect(() => {
+    if (tab !== 'data') return
+    const section = target === 'shelf' ? shelf.current : target === 'platforms' ? platforms.current : null
+    section?.focus({ preventScroll: true })
+    section?.scrollIntoView({ block: 'start' })
+  }, [tab, target])
+
+  function changeTab(id: SettingsTab, destination?: DataTarget) {
+    if (tab === 'import' && importWriting.current) return
+    setTarget(destination)
+    onTabChange(id)
+  }
 
   return (
     <dialog
@@ -77,42 +121,53 @@ export default function SettingsSheet({
     >
       <div className="settings-head">
         <h3 id="settings-title">设置</h3>
-        <button className="merge-close" aria-label="关闭设置" onClick={onClose}>×</button>
+        <AskAssistant modal scope={{ kind: 'native', label: `设置 · ${TABS.find(t => t.id === tab)?.label ?? '本机'}`, ids: [] }} />
+        <button type="button" className="merge-close" aria-label="关闭设置" onClick={onClose}><X size={19} aria-hidden="true" /></button>
       </div>
 
       <div className="settings-tabs" role="tablist" aria-label="设置分区">
-        {TABS.map(({ id, label }) => (
+        {TABS.map(({ id, label, icon: Icon }, index) => (
           <button
             key={id}
+            type="button"
             role="tab"
             id={`settings-tab-${id}`}
             className="settings-tab"
             aria-selected={tab === id}
-            // 只有一个 tabpanel 在 DOM 里（后两页挂载有副作用：读草稿、占全局拖拽），
-            // 所以只让当前页声明 aria-controls，避免指向不存在的节点。
+            tabIndex={tab === id ? 0 : -1}
             aria-controls={tab === id ? 'settings-panel' : undefined}
-            onClick={() => onTabChange(id)}
+            onKeyDown={event => moveTabFocus(event, index)}
+            onClick={() => changeTab(id)}
           >
+            <Icon size={16} aria-hidden="true" />
             {label}
           </button>
         ))}
       </div>
 
       <div
+        key={tab}
         className="settings-body"
         role="tabpanel"
         id="settings-panel"
         aria-labelledby={`settings-tab-${tab}`}
       >
-        {tab === 'shortcuts' && (
+        {tab === 'shortcuts' && <>
+          <nav className="settings-links" aria-label="常用数据设置">
+            {QUICK_LINKS.map(({ id, label, icon: Icon }) => (
+              <button key={id} type="button" onClick={() => changeTab('data', id)}>
+                <Icon size={18} aria-hidden="true" />{label}
+              </button>
+            ))}
+          </nav>
           <ShortcutPanel requested={requestedShortcut} shortcuts={shortcuts} onChange={onShortcutsChange} />
-        )}
+        </>}
 
-        {tab === 'data' && (
+        {tab === 'data' && <>
           <DataSheet
             embedded
-            section={dataSection}
-            operation={dataOperation}
+            section={target === 'backup' || target === 'sync' ? target : target ? undefined : dataSection}
+            operation={target ? undefined : dataOperation}
             onClose={onClose}
             onToast={onToast}
             onOpenDoctor={onOpenDoctor}
@@ -120,9 +175,24 @@ export default function SettingsSheet({
             onOpenHistory={onOpenHistory}
             onReviewRegion={onReviewRegion}
           />
-        )}
+          <section ref={shelf} tabIndex={-1} className="settings-shelf" aria-label="影视与阅读实验室">
+            <label>
+              <input type="checkbox" checked={mediaLab} onChange={e => onMediaLabChange(e.target.checked)} />
+              试用影视书架
+            </label>
+            <p className="data-sub">在顶栏显示电影、电视剧、纪录片、综艺、小说和漫画入口。来源覆盖与跳转仍在验证；关闭只隐藏入口，不删除收藏或进度。</p>
+            {mediaLab && <MediaCatalogSettings />}
+          </section>
+          <div ref={platforms} tabIndex={-1} className="settings-platforms">
+            <MediaLaunchSettings />
+          </div>
+        </>}
 
-        {tab === 'assistant' && <AssistantModelSettings />}
+        {tab === 'assistant' && <>
+          <AssistantSubscriptions rows={rows} onOpenDoctor={onOpenDoctor} onOpenData={() => changeTab('data')}
+            onOpenCalendar={onOpenCalendar && (date => { onClose(); onOpenCalendar(date) })} />
+          <AssistantModelSettings />
+        </>}
 
         {tab === 'import' && (
           <ImportSheet

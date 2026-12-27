@@ -1,0 +1,177 @@
+/* 弹窗尺寸不随筛选结果变化。分区导航固定在外层，只有当前页滚动。 */
+.settings-sheet.merge-confirm {
+  width: min(636px, calc(100% - 24px));
+  height: min(742px, calc(100dvh - 32px));
+  background: var(--sheet);
+}
+.settings-sheet .settings-head { padding: 12px 18px 10px; gap: 8px; }
+.settings-sheet .settings-head h3 { margin-right: auto; font-size: 20px; }
+.settings-sheet .settings-head .merge-close { width: 36px; height: 36px; color: var(--text-2); }
+.settings-sheet .settings-tabs { padding-inline: 18px; gap: 6px; }
+.settings-sheet .settings-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 6px 2px;
+  color: var(--text-2);
+  font-size: 14px;
+  border-radius: 10px 10px 0 0;
+}
+.settings-sheet .settings-tab[aria-selected='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 650;
+}
+.settings-sheet .settings-body {
+  padding: 14px 18px 18px;
+  scroll-padding-block: 12px;
+  scrollbar-width: thin;
+}
+.settings-sheet :is(button, summary, input):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.settings-sheet :is(.settings-shelf, .settings-platforms, .data-sec):focus {
+  border-radius: 8px;
+  outline: 2px solid color-mix(in srgb, var(--accent) 65%, var(--sheet));
+  outline-offset: 4px;
+}
+.settings-sheet .data-sec-title { font-size: 13px; font-weight: 600; color: var(--accent); }
+.settings-sheet .settings-links {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 14px;
+  padding: 4px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface));
+}
+.settings-sheet .settings-links button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.settings-sheet .settings-links svg { color: var(--accent); }
+.settings-sheet .settings-shelf { padding-block: 16px; border-top: 1px solid var(--line); }
+.settings-sheet .settings-shelf > label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.settings-sheet .settings-shelf input[type='checkbox'] { margin: 0; width: 18px; height: 18px; accent-color: var(--accent); }
+.settings-sheet .settings-shelf > p { margin: 4px 0; color: var(--text-2); font-size: 13px; word-break: normal; }
+
+.settings-sheet .shortcut-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--text-2);
+}
+.settings-sheet .shortcut-search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.settings-sheet .shortcut-search input[type='search'] {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  border: 0;
+  padding: 0;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  color: var(--text);
+}
+.settings-sheet .shortcut-search input::-webkit-search-cancel-button { display: none; }
+.settings-sheet .shortcut-panel input::placeholder { color: var(--muted); opacity: 1; }
+.settings-sheet .shortcut-search button { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; }
+.settings-sheet .shortcut-search span { font-size: 12px; font-variant-numeric: tabular-nums; }
+.settings-sheet .shortcut-panel .merge-confirm-hint { margin: 8px 0 12px; color: var(--text-2); }
+.settings-sheet .shortcut-empty { padding-block: 24px; text-align: center; font-size: 14px; color: var(--text-2); }
+.settings-sheet .shortcut-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 26px; }
+.settings-sheet .shortcut-group h4 {
+  margin: 0 0 3px;
+  padding-block: 4px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 650;
+}
+.settings-sheet .shortcut-row {
+  grid-template-columns: minmax(0, 1fr) fit-content(56%);
+  padding: 4px 0;
+  font-size: 14px;
+}
+.settings-sheet .shortcut-panel .data-btn {
+  min-height: 36px;
+  padding: 5px 10px;
+  color: var(--text);
+  font-size: 13px;
+}
+.settings-sheet .shortcut-binding {
+  min-width: 70px;
+  background: var(--surface-2);
+  box-shadow: 0 1px 0 var(--line-strong);
+}
+.settings-sheet .shortcut-binding kbd { font: inherit; font-weight: 550; overflow-wrap: anywhere; }
+.settings-sheet .shortcut-binding:disabled { background: var(--accent-soft); color: var(--accent); opacity: 1; }
+.settings-sheet .shortcut-record { padding-bottom: 6px; }
+.settings-sheet .shortcut-record input { border-color: var(--accent); color: var(--text); scroll-margin-bottom: 48px; }
+.settings-sheet .shortcut-record p { overflow-wrap: anywhere; font-size: 13px; }
+.settings-sheet .shortcut-foot { align-items: center; margin-top: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
+.settings-sheet .shortcut-foot p { color: var(--text-2); line-height: 1.6; }
+.settings-sheet .shortcut-foot button { display: inline-flex; align-items: center; gap: 6px; }
+
+@media (hover: hover) {
+  .settings-sheet .settings-links button:hover { background: var(--surface); color: var(--accent); }
+  .settings-sheet .shortcut-panel .data-btn:not(:disabled):hover,
+  .settings-sheet .settings-head .merge-close:hover,
+  .settings-sheet .shortcut-search button:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+}
+@media (max-width: 600px) {
+  .settings-sheet.merge-confirm {
+    width: calc(100% - 12px);
+    height: calc(100dvh - 12px);
+    max-height: calc(100dvh - 12px);
+    padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+    border-radius: 16px;
+  }
+  .settings-sheet .settings-head { padding: 7px 12px; }
+  .settings-sheet .settings-head .merge-close { width: 40px; height: 40px; }
+  .settings-sheet .settings-tabs { padding-inline: 8px; gap: 2px; }
+  .settings-sheet .settings-tab { min-height: 44px; font-size: 13px; }
+  .settings-sheet .settings-body { padding: 12px; }
+  .settings-sheet .settings-links { margin-bottom: 12px; }
+  .settings-sheet .settings-links button { flex-direction: column; min-height: 54px; gap: 3px; font-size: 12px; }
+  .settings-sheet .shortcut-search input[type='search'] { height: 42px; font-size: 16px; }
+  .settings-sheet .shortcut-list { grid-template-columns: minmax(0, 1fr); }
+  .settings-sheet .shortcut-panel .data-btn { min-height: 40px; }
+  .settings-sheet .shortcut-foot { flex-wrap: wrap; }
+  .settings-sheet .shortcut-foot p { flex-basis: 190px; }
+}
+@media (max-width: 420px) {
+  .settings-sheet .settings-tab svg { display: none; }
+  .settings-sheet .peer-sync > .data-row { flex-wrap: wrap; }
+  .settings-sheet .peer-sync > .data-row > .data-label { flex-basis: 100%; }
+  .settings-sheet .peer-sync > .data-row > .data-actions { flex-wrap: wrap; margin-left: auto; }
+  .settings-sheet .data-sheet .data-btn { min-height: 38px; }
+}
+@media (hover: none) {
+  .settings-sheet .settings-tab[aria-selected='false']:hover { background: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .settings-sheet, .settings-sheet * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

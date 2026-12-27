@@ -1,0 +1,1102 @@
+[
+  {
+    "id": "var001",
+    "kind": "综艺",
+    "group": "热门",
+    "query": "非常6+1",
+    "target": "非常6+1 · 2003 年首播 · 中国大陆 · 央视平民选秀",
+    "evidence": "https://tv.cctv.com/lm/feichang6j1/ （央视栏目简介明确写出 2003-10-28 开播及平民选秀定位） ; https://zh.wikipedia.org/w/index.php?oldid=86551823 （导语：2003 年开播） ; https://www.wikidata.org/wiki/Q16078184 （zhwiki=非常6+1）",
+    "expected": [
+      "wikidata:item:Q16078184"
+    ]
+  },
+  {
+    "id": "var002",
+    "kind": "综艺",
+    "group": "热门",
+    "query": "央视星光大道",
+    "target": "星光大道 · 2004 年首播 · 中国大陆 · 央视大众选秀",
+    "evidence": "https://tv.cctv.com/lm/xgdd/ （央视 CCTV-3 栏目页，百姓舞台；不指其他地区同名节目） ; https://zh.wikipedia.org/w/index.php?oldid=86086050 （导语及信息框：2004 年开播） ; https://www.wikidata.org/wiki/Q1765016 （zhwiki=星光大道 (央视节目)）",
+    "expected": [
+      "wikidata:item:Q1765016"
+    ]
+  },
+  {
+    "id": "var003",
+    "kind": "综艺",
+    "group": "热门",
+    "query": "开门大吉",
+    "target": "开门大吉 · 2013 年首播 · 中国大陆 · 央视音乐游戏",
+    "evidence": "https://tv.cctv.com/lm/kmdj/ ; https://1118.cctv.com/20121228/119290.shtml （央视 2012-12-28 的新栏目预告指向 2013 年元旦；发稿年不是开播年） ; https://zh.wikipedia.org/w/index.php?oldid=94161503 （导语：2013 年元旦首播） ; https://www.wikidata.org/wiki/Q17025130 （zhwiki=开门大吉）",
+    "expected": [
+      "wikidata:item:Q17025130"
+    ]
+  },
+  {
+    "id": "var004",
+    "kind": "综艺",
+    "group": "热门",
+    "query": "中国好歌曲",
+    "target": "中国好歌曲 · 2014 年首播 · 中国大陆 · 央视原创音乐竞演",
+    "evidence": "https://tv.cctv.com/lm/zghgq/ （央视 CCTV-3 节目官网，核栏目名和频道） ; https://zh.wikipedia.org/w/index.php?oldid=91449975 （信息框：2014 年首播） ; https://www.wikidata.org/wiki/Q15648121 （zhwiki=中国好歌曲）",
+    "expected": [
+      "wikidata:item:Q15648121"
+    ]
+  },
+  {
+    "id": "var005",
+    "kind": "综艺",
+    "group": "热门",
+    "query": "中国诗词大会",
+    "target": "中国诗词大会 · 2016 年首播 · 中国大陆 · 央视诗词竞赛",
+    "evidence": "https://kejiao.cctv.com/special/zgscdh/index.shtml （央视节目专题，含 20160318 期；期次只作播出佐证） ; https://zh.wikipedia.org/w/index.php?oldid=92186444 （信息框：第一季始于 2016 年） ; https://www.wikidata.org/wiki/Q28871058 （zhwiki=中国诗词大会）",
+    "expected": [
+      "wikidata:item:Q28871058"
+    ]
+  },
+  {
+    "id": "var006",
+    "kind": "综艺",
+    "group": "热门",
+    "query": "经典咏流传",
+    "target": "经典咏流传 · 2018 年首播 · 中国大陆 · 央视诗词音乐综艺",
+    "evidence": "https://tv.cctv.com/lm/jdylc/ （央视官网标题明确为第一季；以此核节目，不把系列 QID 当季号） ; https://zh.wikipedia.org/w/index.php?oldid=90351765 （信息框：第一季始于 2018 年） ; https://www.wikidata.org/wiki/Q67934300 （zhwiki=经典咏流传）",
+    "expected": [
+      "wikidata:item:Q67934300"
+    ]
+  },
+  {
+    "id": "var007",
+    "kind": "综艺",
+    "group": "热门",
+    "query": "密室大逃脱",
+    "target": "密室大逃脫 · 2019 年首播 · 中国大陆 · 芒果TV实景解谜真人秀",
+    "evidence": "https://www.mgtv.com/h/328606.html （芒果TV 2019 年综艺专辑，核节目及年份；不是大神版，不据更新日推断首播或收官） ; https://zh.wikipedia.org/w/index.php?oldid=95229260 （信息框：第一季始于 2019 年） ; https://www.wikidata.org/wiki/Q65052063 （zhwiki=密室大逃脫）",
+    "expected": [
+      "wikidata:item:Q65052063"
+    ]
+  },
+  {
+    "id": "var008",
+    "kind": "综艺",
+    "group": "热门",
+    "query": "超级夜总会",
+    "target": "超級夜總會 · 2011 年首播 · 台湾 · 三立外景综艺",
+    "evidence": "https://gba.tavis.tw/52nd/list_tv_103.html （2014 年电视金钟奖「綜藝節目獎」入围：《超級夜總會》） ; https://zh.wikipedia.org/w/index.php?oldid=95994017 （信息框「開始」：2011 年首播） ; https://www.wikidata.org/wiki/Q15900510 （zhwiki=超級夜總會）",
+    "expected": [
+      "wikidata:item:Q15900510"
+    ]
+  },
+  {
+    "id": "var009",
+    "kind": "综艺",
+    "group": "热门",
+    "query": "万秀猪王",
+    "target": "萬秀豬王 · 2012 年首播 · 台湾 · 中视综艺",
+    "evidence": "https://gba.tavis.tw/52nd/list_tv_103.html （2014 年电视金钟奖「綜藝節目獎」入围：《萬秀豬王》） ; https://zh.wikipedia.org/w/index.php?oldid=95421924 （导语：2012 年首播） ; https://www.wikidata.org/wiki/Q15895092 （zhwiki=萬秀豬王）",
+    "expected": [
+      "wikidata:item:Q15895092"
+    ]
+  },
+  {
+    "id": "var010",
+    "kind": "综艺",
+    "group": "热门",
+    "query": "王子的约会",
+    "target": "王子的約會 · 2012 年首播 · 台湾 · 台视交友综艺",
+    "evidence": "https://gba.tavis.tw/52nd/list_tv_103.html （2014 年电视金钟奖「綜藝節目獎」入围：《王子的約會》） ; https://zh.wikipedia.org/w/index.php?oldid=96198159 （导语：2012 年首播） ; https://www.wikidata.org/wiki/Q50828092 （zhwiki=王子的約會）",
+    "expected": [
+      "wikidata:item:Q50828092"
+    ]
+  },
+  {
+    "id": "var011",
+    "kind": "综艺",
+    "group": "热门",
+    "query": "金头脑",
+    "target": "金頭腦 · 2013 年首播 · 台湾 · 超视益智竞赛",
+    "evidence": "https://gba.tavis.tw/52nd/list_tv_102.html （2013 年电视金钟奖「綜藝節目獎」入围：《金頭腦》） ; https://zh.wikipedia.org/w/index.php?oldid=96228038 （信息框及导语：2013 年首播） ; https://www.wikidata.org/wiki/Q15896289 （zhwiki=金頭腦）",
+    "expected": [
+      "wikidata:item:Q15896289"
+    ]
+  },
+  {
+    "id": "var012",
+    "kind": "综艺",
+    "group": "热门",
+    "query": "综艺大热门",
+    "target": "綜藝大熱門 · 2013 年首播 · 台湾 · 三立综艺",
+    "evidence": "https://gba.tavis.tw/52nd/list_tv_106.html （2017 年电视金钟奖「綜藝節目獎」入围：《綜藝大熱門》） ; https://zh.wikipedia.org/w/index.php?oldid=95262048 （导语：2013 年首播） ; https://www.wikidata.org/wiki/Q15895086 （zhwiki=綜藝大熱門）",
+    "expected": [
+      "wikidata:item:Q15895086"
+    ]
+  },
+  {
+    "id": "var013",
+    "kind": "综艺",
+    "group": "热门",
+    "query": "最强大国民",
+    "target": "最強大國民 · 2014 年首播 · 台湾 · 中视综艺",
+    "evidence": "https://gba.tavis.tw/52nd/list_tv_103.html （2014 年电视金钟奖「綜藝節目獎」入围：《最強大國民》） ; https://zh.wikipedia.org/w/index.php?oldid=91167272 （导语：2014 年首播） ; https://www.wikidata.org/wiki/Q15927335 （zhwiki=最強大國民）",
+    "expected": [
+      "wikidata:item:Q15927335"
+    ]
+  },
+  {
+    "id": "var014",
+    "kind": "综艺",
+    "group": "热门",
+    "query": "综艺玩很大",
+    "target": "綜藝玩很大 · 2014 年首播 · 台湾 · 外景实境综艺",
+    "evidence": "https://gba.tavis.tw/52nd/list_tv_106.html （2017 年电视金钟奖「益智及實境節目獎」入围：《綜藝玩很大》） ; https://zh.wikipedia.org/w/index.php?oldid=96165800 （导语，按台视首播而非后续换台：2014 年首播） ; https://www.wikidata.org/wiki/Q17370603 （zhwiki=綜藝玩很大）",
+    "expected": [
+      "wikidata:item:Q17370603"
+    ]
+  },
+  {
+    "id": "var015",
+    "kind": "综艺",
+    "group": "热门",
+    "query": "小明星大跟班",
+    "target": "小明星大跟班 · 2016 年首播 · 台湾 · 中天谈话综艺",
+    "evidence": "https://gba.tavis.tw/55th/list/108 （2019 年电视金钟奖「綜藝節目獎」入围：《小明星大跟班》） ; https://zh.wikipedia.org/w/index.php?oldid=93746860 （导语：2016 年首播） ; https://www.wikidata.org/wiki/Q22099379 （zhwiki=小明星大跟班）",
+    "expected": [
+      "wikidata:item:Q22099379"
+    ]
+  },
+  {
+    "id": "var016",
+    "kind": "综艺",
+    "group": "热门",
+    "query": "饥饿游戏 台综",
+    "target": "飢餓遊戲 · 2016 年首播 · 台湾 · 中视外景实境节目，非电影",
+    "evidence": "https://gba.tavis.tw/52nd/list_tv_106.html （2017 年电视金钟奖「益智及實境節目獎」入围：《飢餓遊戲》） ; https://zh.wikipedia.org/w/index.php?oldid=96175829 （导语：2016 年首播） ; https://www.wikidata.org/wiki/Q28414178 （zhwiki=飢餓遊戲 (電視節目)）",
+    "expected": [
+      "wikidata:item:Q28414178"
+    ]
+  },
+  {
+    "id": "var017",
+    "kind": "综艺",
+    "group": "热门",
+    "query": "公视一呼百应",
+    "target": "一呼百應 · 2018 年首播 · 台湾 · 公视与 Yahoo! TV 互动益智节目",
+    "evidence": "https://gba.tavis.tw/55th/list/108 （2019 年电视金钟奖「益智及實境節目獎」入围：《一呼百應》） ; https://zh.wikipedia.org/w/index.php?oldid=95219749 （导语及信息框，网络和公视首播均在同年：2018 年首播） ; https://www.wikidata.org/wiki/Q55697615 （zhwiki=一呼百應 (台灣節目)）",
+    "expected": [
+      "wikidata:item:Q55697615"
+    ]
+  },
+  {
+    "id": "var018",
+    "kind": "综艺",
+    "group": "热门",
+    "query": "声林之王",
+    "target": "聲林之王 · 2018 年首播 · 台湾 · 音乐选秀",
+    "evidence": "https://gba.tavis.tw/55th/list/108 （2019 年电视金钟奖「綜藝節目獎」入围：《聲林之王》） ; https://zh.wikipedia.org/w/index.php?oldid=94734221 （信息框首个「開始」：2018 年首播） ; https://www.wikidata.org/wiki/Q59043960 （zhwiki=聲林之王）",
+    "expected": [
+      "wikidata:item:Q59043960"
+    ]
+  },
+  {
+    "id": "var019",
+    "kind": "综艺",
+    "group": "热门",
+    "query": "全民星攻略",
+    "target": "全民星攻略 · 2019 年首播 · 台湾 · 东森益智综艺",
+    "evidence": "https://gba.tavis.tw/55th/list/108 （2019 年电视金钟奖「益智及實境節目獎」入围：《全民星攻略》） ; https://zh.wikipedia.org/w/index.php?oldid=96118679 （导语及信息框：2019 年首播） ; https://www.wikidata.org/wiki/Q65047052 （zhwiki=全民星攻略）",
+    "expected": [
+      "wikidata:item:Q65047052"
+    ]
+  },
+  {
+    "id": "var020",
+    "kind": "综艺",
+    "group": "热门",
+    "query": "阮三个",
+    "target": "阮三个 · 2019 年首播 · 台湾 · 公视实境节目，非餐车特别篇",
+    "evidence": "https://gba.tavis.tw/55th/list/108 （2019 年电视金钟奖「益智及實境節目獎」入围：《阮三个》） ; https://zh.wikipedia.org/w/index.php?oldid=95401623 （信息框第一季：2019 年首播） ; https://www.wikidata.org/wiki/Q65047944 （zhwiki=阮三个）",
+    "expected": [
+      "wikidata:item:Q65047944"
+    ]
+  },
+  {
+    "id": "var021",
+    "kind": "综艺",
+    "group": "热门",
+    "query": "型男大主厨",
+    "target": "型男大主廚 · 2006 年首播 · 台湾 · 三立烹饪竞赛综艺",
+    "evidence": "https://attach.setn.com/data/dynamic/list_prog_114.json （2025 年电视金钟奖「綜藝節目獎」入围：《型男大主廚》，finalistID=3） ; https://zh.wikipedia.org/w/index.php?oldid=95113361 （正文：2006 年首播） ; https://www.wikidata.org/wiki/Q10929055 （zhwiki=型男大主廚）",
+    "expected": [
+      "wikidata:item:Q10929055"
+    ]
+  },
+  {
+    "id": "var022",
+    "kind": "综艺",
+    "group": "热门",
+    "query": "36题爱上你",
+    "target": "36題愛上你 · 2020 年首播 · 台湾 · 实境谈话节目",
+    "evidence": "https://attach.setn.com/data/dynamic/list_tv_110.json （2021 年电视金钟奖「綜藝節目獎」入围：《36題愛上你》，finalistID=35） ; https://zh.wikipedia.org/w/index.php?oldid=93830369 （信息框首个「開始」：2020 年首播） ; https://www.wikidata.org/wiki/Q97171087 （zhwiki=36題愛上你）",
+    "expected": [
+      "wikidata:item:Q97171087"
+    ]
+  },
+  {
+    "id": "var023",
+    "kind": "综艺",
+    "group": "热门",
+    "query": "菱格世代DD52",
+    "target": "菱格世代DD52 · 2020 年首播 · 台湾 · 女团选秀",
+    "evidence": "https://attach.setn.com/data/dynamic/list_tv_110.json （2021 年电视金钟奖「綜藝節目獎」入围：《菱格世代DD52》，finalistID=39） ; https://zh.wikipedia.org/w/index.php?oldid=95837526 （信息框及导语，DD52 为节目原名的一部分：2020 年首播） ; https://www.wikidata.org/wiki/Q97158663 （zhwiki=菱格世代）",
+    "expected": [
+      "wikidata:item:Q97158663"
+    ]
+  },
+  {
+    "id": "var024",
+    "kind": "综艺",
+    "group": "热门",
+    "query": "全明星运动会",
+    "target": "全明星運動會 · 2020 年首播 · 台湾 · 体育竞技实境节目，非除夕特辑",
+    "evidence": "https://attach.setn.com/data/dynamic/list_prog_111.json （2022 年电视金钟奖「益智及實境節目獎」入围：《全明星運動會》，finalistID=8） ; https://zh.wikipedia.org/w/index.php?oldid=94769968 （信息框常规第一季：2020 年首播） ; https://www.wikidata.org/wiki/Q100420920 （zhwiki=全明星運動會）",
+    "expected": [
+      "wikidata:item:Q100420920"
+    ]
+  },
+  {
+    "id": "var025",
+    "kind": "综艺",
+    "group": "热门",
+    "query": "上山下海过一夜",
+    "target": "上山下海過一夜 · 2020 年首播 · 台湾 · 三立户外实境节目",
+    "evidence": "https://attach.setn.com/data/dynamic/list_prog_111.json （2022 年电视金钟奖「益智及實境節目獎」入围：《上山下海過一夜》，finalistID=6） ; https://zh.wikipedia.org/w/index.php?oldid=95293862 （信息框「首播日期」：2020 年首播） ; https://www.wikidata.org/wiki/Q139323722 （zhwiki=上山下海過一夜）",
+    "expected": [
+      "wikidata:item:Q139323722"
+    ]
+  },
+  {
+    "id": "var026",
+    "kind": "综艺",
+    "group": "近期",
+    "query": "乡村魔发师",
+    "target": "乡村魔发师 · 2026 · 综艺 · 鄉村魔髮師",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%84%89%E6%9D%91%E9%AD%94%E9%AB%AE%E5%B8%AB ; https://www.wikidata.org/wiki/Q137382345（P31 或 P136=Q182415，P580 返回中最早年=2026，站点链接数=5；待独立复核）",
+    "expected": [
+      "wikidata:item:Q137382345"
+    ]
+  },
+  {
+    "id": "var027",
+    "kind": "综艺",
+    "group": "近期",
+    "query": "人人都爱拉斯穆斯",
+    "target": "人人都爱拉斯穆斯 · 2026 · 综艺 · 人人都愛拉斯穆斯",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%BA%BA%E4%BA%BA%E9%83%BD%E6%84%9B%E6%8B%89%E6%96%AF%E7%A9%86%E6%96%AF ; https://www.wikidata.org/wiki/Q141934702（P31 或 P136=Q182415，P580 返回中最早年=2026，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q141934702"
+    ]
+  },
+  {
+    "id": "var028",
+    "kind": "综艺",
+    "group": "近期",
+    "query": "泰梨的课后表演班",
+    "target": "泰梨的课后表演班 · 2026 · 综艺 · 泰梨的課後表演班",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%B3%B0%E6%A2%A8%E7%9A%84%E8%AA%B2%E5%BE%8C%E8%A1%A8%E6%BC%94%E7%8F%AD ; https://www.wikidata.org/wiki/Q141106055（P31 或 P136=Q182415，P580 返回中最早年=2026，站点链接数=3；待独立复核）",
+    "expected": [
+      "wikidata:item:Q141106055"
+    ]
+  },
+  {
+    "id": "var029",
+    "kind": "综艺",
+    "group": "近期",
+    "query": "天机试炼场",
+    "target": "天机试炼场 · 2026 · 综艺 · 天機試煉場",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%A4%A9%E6%A9%9F%E8%A9%A6%E7%85%89%E5%A0%B4 ; https://www.wikidata.org/wiki/Q138526805（P31 或 P136=Q3421644，P580 返回中最早年=2026，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q138526805"
+    ]
+  },
+  {
+    "id": "var030",
+    "kind": "综艺",
+    "group": "近期",
+    "query": "细细山路私密达",
+    "target": "细细山路私密达 · 2026 · 综艺 · 細細山路私密達",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%B4%B0%E7%B4%B0%E5%B1%B1%E8%B7%AF%E7%A7%81%E5%AF%86%E9%81%94 ; https://www.wikidata.org/wiki/Q140075206（P31 或 P136=Q182415，P580 返回中最早年=2026，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q140075206"
+    ]
+  },
+  {
+    "id": "var031",
+    "kind": "综艺",
+    "group": "近期",
+    "query": "请世界吃桌",
+    "target": "请世界吃桌 · 2026 · 综艺 · 請世界吃桌",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%AB%8B%E4%B8%96%E7%95%8C%E5%90%83%E6%A1%8C ; https://www.wikidata.org/wiki/Q141016813（P31 或 P136=Q182415，P580 返回中最早年=2026，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q141016813"
+    ]
+  },
+  {
+    "id": "var032",
+    "kind": "综艺",
+    "group": "近期",
+    "query": "刘在锡的民宿法则",
+    "target": "刘在锡的民宿法则 · 2026 · 综艺 · 劉在錫的民宿法則",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%8A%89%E5%9C%A8%E9%8C%AB%E7%9A%84%E6%B0%91%E5%AE%BF%E6%B3%95%E5%89%87 ; https://www.wikidata.org/wiki/Q142232143（P31 或 P136=Q336181，P580 返回中最早年=2026，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q142232143"
+    ]
+  },
+  {
+    "id": "var033",
+    "kind": "综艺",
+    "group": "近期",
+    "query": "奇案84的奇趣民宿",
+    "target": "奇案84的奇趣民宿 · 2025 · 综艺 · 奇案84的奇趣民宿",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%A5%87%E6%A1%8884%E7%9A%84%E5%A5%87%E8%B6%A3%E6%B0%91%E5%AE%BF ; https://www.wikidata.org/wiki/Q134704996（P31 或 P136=Q3421644，P580 返回中最早年=2025，站点链接数=3；待独立复核）",
+    "expected": [
+      "wikidata:item:Q134704996"
+    ]
+  },
+  {
+    "id": "var034",
+    "kind": "综艺",
+    "group": "近期",
+    "query": "犯罪现场Zero",
+    "target": "犯罪现场Zero · 2025 · 综艺 · 犯罪現場Zero",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%8A%AF%E7%BD%AA%E7%8F%BE%E5%A0%B4Zero ; https://www.wikidata.org/wiki/Q141636732（P31 或 P136=Q182415/Q336181，P580 返回中最早年=2025，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q141636732"
+    ]
+  },
+  {
+    "id": "var035",
+    "kind": "综艺",
+    "group": "近期",
+    "query": "出去一下 What A Trip",
+    "target": "出去一下 What A Trip · 2025 · 综艺 · 出去一下 What A Trip",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%87%BA%E5%8E%BB%E4%B8%80%E4%B8%8B_What_A_Trip ; https://www.wikidata.org/wiki/Q138049264（P31 或 P136=Q182415，P580 返回中最早年=2025，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q138049264"
+    ]
+  },
+  {
+    "id": "var036",
+    "kind": "综艺",
+    "group": "近期",
+    "query": "野兽游戏",
+    "target": "野兽游戏 · 2024 · 综艺 · 野獸遊戲",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%87%8E%E7%8D%B8%E9%81%8A%E6%88%B2 ; https://www.wikidata.org/wiki/Q129171166（P31 或 P136=Q182415，P580 返回中最早年=2024，站点链接数=15；待独立复核）",
+    "expected": [
+      "wikidata:item:Q129171166"
+    ]
+  },
+  {
+    "id": "var037",
+    "kind": "综艺",
+    "group": "近期",
+    "query": "创造营亚洲",
+    "target": "创造营亚洲 · 2024 · 综艺 · 創造營亞洲",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%89%B5%E9%80%A0%E7%87%9F%E4%BA%9E%E6%B4%B2 ; https://www.wikidata.org/wiki/Q123953878（P31 或 P136=Q182415，P580 返回中最早年=2024，站点链接数=9；待独立复核）",
+    "expected": [
+      "wikidata:item:Q123953878"
+    ]
+  },
+  {
+    "id": "var038",
+    "kind": "综艺",
+    "group": "近期",
+    "query": "我的咖啡男友",
+    "target": "我的咖啡男友 · 2024 · 综艺 · 我的咖啡男友",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%88%91%E7%9A%84%E5%92%96%E5%95%A1%E7%94%B7%E5%8F%8B ; https://www.wikidata.org/wiki/Q126600256（P31 或 P136=Q182415，P580 返回中最早年=2024，站点链接数=9；待独立复核）",
+    "expected": [
+      "wikidata:item:Q126600256"
+    ]
+  },
+  {
+    "id": "var039",
+    "kind": "综艺",
+    "group": "近期",
+    "query": "I-LAND 2：N/α",
+    "target": "I-LAND 2：N/α · 2024 · 综艺 · I-LAND 2：N/α",
+    "evidence": "https://zh.wikipedia.org/wiki/I-LAND_2%EF%BC%9AN/%CE%B1 ; https://www.wikidata.org/wiki/Q120495966（P31 或 P136=Q3421644，P580 返回中最早年=2024，站点链接数=8；待独立复核）",
+    "expected": [
+      "wikidata:item:Q120495966"
+    ]
+  },
+  {
+    "id": "var040",
+    "kind": "综艺",
+    "group": "近期",
+    "query": "怪奇谜案限时破",
+    "target": "怪奇谜案限时破 · 2024 · 综艺 · 怪奇謎案限時破",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%80%AA%E5%A5%87%E8%AC%8E%E6%A1%88%E9%99%90%E6%99%82%E7%A0%B4 ; https://www.wikidata.org/wiki/Q124829354（P31 或 P136=Q336181，P580 返回中最早年=2024，站点链接数=7；待独立复核）",
+    "expected": [
+      "wikidata:item:Q124829354"
+    ]
+  },
+  {
+    "id": "var041",
+    "kind": "综艺",
+    "group": "近期",
+    "query": "Make Mate 1",
+    "target": "Make Mate 1 · 2024 · 综艺 · Make Mate 1",
+    "evidence": "https://zh.wikipedia.org/wiki/Make_Mate_1 ; https://www.wikidata.org/wiki/Q125145972（P31 或 P136=Q3421644，P580 返回中最早年=2024，站点链接数=7；待独立复核）",
+    "expected": [
+      "wikidata:item:Q125145972"
+    ]
+  },
+  {
+    "id": "var042",
+    "kind": "综艺",
+    "group": "近期",
+    "query": "黑白大厨：料理阶级大战",
+    "target": "黑白大厨：料理阶级大战 · 2024 · 综艺 · 黑白大廚：料理階級大戰",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%BB%91%E7%99%BD%E5%A4%A7%E5%BB%9A%EF%BC%9A%E6%96%99%E7%90%86%E9%9A%8E%E7%B4%9A%E5%A4%A7%E6%88%B0 ; https://www.wikidata.org/wiki/Q130321536（P31 或 P136=Q182415，P580 返回中最早年=2024，站点链接数=7；待独立复核）",
+    "expected": [
+      "wikidata:item:Q130321536"
+    ]
+  },
+  {
+    "id": "var043",
+    "kind": "综艺",
+    "group": "近期",
+    "query": "Project 7",
+    "target": "Project 7 · 2024 · 综艺 · Project 7",
+    "evidence": "https://zh.wikipedia.org/wiki/Project_7 ; https://www.wikidata.org/wiki/Q130375569（P31 或 P136=Q3421644，P580 返回中最早年=2024，站点链接数=6；待独立复核）",
+    "expected": [
+      "wikidata:item:Q130375569"
+    ]
+  },
+  {
+    "id": "var044",
+    "kind": "综艺",
+    "group": "近期",
+    "query": "星光闪耀的少年",
+    "target": "星光闪耀的少年 · 2024 · 综艺 · 星光閃耀的少年",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%98%9F%E5%85%89%E9%96%83%E8%80%80%E7%9A%84%E5%B0%91%E5%B9%B4 ; https://www.wikidata.org/wiki/Q130384709（P31 或 P136=Q182415，P580 返回中最早年=2024，站点链接数=5；待独立复核）",
+    "expected": [
+      "wikidata:item:Q130384709"
+    ]
+  },
+  {
+    "id": "var045",
+    "kind": "综艺",
+    "group": "近期",
+    "query": "帅气级较量",
+    "target": "帅气级较量 · 2024 · 综艺 · 帥氣級較量",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%B8%A5%E6%B0%A3%E7%B4%9A%E8%BC%83%E9%87%8F ; https://www.wikidata.org/wiki/Q131512804（P31 或 P136=Q336181，P580 返回中最早年=2024，站点链接数=3；待独立复核）",
+    "expected": [
+      "wikidata:item:Q131512804"
+    ]
+  },
+  {
+    "id": "var046",
+    "kind": "综艺",
+    "group": "长尾",
+    "query": "光露营就很忙了",
+    "target": "光露营就很忙了 · 2023 · 综艺 · 光露營就很忙了",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%85%89%E9%9C%B2%E7%87%9F%E5%B0%B1%E5%BE%88%E5%BF%99%E4%BA%86 ; https://www.wikidata.org/wiki/Q117775960（P31 或 P136=Q182415，P580 返回中最早年=2023，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q117775960"
+    ]
+  },
+  {
+    "id": "var047",
+    "kind": "综艺",
+    "group": "长尾",
+    "query": "光开门就很忙了",
+    "target": "光开门就很忙了 · 2023 · 综艺 · 光開門就很忙了",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%85%89%E9%96%8B%E9%96%80%E5%B0%B1%E5%BE%88%E5%BF%99%E4%BA%86 ; https://www.wikidata.org/wiki/Q119631459（P31 或 P136=Q182415，P580 返回中最早年=2023，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q119631459"
+    ]
+  },
+  {
+    "id": "var048",
+    "kind": "综艺",
+    "group": "长尾",
+    "query": "19/20 成年初体验",
+    "target": "19/20 成年初体验 · 2023 · 综艺 · 19/20 成年初體驗",
+    "evidence": "https://zh.wikipedia.org/wiki/19/20_%E6%88%90%E5%B9%B4%E5%88%9D%E9%AB%94%E9%A9%97 ; https://www.wikidata.org/wiki/Q119954554（P31 或 P136=Q182415，P580 返回中最早年=2023，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q119954554"
+    ]
+  },
+  {
+    "id": "var049",
+    "kind": "综艺",
+    "group": "长尾",
+    "query": "男生男生配",
+    "target": "男生男生配 · 2023 · 综艺 · 男生男生配",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%94%B7%E7%94%9F%E7%94%B7%E7%94%9F%E9%85%8D ; https://www.wikidata.org/wiki/Q122987813（P31 或 P136=Q182415/Q3421644，P580 返回中最早年=2023，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q122987813"
+    ]
+  },
+  {
+    "id": "var050",
+    "kind": "综艺",
+    "group": "长尾",
+    "query": "哈啰！你给问吗？",
+    "target": "哈啰！你给问吗？ · 2023 · 综艺 · 哈囉！你給問嗎？",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%93%88%E5%9B%89%EF%BC%81%E4%BD%A0%E7%B5%A6%E5%95%8F%E5%97%8E%EF%BC%9F ; https://www.wikidata.org/wiki/Q123245417（P31 或 P136=Q622812，P580 返回中最早年=2023，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q123245417"
+    ]
+  },
+  {
+    "id": "var051",
+    "kind": "综艺",
+    "group": "长尾",
+    "query": "种地吧",
+    "target": "种地吧 · 2023 · 综艺 · 种地吧",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%A7%8D%E5%9C%B0%E5%90%A7 ; https://www.wikidata.org/wiki/Q126709435（P31 或 P136=Q182415，P580 返回中最早年=2023，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q126709435"
+    ]
+  },
+  {
+    "id": "var052",
+    "kind": "综艺",
+    "group": "长尾",
+    "query": "舞台2023",
+    "target": "舞台2023 · 2023 · 综艺 · 舞台2023",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%88%9E%E5%8F%B02023 ; https://www.wikidata.org/wiki/Q137767585（P31 或 P136=Q3421644，P580 返回中最早年=2023，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q137767585"
+    ]
+  },
+  {
+    "id": "var053",
+    "kind": "综艺",
+    "group": "长尾",
+    "query": "春天花会开",
+    "target": "春天花会开 · 2022 · 综艺 · 春天花会开",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%98%A5%E5%A4%A9%E8%8A%B1%E4%BC%9A%E5%BC%80 ; https://www.wikidata.org/wiki/Q111221165（P31 或 P136=Q336181，P580 返回中最早年=2022，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q111221165"
+    ]
+  },
+  {
+    "id": "var054",
+    "kind": "综艺",
+    "group": "长尾",
+    "query": "我们结婚，好吗？",
+    "target": "我们结婚，好吗？ · 2022 · 综艺 · 我們結婚，好嗎？",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%88%91%E5%80%91%E7%B5%90%E5%A9%9A%EF%BC%8C%E5%A5%BD%E5%97%8E%EF%BC%9F ; https://www.wikidata.org/wiki/Q115332793（P31 或 P136=Q182415，P580 返回中最早年=2022，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q115332793"
+    ]
+  },
+  {
+    "id": "var055",
+    "kind": "综艺",
+    "group": "长尾",
+    "query": "男人们的恋爱",
+    "target": "男人们的恋爱 · 2022 · 综艺 · 男人們的戀愛",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%94%B7%E4%BA%BA%E5%80%91%E7%9A%84%E6%88%80%E6%84%9B ; https://www.wikidata.org/wiki/Q115347333（P31 或 P136=Q182415，P580 返回中最早年=2022，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q115347333"
+    ]
+  },
+  {
+    "id": "var056",
+    "kind": "综艺",
+    "group": "长尾",
+    "query": "喜欢的话请响铃咔！咔！咔！",
+    "target": "喜欢的话请响铃咔！咔！咔！ · 2022 · 综艺 · 喜歡的話請響鈴咔！咔！咔！",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%96%9C%E6%AD%A1%E7%9A%84%E8%A9%B1%E8%AB%8B%E9%9F%BF%E9%88%B4%E5%92%94%EF%BC%81%E5%92%94%EF%BC%81%E5%92%94%EF%BC%81 ; https://www.wikidata.org/wiki/Q116351056（P31 或 P136=Q182415，P580 返回中最早年=2022，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q116351056"
+    ]
+  },
+  {
+    "id": "var057",
+    "kind": "综艺",
+    "group": "长尾",
+    "query": "中国婚礼",
+    "target": "中国婚礼 · 2022 · 综艺 · 中国婚礼",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%9B%BD%E5%A9%9A%E7%A4%BC ; https://www.wikidata.org/wiki/Q118873912（P31 或 P136=Q182415/Q336181，P580 返回中最早年=2022，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q118873912"
+    ]
+  },
+  {
+    "id": "var058",
+    "kind": "综艺",
+    "group": "长尾",
+    "query": "快乐再出发",
+    "target": "快乐再出发 · 2022 · 综艺 · 快乐再出发",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%BF%AB%E4%B9%90%E5%86%8D%E5%87%BA%E5%8F%91 ; https://www.wikidata.org/wiki/Q123745235（P31 或 P136=Q182415/Q336181，P580 返回中最早年=2022，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q123745235"
+    ]
+  },
+  {
+    "id": "var059",
+    "kind": "综艺",
+    "group": "长尾",
+    "query": "恋爱捕手：巴厘岛篇",
+    "target": "恋爱捕手：巴厘岛篇 · 2022 · 综艺 · 恋爱捕手：巴厘岛篇",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%81%8B%E7%88%B1%E6%8D%95%E6%89%8B%EF%BC%9A%E5%B7%B4%E5%8E%98%E5%B2%9B%E7%AF%87 ; https://www.wikidata.org/wiki/Q142331355（P31 或 P136=Q182415/Q336181，P580 返回中最早年=2022，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q142331355"
+    ]
+  },
+  {
+    "id": "var060",
+    "kind": "综艺",
+    "group": "长尾",
+    "query": "同一屋檐下",
+    "target": "同一屋檐下 · 2021 · 综艺 · 同一屋檐下 (综艺节目)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%90%8C%E4%B8%80%E5%B1%8B%E6%AA%90%E4%B8%8B_(%E7%BB%BC%E8%89%BA%E8%8A%82%E7%9B%AE) ; https://www.wikidata.org/wiki/Q106520571（P31 或 P136=Q182415，P580 返回中最早年=2021，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q106520571"
+    ]
+  },
+  {
+    "id": "var061",
+    "kind": "综艺",
+    "group": "长尾",
+    "query": "五十公里桃花坞",
+    "target": "五十公里桃花坞 · 2021 · 综艺 · 五十公里桃花坞",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%BA%94%E5%8D%81%E5%85%AC%E9%87%8C%E6%A1%83%E8%8A%B1%E5%9D%9E ; https://www.wikidata.org/wiki/Q109342823（P31 或 P136=Q182415/Q336181，P580 返回中最早年=2021，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q109342823"
+    ]
+  },
+  {
+    "id": "var062",
+    "kind": "综艺",
+    "group": "长尾",
+    "query": "不要回头看",
+    "target": "不要回头看 · 2021 · 综艺 · 不要回頭看 (韓國綜藝)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%B8%8D%E8%A6%81%E5%9B%9E%E9%A0%AD%E7%9C%8B_(%E9%9F%93%E5%9C%8B%E7%B6%9C%E8%97%9D) ; https://www.wikidata.org/wiki/Q124327007（P31 或 P136=Q182415/Q336181，P580 返回中最早年=2021，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q124327007"
+    ]
+  },
+  {
+    "id": "var063",
+    "kind": "综艺",
+    "group": "长尾",
+    "query": "Come Back Home",
+    "target": "Come Back Home · 2021 · 综艺 · Come Back Home",
+    "evidence": "https://zh.wikipedia.org/wiki/Come_Back_Home ; https://www.wikidata.org/wiki/Q125337956（P31 或 P136=Q182415/Q336181，P580 返回中最早年=2021，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q125337956"
+    ]
+  },
+  {
+    "id": "var064",
+    "kind": "综艺",
+    "group": "长尾",
+    "query": "我们成为家人了",
+    "target": "我们成为家人了 · 2021 · 综艺 · 我們成為家人了",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%88%91%E5%80%91%E6%88%90%E7%82%BA%E5%AE%B6%E4%BA%BA%E4%BA%86 ; https://www.wikidata.org/wiki/Q142320329（P31 或 P136=Q182415/Q336181，P580 返回中最早年=2021，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q142320329"
+    ]
+  },
+  {
+    "id": "var065",
+    "kind": "综艺",
+    "group": "长尾",
+    "query": "乡村振兴大擂台",
+    "target": "乡村振兴大擂台 · 2020 · 综艺 · 乡村振兴大擂台",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%B9%A1%E6%9D%91%E6%8C%AF%E5%85%B4%E5%A4%A7%E6%93%82%E5%8F%B0 ; https://www.wikidata.org/wiki/Q114897088（P31 或 P136=Q336181，P580 返回中最早年=2020，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q114897088"
+    ]
+  },
+  {
+    "id": "var066",
+    "kind": "综艺",
+    "group": "长尾",
+    "query": "很高兴认识你",
+    "target": "很高兴认识你 · 2020 · 综艺 · 很高興認識你 (综艺节目)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%BE%88%E9%AB%98%E8%88%88%E8%AA%8D%E8%AD%98%E4%BD%A0_(%E7%BB%BC%E8%89%BA%E8%8A%82%E7%9B%AE) ; https://www.wikidata.org/wiki/Q124214258（P31 或 P136=Q336181/Q3421644，P580 返回中最早年=2020，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q124214258"
+    ]
+  },
+  {
+    "id": "var067",
+    "kind": "综艺",
+    "group": "长尾",
+    "query": "天赐的声音",
+    "target": "天赐的声音 · 2020 · 综艺 · 天赐的声音",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%A4%A9%E8%B5%90%E7%9A%84%E5%A3%B0%E9%9F%B3 ; https://www.wikidata.org/wiki/Q124285051（P31 或 P136=Q182415/Q336181，P580 返回中最早年=2020，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q124285051"
+    ]
+  },
+  {
+    "id": "var068",
+    "kind": "综艺",
+    "group": "长尾",
+    "query": "牛气满满的哥哥",
+    "target": "牛气满满的哥哥 · 2020 · 综艺 · 牛气满满的哥哥",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%89%9B%E6%B0%94%E6%BB%A1%E6%BB%A1%E7%9A%84%E5%93%A5%E5%93%A5 ; https://www.wikidata.org/wiki/Q60990143（P31 或 P136=Q182415/Q336181，P580 返回中最早年=2020，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q60990143"
+    ]
+  },
+  {
+    "id": "var069",
+    "kind": "综艺",
+    "group": "长尾",
+    "query": "笑起来真好看",
+    "target": "笑起来真好看 · 2020 · 综艺 · 笑起來真好看",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%AC%91%E8%B5%B7%E4%BE%86%E7%9C%9F%E5%A5%BD%E7%9C%8B ; https://www.wikidata.org/wiki/Q60990145（P31 或 P136=Q336181，P580 返回中最早年=2020，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q60990145"
+    ]
+  },
+  {
+    "id": "var070",
+    "kind": "综艺",
+    "group": "长尾",
+    "query": "我们的乐队",
+    "target": "我们的乐队 · 2020 · 综艺 · 我们的乐队",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%88%91%E4%BB%AC%E7%9A%84%E4%B9%90%E9%98%9F ; https://www.wikidata.org/wiki/Q94079205（P31 或 P136=Q336181，P580 返回中最早年=2020，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q94079205"
+    ]
+  },
+  {
+    "id": "var071",
+    "kind": "综艺",
+    "group": "别名",
+    "query": "週六夜現場",
+    "target": "周六夜现场 · 1975 · 综艺 · 週六夜現場",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%80%B1%E5%85%AD%E5%A4%9C%E7%8F%BE%E5%A0%B4 ; https://www.wikidata.org/wiki/Q13979（P31 或 P136=Q336181，P580 返回中最早年=1975，站点链接数=58；待独立复核）",
+    "expected": [
+      "wikidata:item:Q13979"
+    ]
+  },
+  {
+    "id": "var072",
+    "kind": "综艺",
+    "group": "别名",
+    "query": "與卡戴珊一家同行",
+    "target": "与卡戴珊一家同行 · 2007 · 综艺 · 與卡戴珊一家同行",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%88%87%E5%8D%A1%E6%88%B4%E7%8F%8A%E4%B8%80%E5%AE%B6%E5%90%8C%E8%A1%8C ; https://www.wikidata.org/wiki/Q152108（P31 或 P136=Q3421644，P580 返回中最早年=2007，站点链接数=39；待独立复核）",
+    "expected": [
+      "wikidata:item:Q152108"
+    ]
+  },
+  {
+    "id": "var073",
+    "kind": "综艺",
+    "group": "别名",
+    "query": "魯保羅變裝皇后秀",
+    "target": "鲁保罗变装皇后秀 · 2009 · 综艺 · 魯保羅變裝皇后秀",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%AD%AF%E4%BF%9D%E7%BE%85%E8%AE%8A%E8%A3%9D%E7%9A%87%E5%90%8E%E7%A7%80 ; https://www.wikidata.org/wiki/Q169844（P31 或 P136=Q182415，P580 返回中最早年=2009，站点链接数=37；待独立复核）",
+    "expected": [
+      "wikidata:item:Q169844"
+    ]
+  },
+  {
+    "id": "var074",
+    "kind": "综艺",
+    "group": "别名",
+    "query": "無厘取鬧",
+    "target": "无厘取闹 · 2000 · 综艺 · 無厘取鬧",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%84%A1%E5%8E%98%E5%8F%96%E9%AC%A7 ; https://www.wikidata.org/wiki/Q465616（P31 或 P136=Q182415，P580 返回中最早年=2000，站点链接数=34；待独立复核）",
+    "expected": [
+      "wikidata:item:Q465616"
+    ]
+  },
+  {
+    "id": "var075",
+    "kind": "综艺",
+    "group": "别名",
+    "query": "飛黃騰達",
+    "target": "飞黄腾达 · 2004 · 综艺 · 飛黃騰達",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%A3%9B%E9%BB%83%E9%A8%B0%E9%81%94 ; https://www.wikidata.org/wiki/Q863122（P31 或 P136=Q182415，P580 返回中最早年=2004，站点链接数=31；待独立复核）",
+    "expected": [
+      "wikidata:item:Q863122"
+    ]
+  },
+  {
+    "id": "var076",
+    "kind": "综艺",
+    "group": "别名",
+    "query": "典當之星",
+    "target": "典当之星 · 2009 · 综艺 · 典當之星",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%85%B8%E7%95%B6%E4%B9%8B%E6%98%9F ; https://www.wikidata.org/wiki/Q794145（P31 或 P136=Q182415，P580 返回中最早年=2009，站点链接数=30；待独立复核）",
+    "expected": [
+      "wikidata:item:Q794145"
+    ]
+  },
+  {
+    "id": "var077",
+    "kind": "综艺",
+    "group": "别名",
+    "query": "財富之輪",
+    "target": "财富之轮 · 1983 · 综艺 · 財富之輪",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%B2%A1%E5%AF%8C%E4%B9%8B%E8%BC%AA ; https://www.wikidata.org/wiki/Q3567653（P31 或 P136=Q846662，P580 返回中最早年=1983，站点链接数=28；待独立复核）",
+    "expected": [
+      "wikidata:item:Q3567653"
+    ]
+  },
+  {
+    "id": "var078",
+    "kind": "综艺",
+    "group": "别名",
+    "query": "百戰百勝王",
+    "target": "百战百胜王 · 1986 · 综艺 · 百戰百勝王",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%99%BE%E6%88%B0%E7%99%BE%E5%8B%9D%E7%8E%8B ; https://www.wikidata.org/wiki/Q1124647（P31 或 P136=Q846662，P580 返回中最早年=1986，站点链接数=26；待独立复核）",
+    "expected": [
+      "wikidata:item:Q1124647"
+    ]
+  },
+  {
+    "id": "var079",
+    "kind": "综艺",
+    "group": "别名",
+    "query": "澤西海岸",
+    "target": "泽西海岸 · 2009 · 综艺 · 澤西海岸",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%BE%A4%E8%A5%BF%E6%B5%B7%E5%B2%B8 ; https://www.wikidata.org/wiki/Q1165712（P31 或 P136=Q182415，P580 返回中最早年=2009，站点链接数=23；待独立复核）",
+    "expected": [
+      "wikidata:item:Q1165712"
+    ]
+  },
+  {
+    "id": "var080",
+    "kind": "综艺",
+    "group": "别名",
+    "query": "拜金女新體驗",
+    "target": "拜金女新体验 · 2003 · 综艺 · 拜金女新體驗",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%8B%9C%E9%87%91%E5%A5%B3%E6%96%B0%E9%AB%94%E9%A9%97 ; https://www.wikidata.org/wiki/Q696289（P31 或 P136=Q182415，P580 返回中最早年=2003，站点链接数=23；待独立复核）",
+    "expected": [
+      "wikidata:item:Q696289"
+    ]
+  },
+  {
+    "id": "var081",
+    "kind": "综艺",
+    "group": "别名",
+    "query": "地獄廚房",
+    "target": "地狱厨房 · 2005 · 综艺 · 地獄廚房 (美國節目)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%9C%B0%E7%8D%84%E5%BB%9A%E6%88%BF_(%E7%BE%8E%E5%9C%8B%E7%AF%80%E7%9B%AE) ; https://www.wikidata.org/wiki/Q1012139（P31 或 P136=Q182415，P580 返回中最早年=2005，站点链接数=22；待独立复核）",
+    "expected": [
+      "wikidata:item:Q1012139"
+    ]
+  },
+  {
+    "id": "var082",
+    "kind": "综艺",
+    "group": "别名",
+    "query": "一筆OUT消",
+    "target": "一笔OUT消 · 2000 · 综艺 · 一筆OUT消",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%B8%80%E7%AD%86OUT%E6%B6%88 ; https://www.wikidata.org/wiki/Q327762（P31 或 P136=Q846662，P580 返回中最早年=2000，站点链接数=22；待独立复核）",
+    "expected": [
+      "wikidata:item:Q327762"
+    ]
+  },
+  {
+    "id": "var083",
+    "kind": "综艺",
+    "group": "别名",
+    "query": "極限體能王",
+    "target": "极限体能王 · 1997 · 综艺 · 極限體能王",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%A5%B5%E9%99%90%E9%AB%94%E8%83%BD%E7%8E%8B ; https://www.wikidata.org/wiki/Q835784（P31 或 P136=Q846662，P580 返回中最早年=1997，站点链接数=22；待独立复核）",
+    "expected": [
+      "wikidata:item:Q835784"
+    ]
+  },
+  {
+    "id": "var084",
+    "kind": "综艺",
+    "group": "别名",
+    "query": "舞林爭霸",
+    "target": "舞林争霸 · 2005 · 综艺 · 舞林爭霸",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%88%9E%E6%9E%97%E7%88%AD%E9%9C%B8 ; https://www.wikidata.org/wiki/Q865612（P31 或 P136=Q182415，P580 返回中最早年=2005，站点链接数=22；待独立复核）",
+    "expected": [
+      "wikidata:item:Q865612"
+    ]
+  },
+  {
+    "id": "var085",
+    "kind": "综艺",
+    "group": "别名",
+    "query": "邁阿密刺青客",
+    "target": "迈阿密刺青客 · 2005 · 综艺 · 邁阿密刺青客",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%82%81%E9%98%BF%E5%AF%86%E5%88%BA%E9%9D%92%E5%AE%A2 ; https://www.wikidata.org/wiki/Q325084（P31 或 P136=Q182415，P580 返回中最早年=2005，站点链接数=19；待独立复核）",
+    "expected": [
+      "wikidata:item:Q325084"
+    ]
+  },
+  {
+    "id": "var086",
+    "kind": "综艺",
+    "group": "版本",
+    "query": "观点 1997",
+    "target": "观点 · 1997 · 综艺 · 观点 (脱口秀)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%A7%82%E7%82%B9_(%E8%84%B1%E5%8F%A3%E7%A7%80) ; https://www.wikidata.org/wiki/Q1197928（P31 或 P136=Q622812，P580 返回中最早年=1997，站点链接数=22；待独立复核）",
+    "expected": [
+      "wikidata:item:Q1197928"
+    ]
+  },
+  {
+    "id": "var087",
+    "kind": "综艺",
+    "group": "版本",
+    "query": "创智赢家 2009",
+    "target": "创智赢家 · 2009 · 综艺 · 创智赢家 (美国真人秀)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%88%9B%E6%99%BA%E8%B5%A2%E5%AE%B6_(%E7%BE%8E%E5%9B%BD%E7%9C%9F%E4%BA%BA%E7%A7%80) ; https://www.wikidata.org/wiki/Q1440964（P31 或 P136=Q182415，P580 返回中最早年=2009，站点链接数=18；待独立复核）",
+    "expected": [
+      "wikidata:item:Q1440964"
+    ]
+  },
+  {
+    "id": "var088",
+    "kind": "综艺",
+    "group": "版本",
+    "query": "我要做厨神 2010",
+    "target": "我要做厨神 · 2010 · 综艺 · 我要做廚神 (美國版)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%88%91%E8%A6%81%E5%81%9A%E5%BB%9A%E7%A5%9E_(%E7%BE%8E%E5%9C%8B%E7%89%88) ; https://www.wikidata.org/wiki/Q1090807（P31 或 P136=Q182415，P580 返回中最早年=2010，站点链接数=14；待独立复核）",
+    "expected": [
+      "wikidata:item:Q1090807"
+    ]
+  },
+  {
+    "id": "var089",
+    "kind": "综艺",
+    "group": "版本",
+    "query": "蒙面歌手 2019",
+    "target": "蒙面歌手 · 2019 · 综艺 · 蒙面歌手 (美國電視節目)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%92%99%E9%9D%A2%E6%AD%8C%E6%89%8B_(%E7%BE%8E%E5%9C%8B%E9%9B%BB%E8%A6%96%E7%AF%80%E7%9B%AE) ; https://www.wikidata.org/wiki/Q56276004（P31 或 P136=Q182415/Q3421644/Q846662，P580 返回中最早年=2019，站点链接数=13；待独立复核）",
+    "expected": [
+      "wikidata:item:Q56276004"
+    ]
+  },
+  {
+    "id": "var090",
+    "kind": "综艺",
+    "group": "版本",
+    "query": "粉雄救兵 2018",
+    "target": "粉雄救兵 · 2018 · 综艺 · 粉雄救兵 (2018年)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%B2%89%E9%9B%84%E6%95%91%E5%85%B5_(2018%E5%B9%B4) ; https://www.wikidata.org/wiki/Q48817408（P31 或 P136=Q182415，P580 返回中最早年=2018，站点链接数=12；待独立复核）",
+    "expected": [
+      "wikidata:item:Q48817408"
+    ]
+  },
+  {
+    "id": "var091",
+    "kind": "综艺",
+    "group": "版本",
+    "query": "减肥达人 2004",
+    "target": "减肥达人 · 2004 · 综艺 · 减肥达人 (美国真人秀)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%87%8F%E8%82%A5%E8%BE%BE%E4%BA%BA_(%E7%BE%8E%E5%9B%BD%E7%9C%9F%E4%BA%BA%E7%A7%80) ; https://www.wikidata.org/wiki/Q694243（P31 或 P136=Q182415，P580 返回中最早年=2004，站点链接数=12；待独立复核）",
+    "expected": [
+      "wikidata:item:Q694243"
+    ]
+  },
+  {
+    "id": "var092",
+    "kind": "综艺",
+    "group": "版本",
+    "query": "Queendom 2019",
+    "target": "Queendom · 2019 · 综艺 · Queendom (電視節目)",
+    "evidence": "https://zh.wikipedia.org/wiki/Queendom_(%E9%9B%BB%E8%A6%96%E7%AF%80%E7%9B%AE) ; https://www.wikidata.org/wiki/Q66821110（P31 或 P136=Q182415，P580 返回中最早年=2019，站点链接数=10；待独立复核）",
+    "expected": [
+      "wikidata:item:Q66821110"
+    ]
+  },
+  {
+    "id": "var093",
+    "kind": "综艺",
+    "group": "版本",
+    "query": "Kingdom 2021",
+    "target": "Kingdom · 2021 · 综艺 · Kingdom (2021年韓國節目)",
+    "evidence": "https://zh.wikipedia.org/wiki/Kingdom_(2021%E5%B9%B4%E9%9F%93%E5%9C%8B%E7%AF%80%E7%9B%AE) ; https://www.wikidata.org/wiki/Q97420413（P31 或 P136=Q182415，P580 返回中最早年=2021，站点链接数=10；待独立复核）",
+    "expected": [
+      "wikidata:item:Q97420413"
+    ]
+  },
+  {
+    "id": "var094",
+    "kind": "综艺",
+    "group": "版本",
+    "query": "超人归来 2013",
+    "target": "超人归来 · 2013 · 综艺 · 超人歸來 (韓國綜藝)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%B6%85%E4%BA%BA%E6%AD%B8%E4%BE%86_(%E9%9F%93%E5%9C%8B%E7%B6%9C%E8%97%9D) ; https://www.wikidata.org/wiki/Q16183358（P31 或 P136=Q182415，P580 返回中最早年=2013，站点链接数=9；待独立复核）",
+    "expected": [
+      "wikidata:item:Q16183358"
+    ]
+  },
+  {
+    "id": "var095",
+    "kind": "综艺",
+    "group": "版本",
+    "query": "老大哥 2000",
+    "target": "老大哥 · 2000 · 综艺 · 老大哥 (英國版)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%80%81%E5%A4%A7%E5%93%A5_(%E8%8B%B1%E5%9C%8B%E7%89%88) ; https://www.wikidata.org/wiki/Q549337（P31 或 P136=Q182415，P580 返回中最早年=2000，站点链接数=9；待独立复核）",
+    "expected": [
+      "wikidata:item:Q549337"
+    ]
+  },
+  {
+    "id": "var096",
+    "kind": "综艺",
+    "group": "版本",
+    "query": "犯罪现场 2014",
+    "target": "犯罪现场 · 2014 · 综艺 · 犯罪現場 (綜藝節目)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%8A%AF%E7%BD%AA%E7%8F%BE%E5%A0%B4_(%E7%B6%9C%E8%97%9D%E7%AF%80%E7%9B%AE) ; https://www.wikidata.org/wiki/Q16746020（P31 或 P136=Q182415/Q336181，P580 返回中最早年=2014，站点链接数=8；待独立复核）",
+    "expected": [
+      "wikidata:item:Q16746020"
+    ]
+  },
+  {
+    "id": "var097",
+    "kind": "综艺",
+    "group": "版本",
+    "query": "中餐厅 2017",
+    "target": "中餐厅 · 2017 · 综艺 · 中餐厅 (湖南卫视)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E9%A4%90%E5%8E%85_(%E6%B9%96%E5%8D%97%E5%8D%AB%E8%A7%86) ; https://www.wikidata.org/wiki/Q31836879（P31 或 P136=Q182415/Q336181，P580 返回中最早年=2017，站点链接数=8；待独立复核）",
+    "expected": [
+      "wikidata:item:Q31836879"
+    ]
+  },
+  {
+    "id": "var098",
+    "kind": "综艺",
+    "group": "版本",
+    "query": "非诚勿扰 2010",
+    "target": "非诚勿扰 · 2010 · 综艺 · 非诚勿扰 (节目)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%9D%9E%E8%AF%9A%E5%8B%BF%E6%89%B0_(%E8%8A%82%E7%9B%AE) ; https://www.wikidata.org/wiki/Q133762（P31 或 P136=Q846662，P580 返回中最早年=2010，站点链接数=6；待独立复核）",
+    "expected": [
+      "wikidata:item:Q133762"
+    ]
+  },
+  {
+    "id": "var099",
+    "kind": "综艺",
+    "group": "版本",
+    "query": "星谈 2015",
+    "target": "星谈 · 2015 · 综艺 · 星谈 (脱口秀节目)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%98%9F%E8%B0%88_(%E8%84%B1%E5%8F%A3%E7%A7%80%E8%8A%82%E7%9B%AE) ; https://www.wikidata.org/wiki/Q19848664（P31 或 P136=Q622812，P580 返回中最早年=2015，站点链接数=6；待独立复核）",
+    "expected": [
+      "wikidata:item:Q19848664"
+    ]
+  },
+  {
+    "id": "var100",
+    "kind": "综艺",
+    "group": "版本",
+    "query": "X-Man 2003",
+    "target": "X-Man · 2003 · 综艺 · X-Man (韓國節目)",
+    "evidence": "https://zh.wikipedia.org/wiki/X-Man_(%E9%9F%93%E5%9C%8B%E7%AF%80%E7%9B%AE) ; https://www.wikidata.org/wiki/Q485488（P31 或 P136=Q336181/Q846662，P580 返回中最早年=2003，站点链接数=6；待独立复核）",
+    "expected": [
+      "wikidata:item:Q485488"
+    ]
+  }
+]

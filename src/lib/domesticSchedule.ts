@@ -66,12 +66,23 @@ export async function fetchDomesticSnapshot(source: DomesticSource, signal: Abor
   return data
 }
 
-export function useDomesticSchedule(attempt: number, date: string) {
+export function useDomesticSchedule(attempt: number, date: string, online = true) {
   const [sources, setSources] = useState<Record<DomesticSource, SourceState>>(() => Object.fromEntries(DOMESTIC_SOURCES.map((source) => {
     const cached = readDomesticSnapshot(source)
     return [source, cached ? { data: cached, status: 'stale' } : emptySource]
   })) as Record<DomesticSource, SourceState>)
   useEffect(() => {
+    if (!online) {
+      setSources(current => {
+        const offline = { ...current }
+        for (const source of DOMESTIC_SOURCES) {
+          const data = current[source].data
+          offline[source] = { data, status: data ? 'stale' : 'unavailable' }
+        }
+        return offline
+      })
+      return
+    }
     const request = new AbortController()
     for (const source of DOMESTIC_SOURCES) {
       void (async () => {
@@ -85,7 +96,7 @@ export function useDomesticSchedule(attempt: number, date: string) {
       })()
     }
     return () => request.abort()
-  }, [attempt, date])
+  }, [attempt, date, online])
   return sources
 }
 
@@ -129,15 +140,15 @@ export function resolveScheduleIdentities(rows: SeasonRow[], signal: AbortSignal
   return resolveYoukuPaths(unresolvedYoukuPaths(rows), signal)
 }
 
-export function useYoukuShowIds(rows: SeasonRow[], attempt: number) {
+export function useYoukuShowIds(rows: SeasonRow[], attempt: number, online = true) {
   const requests = unresolvedYoukuPaths(rows).join('\n')
   const [revision, refresh] = useState(0)
   useEffect(() => {
-    if (!requests) return
+    if (!online || !requests) return
     const request = new AbortController()
     void resolveYoukuPaths(requests.split('\n'), request.signal, () => refresh(n => n + 1))
     return () => request.abort()
-  }, [requests, attempt])
+  }, [requests, attempt, online])
   return revision
 }
 

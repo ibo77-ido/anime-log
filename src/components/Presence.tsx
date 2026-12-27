@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
 /**
@@ -28,9 +28,14 @@ export default function Presence({
   if (open && !alive) setAlive(true)
   if (open && children) last.current = children
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (open) return
     if (!alive) return
+    // 没有退场动画时不应继续挡住导航，也不要让焦点停在旧内容上。
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || duration <= 0) {
+      setAlive(false)
+      return
+    }
     const t = window.setTimeout(() => setAlive(false), duration)
     return () => window.clearTimeout(t)
   }, [open, alive, duration])
@@ -39,6 +44,7 @@ export default function Presence({
   return (
     <div
       className={open ? 'sheet-alive' : 'sheet-alive sheet-closing'}
+      inert={!open}
       aria-hidden={open ? undefined : true}
     >
       {open ? children : last.current}

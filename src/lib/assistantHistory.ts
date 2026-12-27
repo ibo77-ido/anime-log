@@ -13,6 +13,9 @@ export type AssistantTurnDetails = {
 
 export type AssistantTurn = {
   id: string
+  scope?: import('./assistantContext').ScopeSnapshot
+  insight?: import('./assistantInsights').InsightResult
+  linkedIds?: string[]
   question: string
   hadImage?: boolean
   imageCount?: number

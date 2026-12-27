@@ -55,7 +55,7 @@ export async function backfillRegion(
   mode: 'auto' | 'fill' | 'review' = 'auto',
 ): Promise<BackfillResult> {
   const review = mode === 'review'
-  const works = (await db.works.toArray()).filter((w) => !w.deletedAt && !w.originManual && (review || !w.origin))
+  const works = (await db.works.toArray()).filter((w) => !w.deletedAt && !w.originManual && (mode !== 'auto' || !w.skipAutoLookup) && (review || !w.origin))
   const total = works.length
   const out: BackfillResult = {
     total, filled: 0, suggestions: [], unknown: 0, skipped: 0, failed: 0, aborted: false,

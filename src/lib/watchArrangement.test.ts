@@ -29,8 +29,9 @@ it('观看建议优先月计划，只有已确认待看的剧集参与时长估�
   const movie = await createWork({ title: '电影丙', type: 'movie', totalEps: 1, airedEps: 1 })
   const unknown = await createWork({ title: '未知丁', totalEps: 12 })
   const rows = [a, b, movie, unknown].map(({ work, season }) => ({ work, season: { ...season, status: 'watching' as const }, multi: false }))
+  rows[0].season.sourceLinks = [{ key: 'tencent:show-1', title: a.work.title }]
   const notice = { id: 'show-1', source: 'tencent' as const, title: a.work.title, nextDate: '2026-12-17', note: '播出时间调整', pageUrl: '' }
-  const result: ScheduleResult = { now, sources: [], notices: new Map([[a.season.id, notice]]), entries: [{ date: '2026-12-15', entries: [
+  const result: ScheduleResult = { now, sources: [{ name: '腾讯视频', available: true, stale: false, partial: false, fetchedAt: now }], notices: new Map([[a.season.id, notice]]), entries: [{ date: '2026-12-15', entries: [
     { key: 'future', row: rows[0], title: a.work.title, local: 'manual' },
   ] }] }
   const candidates = viewingCandidates(rows, result, new Set([b.season.id]), true)
@@ -39,6 +40,21 @@ it('观看建议优先月计划，只有已确认待看的剧集参与时长估�
   expect(candidates.every(item => !item.released)).toBe(true)
   expect(allocateViewingTime(candidates, 40, 20).map(item => [item.candidate.title, item.episodes, item.minutes])).toEqual([[b.work.title, 2, 40]])
   expect(allocateViewingTime(candidates, 12, 20)).toEqual([])
-  expect(followUpBrief(rows, result)).toEqual(expect.arrayContaining([expect.objectContaining({ title: a.work.title, evidence: expect.stringContaining('2026-12-17 计划复播') }),
-    expect.objectContaining({ title: b.work.title, evidence: expect.stringContaining('相差 4 集') })]))
+  expect(followUpBrief(rows, result)).toEqual([expect.objectContaining({ title: a.work.title, evidence: expect.stringContaining('2026-12-17 计划复播') })])
+  expect(followUpBrief(rows, { ...result, sources: [] })).toEqual([])
+  expect(followUpBrief(rows, { ...result, now: now + 86400_000 })).toEqual([])
+  expect(followUpBrief(rows, { ...result, sources: [{ ...result.sources[0], stale: true }] })).toEqual([])
+  const repeated = { ...result, entries: [{ date: notice.nextDate, entries: [{ key: 'notice', title: '在追甲', row: rows[0], notice }] }] }
+  expect(followUpBrief(rows, repeated)).toHaveLength(1)
+})
+
+it.each([0, 3, 100, null])('没有公告时，已播 %s 和半年前的记录都不构成播出变动', async airedEps => {
+  const { work, season } = await available('自由记录')
+  const row = { work, season: { ...season, status: 'watching' as const, totalEps: 120, airedEps, watchedEps: 0,
+    lastWatchedAt: now - 183 * 86_400_000 }, multi: false }
+  const schedule: ScheduleResult = { now, sources: [], entries: [{ date: '2026-12-15', entries: [
+    { key: 'manual', row, title: work.title, local: 'manual' },
+  ] }], notices: new Map() }
+  expect(followUpBrief([row], schedule)).toEqual([])
+  expect(viewingCandidates([row], schedule, new Set([season.id]), true)[0]?.pending ?? 0).toBe(airedEps ?? 0)
 })

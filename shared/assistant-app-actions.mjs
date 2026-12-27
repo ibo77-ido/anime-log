@@ -26,18 +26,35 @@ const nullableText = (maxLength, description) => ({ type: ['string', 'null'], ma
 const number = (maximum, description) => ({ type: ['integer', 'null'], minimum: 0, maximum, description })
 const target = { title, season: { type: ['integer', 'null'], minimum: 1, maximum: 99, description: '仅在用户指定第几季时填写' } }
 const action = (id, effect, description, fields, validate) => actionDefinition({ id, effect, description, fields, validate, examples: [] })
+// 客户端和服务端在请求/响应外层交换 watchDateContract；不把能力交给模型填写。
+export const WATCH_DATE_CONTRACT = 'local-watch-v1'
+const watchDateText = '观看记录 · 设备本地日期，YYYY-MM-DD、YYYY-MM 或 YYYY，保留精度；今天/昨天/前天/本月/上月/今年/去年照抄，禁止按周历或服务器日期推算'
+const watchDateToken = value => /^(?:今天|昨天|前天|本月|上月|今年|去年|(?:19\d{2}|20\d{2}|21\d{2}|2200)(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01]))?)?)$/.test(value) &&
+  (value.length !== 10 || new Date(value + 'T12:00:00Z').toISOString().slice(0, 10) === value)
+
+/** 在动作目录校验后、执行前调用。旧端即使理解动作名也不能假定理解日历。 */
+export function negotiateWatchDateAction(call, peerContract) {
+  if (peerContract === WATCH_DATE_CONTRACT) return call
+  const { kind, args } = call
+  if (kind === 'app_sequence') return { kind, args: { steps: args.steps.map(step => negotiateWatchDateAction(step, peerContract)) } }
+  if (kind === 'edit_watch_date' || (kind === 'edit_work' && args.date != null)) {
+    return { kind: 'open_work_editor', args: { title: args.title, season: args.season, editor: 'history_date' } }
+  }
+  return call
+}
+
 const workReadOps = ['detail', 'history', 'related']
 const writeOps = ['absolute_progress', 'status', 'resume', 'total', 'pin', 'rename_season', 'season_position', 'remove_month_plan']
 export const inspectWork = action('inspect_work', 'read', '查看单个季度和作品的详情、观看记录或已入库的同作品关联季度和来源', { ...target, operation: choice(workReadOps) })
-export const editWork = action('edit_work', 'write', '明确要求才预览：设置绝对进度/按日期补记、状态、续看位置、总集数、置顶、季度名、季度排序或移出本月计划。未提供及不适用的参数填 null。改历史日期走观看记录入口', {
+export const editWork = action('edit_work', 'write', '明确要求才预览：设置绝对进度/按日期补记、状态、续看位置、总集数、置顶、季度名、季度排序或移出本月计划。未提供及不适用的参数填 null。更正已有记录用 edit_watch_date；时区有歧义走原生观看记录入口', {
   ...target, operation: choice(writeOps), value: number(9999, '绝对已看集数、总集数、季度排序目标位次（从 1 起）或续看集数。清除续看/总集数用 null'),
   status: choice(['watching', 'wish', 'done', 'dropped', null]), text: nullableText(80, '季度新名称'),
-  date: nullableText(10, '补记观看日期 YYYY-MM-DD（北京时间）'), seconds: number(86400, '续看已播放到第几秒'),
+  date: nullableText(10, '补记：' + watchDateText), seconds: number(86400, '续看已播放到第几秒'),
   pin: choice(['on', 'off', null]),
 }, a => {
   const fields = { absolute_progress: ['value', 'date'], status: ['status'], resume: ['value', 'seconds'], total: ['value'], pin: ['pin'], rename_season: ['text'], season_position: ['value'], remove_month_plan: [] }[a.operation]
   return ['value', 'status', 'text', 'date', 'seconds', 'pin'].every(key => fields.includes(key) || a[key] === null) &&
-    (a.operation !== 'absolute_progress' || a.value !== null) && (a.operation !== 'status' || a.status !== null) &&
+    (a.date === null || watchDateToken(a.date)) && (a.operation !== 'absolute_progress' || a.value !== null) && (a.operation !== 'status' || a.status !== null) &&
     (a.operation !== 'pin' || a.pin !== null) && (a.operation !== 'rename_season' || a.text !== null) &&
     (a.operation !== 'season_position' || a.value > 0) && (a.operation !== 'total' || a.value !== 0) && (a.operation !== 'resume' || (a.value === null ? a.seconds === null : a.value > 0 && a.seconds !== null))
 })
@@ -45,7 +62,7 @@ export const openFeature = action('open_feature', 'read', '进入番账正式界
   feature: choice(['import', 'manual_create', 'library', 'history', 'stats', 'doctor', 'trash', 'move_send', 'move_receive',
     'backup', 'export', 'pair', 'sync', 'refresh', 'settings', 'shortcuts', 'theme', 'import_settings', 'assistant_settings',
     'calendar', 'month_plan', 'draw', 'draw_one', 'popular', 'discovery'], '导入/草稿、手动建档、番库、观看历史、统计、体检、回收站、迁出、迁入、备份预检、导出、配对、同步、刷新、设置、快捷键、主题、导入优先级、模型、周历、补番、管理抽卡池、实际抽一张、热门和发现'),
-  date: nullableText(10, '周历指定日期 YYYY-MM-DD，其他入口填 null'),
+  date: nullableText(10, '周历指定日期 YYYY-MM-DD（北京时间），其他入口填 null'),
 }, a => a.date === null || a.feature === 'calendar')
 export const openWorkEditor = action('open_work_editor', 'read', '定位指定作品/季度，继续编辑资料、更改历史日期、调整季度顺序、拆分、比较/切换/关联/解除来源、刷新、移除或查看关联作品及追更', {
   ...target, editor: choice(['metadata', 'history_date', 'season_order', 'split', 'source', 'refresh', 'delete', 'related', 'calendar_follow']),
@@ -57,7 +74,7 @@ export const selectLibraryBatch = action('select_library_batch', 'read', '按明
   type: choice(['tv', 'movie', 'ova', 'short', 'comic', 'other', null], '筛选已有类型'), region: choice(['cn', 'jp', 'other', null], '已有产地：中国、日本或其他'),
 }, a => a.operation === 'merge' ? a.works.length >= 2 && !a.status && !a.type && !a.region : !!(a.works.length || a.status || a.type || a.region))
 export const appSummary = action('app_summary', 'read', '在本机查看指定月份的观看统计、当前番库的数据量或本地同步状态。不读取同步口令', {
-  section: choice(['viewing', 'library', 'sync']), month: nullableText(7, '观看统计的月份 YYYY-MM；本月或其他版块用 null'),
+  section: choice(['viewing', 'library', 'sync']), month: nullableText(7, '个人观看统计的本地月份 YYYY-MM；本月或其他版块用 null，不按放送日历推算'),
 }, a => a.section === 'viewing' || a.month === null)
 export const manualEntry = action('manual_entry', 'read', '用户要求手动新建作品时，带番名打开番账的检索与手动添加流程，保护现有的同名核对', { title })
 const sources = ['bili', 'bgm', 'iqiyi', 'tencent', 'youku']
@@ -77,8 +94,8 @@ export const unlinkSource = action('unlink_source', 'write', '解除番库某个
   ...target, source: choice([...sources, null]), linkTitle: nullableText(105, '已关联条目的明确标题，未指定填 null'),
 })
 export const editWatchDate = action('edit_watch_date', 'write', '改已经存在的一条观看记录的日期，而不是补记新进度。用日期和已看集数定位，程序对多个候选会要求用户选择', {
-  ...target, previous: nullableText(10, '原记录日期 YYYY-MM-DD 或 null'), episode: number(9999, '该记录记到第几集，未指定填 null'), next: { type: 'string', maxLength: 10, description: '更正后的日期 YYYY-MM-DD' },
-})
+  ...target, previous: nullableText(10, '原记录或 null：' + watchDateText), episode: number(9999, '该记录记到第几集，未指定填 null'), next: { type: 'string', maxLength: 10, description: '更正后：' + watchDateText },
+}, a => (a.previous === null || watchDateToken(a.previous)) && watchDateToken(a.next))
 export const setPreference = action('set_preference', 'write', '明确请求才设置指定主题，或把指定导入数据源调到首位/指定位置、恢复默认来源顺序。只改变当前浏览器偏好', {
   operation: choice(['theme', 'source_order', 'reset_source_order']), mode: choice(['light', 'dark', 'auto', null]), source: choice([...sources, null]), rank: { type: ['integer', 'null'], minimum: 1, maximum: 5, description: '来源新位次，从 1 起；只说优先时用 1。其他动作填 null' },
 }, a => a.operation === 'theme' ? !!a.mode && a.source === null && a.rank === null : a.mode === null && (a.operation === 'source_order' ? !!a.source && a.rank !== null : a.source === null && a.rank === null))

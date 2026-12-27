@@ -1,10 +1,24 @@
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'node:path'
 
+// 给 Service Worker 列出同一次构建的本地分包，避免首次离线打开懒加载页面时白屏。
+// 不用 preload：普通网页首次打开时仍按需加载，只有安装离线壳才缓存分包。
+const offlineAssets: Plugin = {
+  name: 'anime-log-offline-assets',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    handler(_html, { bundle }) {
+      const files = Object.keys(bundle ?? {}).filter(file => /^assets\/[\w.-]+-[\w-]{8}\.(?:css|js)$/.test(file))
+      return [{ tag: 'meta', attrs: { name: 'anime-log-offline', content: files.sort().join(' ') }, injectTo: 'head' }]
+    },
+  },
+}
+
 export default defineConfig(({ mode }) => ({
   base: mode === 'mobile-pwa' ? '/anime-log/' : '/',
-  plugins: [react()],
+  plugins: [react(), offlineAssets],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

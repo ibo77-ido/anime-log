@@ -1,0 +1,65 @@
+.wall .tile-cover { container-type: inline-size; }
+.wall .tile-cover img { position: absolute; inset: 0; }
+.wall-print {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(150deg, hsl(var(--h) 31% 27%), hsl(var(--h) 31% 44%) 55%, hsl(var(--h) 42% 75%));
+  display: grid;
+  place-items: center;
+  padding: 21% 8% 55%;
+}
+.wall-print > span {
+  text-align: center;
+  text-wrap: balance;
+  color: #fff;
+  font-size: clamp(12px, 15cqi, 24px);
+  font-weight: 650;
+  line-height: 1.33;
+  letter-spacing: .035em;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.wall-print svg {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  color: hsl(var(--h) 37% 20%);
+}
+.wall-print::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 4px 0 #0002, inset 5px 0 #fff2;
+}
+.wall .tile-title { font-weight: 550; }
+.wall .tile-prog { flex-wrap: wrap; row-gap: 0; overflow-wrap: anywhere; }
+.wall .tile-track { margin-top: auto; height: 3px; }
+.wall .tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 9px; }
+@media (prefers-reduced-motion: no-preference) {
+  .wall .tile-cover { transition: transform .18s ease, box-shadow .18s ease; }
+  .wall .tile:active .tile-cover { transform: scale(.97); }
+  @media (hover: hover) and (pointer: fine) {
+    /* 只在进入封面时扫光一次，不给整面墙常驻光层或绑定鼠标监听。 */
+    .wall .tile:is(:hover, :focus-visible) .tile-cover::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(112deg, transparent 32%, #fff3 47%, transparent 60%);
+      animation: jacket-glint .5s ease-out forwards;
+    }
+    @keyframes jacket-glint {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(100%); }
+    }
+    .wall .tile:hover:not(:active) .tile-cover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 12px #10282225;
+    }
+  }
+}

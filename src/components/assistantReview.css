@@ -1,0 +1,85 @@
+.assistant-review {
+  --ar-hint: color-mix(in srgb, var(--text-2) 75%, var(--muted));
+  container: assistant-review / inline-size;
+  width: 100%; min-width: 0; color: var(--text); font-size: 14px; line-height: 1.55;
+  font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.assistant-review p { margin: 6px 0; color: var(--ar-hint); font-size: 13px; }
+.assistant-review p[role="alert"] { color: var(--danger); }
+.assistant-review small { color: var(--ar-hint); font-size: 12px; }
+.assistant-review strong { font-size: 15px; font-weight: 650; }
+.assistant-review :is(button, input, textarea, select) { font: inherit; color: inherit; min-width: 0; }
+.assistant-review :is(button, summary, select) { cursor: pointer; }
+.assistant-review button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 36px; padding: 6px 9px; background: transparent; border: 1px solid transparent; border-radius: 9px;
+}
+.assistant-review button:hover:not(:disabled) { background: var(--surface-2); }
+.assistant-review button:disabled { opacity: .45; cursor: default; }
+.assistant-review :is(button, summary, select, input, textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.assistant-review :is(select, input[type=date], textarea) {
+  border: 1px solid var(--line-strong); border-radius: 8px; padding: 6px;
+  background: var(--surface); min-height: 36px; font-size: 13px; max-width: 100%;
+}
+.assistant-review select { max-width: 65%; text-overflow: ellipsis; }
+.ar-row, .ar-actions, .ar-navigate { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+.ar-row { flex-wrap: wrap; }
+.ar-tabs, .ar-summary dl, .ar-dates { display: grid; gap: 5px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ar-tabs { border-radius: 11px; padding: 3px; margin: 12px 0 4px; background: var(--surface-2); }
+.ar-tabs button[aria-pressed=true] { color: var(--accent); font-weight: 650; background: var(--surface); box-shadow: 0 1px 4px #142f2912; }
+.ar-navigate { color: var(--text-2); font-size: 13px; text-align: center; }
+.ar-dates { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0 14px; }
+.ar-dates label, .ar-note { display: grid; min-width: 0; gap: 4px; font-size: 12px; color: var(--ar-hint); }
+.ar-dates input, .ar-note textarea { width: 100%; }
+.ar-summary { padding: 15px; margin-top: 6px; border-radius: 14px; background: color-mix(in srgb, var(--accent-soft) 60%, var(--surface)); }
+.ar-summary h3 { margin: 7px 0 0; font-size: 19px; line-height: 1.4; }
+.ar-summary p { color: var(--text); margin-top: 4px; }
+.ar-summary b, .ar-summary dd, .ar-bars b, .assistant-review .ar-more { color: var(--accent); }
+.ar-summary dl { margin: 15px 0 0; gap: 12px 5px; }
+.ar-summary dt { font-size: 12px; color: var(--text-2); }
+.ar-summary dd { margin: 2px 0 0; font-size: 22px; font-weight: 700; line-height: 1.25; }
+.ar-summary dd small { font-weight: 500; margin-left: 3px; }
+.ar-actions { justify-content: flex-start; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+.ar-actions button { border-color: var(--line-strong); padding: 8px 12px; font-size: 13px; }
+.ar-actions .ar-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.ar-actions .ar-primary:hover:not(:disabled) { background: var(--accent); filter: brightness(.95); }
+.assistant-review > section, .assistant-review > details { border-top: 1px solid var(--line); }
+.assistant-review > section { padding: 14px 0; }
+.assistant-review summary { padding: 11px 0; font-size: 13px; color: var(--text-2); }
+.assistant-review details[open] { padding-bottom: 12px; }
+.assistant-review details[open] summary { color: var(--accent); padding-bottom: 4px; }
+.assistant-review table { width: 100%; font-size: 13px; border-collapse: collapse; margin-top: 9px; }
+.assistant-review :is(td, th) { text-align: right; border-bottom: 1px solid var(--line); padding: 7px 3px; font-weight: 500; white-space: nowrap; }
+.assistant-review th:first-child { text-align: left; white-space: normal; }
+.assistant-review thead th { color: var(--ar-hint); background: var(--surface-2); font-size: 12px; }
+.ar-chart { margin-top: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.ar-chart svg { width: 100%; display: block; max-height: 172px; margin-top: 10px; overflow: visible; }
+.ar-chart line { stroke: var(--line); stroke-dasharray: 3 3; }
+.ar-chart polyline { stroke-width: 2; stroke: var(--accent); fill: none; stroke-linejoin: round; }
+.ar-chart circle { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
+.ar-chart text { fill: var(--text); font-size: 12px; }
+.ar-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 14px; padding-top: 11px; border-top: 1px solid var(--line); }
+.ar-week span { display: flex; flex-direction: column; gap: 5px; justify-content: flex-end; align-items: center; }
+.ar-week i { width: min(60%, 22px); background: var(--accent); border-radius: 4px 4px 2px 2px; }
+.ar-bars { display: grid; gap: 10px; margin: 11px 0; }
+.ar-bars > div { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(30px, 1fr) auto 46px; align-items: center; gap: 8px; font-size: 13px; }
+.ar-bars i { height: 8px; background: var(--surface-2); border-radius: 6px; display: block; }
+.ar-bars i i { background: var(--accent-2); }
+.ar-bars :is(b, small) { text-align: right; }
+.ar-preview { padding: 11px; border: 1px solid var(--line-strong); border-radius: 12px; margin: 12px 0; }
+.ar-preview canvas { display: block; width: 100%; height: auto; margin-top: 12px; border-radius: 9px; }
+.ar-preview fieldset { margin: 9px 0; min-width: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 10px; border: none; }
+.ar-preview legend { font-size: 13px; font-weight: 650; }
+.ar-preview fieldset label { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; font-size: 13px; cursor: pointer; }
+.ar-preview input { accent-color: var(--accent); }
+.ar-preview .ar-actions { margin-bottom: 0; }
+@container assistant-review (max-width: 310px) {
+  .ar-summary dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ar-dates { grid-template-columns: minmax(0, 1fr); }
+  .ar-bars > div { gap: 5px; }
+  .ar-navigate button { padding-inline: 5px; }
+  .ar-actions button { padding-inline: 8px; }
+}
+@media (pointer: coarse) {
+  .assistant-review :is(button, select, summary) { min-height: 44px; }
+}

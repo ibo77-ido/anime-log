@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 
 export interface ToastAction {
   label: string
@@ -7,6 +7,7 @@ export interface ToastAction {
 
 export interface ToastState {
   message: string
+  target?: string
   logId: string | null
   /** 除了「撤销」之外的主动作，比如「看下一季 →」 */
   action?: ToastAction
@@ -26,6 +27,7 @@ export default function Toast({ toast, onUndo, onClose }: Props) {
    * onClose 是调用方每次渲染新建的箭头函数，放进去等于「只要重渲染就重置计时」——
    * 记进度时 liveQuery 每隔几秒推一次，提示就会一直挂着不走。
    */
+  const bar = useRef<HTMLDivElement>(null)
   const closeRef = useRef(onClose)
   closeRef.current = onClose
 
@@ -38,9 +40,27 @@ export default function Toast({ toast, onUndo, onClose }: Props) {
     return () => clearTimeout(t)
   }, [toast])
 
+  // 动画快记和跨媒介快记各自有撤销期限；换行、缩放时按实际高度给另一条提示让位。
+  useLayoutEffect(() => {
+    const el = bar.current
+    const host = el?.closest<HTMLElement>('.assistant-host')
+    if (!toast || !el || !host) return
+    const measure = () => host.style.setProperty('--r7-toast-space', `${el.offsetHeight + 12}px`)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => {
+      observer.disconnect()
+      host.style.removeProperty('--r7-toast-space')
+    }
+  }, [toast])
+
   return (
-    <div className={`toast${toast ? ' show' : ''}`}>
-      <span>{toast?.message ?? ''}</span>
+    <div ref={bar} className={`toast${toast ? ' show' : ''}`}>
+      <span role="status">
+        {toast?.target && <span className="toast-target" title={toast.target}>{toast.target}</span>}
+        {toast?.message ?? ''}
+      </span>
       {toast?.action && (
         <button
           className="toast-action"

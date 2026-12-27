@@ -1,0 +1,252 @@
+[
+  {
+    "id": "nov001",
+    "kind": "小说",
+    "query": "太阳照在桑干河上",
+    "target": "太阳照在桑干河上 · 丁玲 · 1948 年（榜单年份） · 长篇小说",
+    "expected": [
+      "wikidata:item:Q10941801"
+    ],
+    "evidence": "https://wyb.chinawriter.com.cn/content/202206/06/content65087.html （《文艺报》百部文艺作品榜单，长篇小说条目：丁玲，1948 年） ; https://www.wikidata.org/wiki/Q10941801 （P50 缺录，中文描述署丁玲）"
+  },
+  {
+    "id": "nov002",
+    "kind": "小说",
+    "query": "林海雪原",
+    "target": "林海雪原 · 曲波 · 1957 年（榜单年份） · 长篇小说",
+    "expected": [
+      "wikidata:item:Q6775955"
+    ],
+    "evidence": "https://wyb.chinawriter.com.cn/content/202206/06/content65087.html （《文艺报》百部文艺作品榜单，长篇小说条目：曲波，1957 年） ; https://www.wikidata.org/wiki/Q6775955 （P50=Q6059091，P577=1957）"
+  },
+  {
+    "id": "nov003",
+    "kind": "小说",
+    "query": "青春之歌",
+    "target": "青春之歌 · 杨沫 · 1958 年（榜单年份） · 长篇小说",
+    "expected": [
+      "wikidata:item:Q15929872"
+    ],
+    "evidence": "https://wyb.chinawriter.com.cn/content/202206/06/content65087.html （《文艺报》百部文艺作品榜单，长篇小说条目：杨沫，1958 年） ; https://www.wikidata.org/wiki/Q15929872 （P50=Q8048434）"
+  },
+  {
+    "id": "nov004",
+    "kind": "小说",
+    "query": "红岩",
+    "target": "红岩 · 罗广斌、杨益言 · 1961 年（榜单年份） · 长篇小说",
+    "expected": [
+      "wikidata:item:Q7303947"
+    ],
+    "evidence": "https://wyb.chinawriter.com.cn/content/202206/06/content65087.html （《文艺报》百部文艺作品榜单，长篇小说条目：罗广斌、杨益言，1961 年） ; https://www.wikidata.org/wiki/Q7303947 （P50=Q16076630 仅罗广斌；英文描述及榜单均列两位作者，P577=1961）"
+  },
+  {
+    "id": "nov005",
+    "kind": "小说",
+    "query": "平凡的世界",
+    "target": "平凡的世界 · 路遥 · 1986—1989 年（榜单所列时段） · 长篇小说",
+    "expected": [
+      "wikidata:item:Q11060677"
+    ],
+    "evidence": "https://wyb.chinawriter.com.cn/content/202206/06/content65087.html （《文艺报》百部文艺作品榜单，长篇小说条目：路遥，1986—1989 年） ; https://www.wikidata.org/wiki/Q11060677 （P50=Q3369552，P577=1986）"
+  },
+  {
+    "id": "nov006",
+    "kind": "小说",
+    "query": "尘埃落定",
+    "target": "尘埃落定 · 阿来 · 1998 年（榜单年份） · 长篇小说",
+    "expected": [
+      "wikidata:item:Q10931174"
+    ],
+    "evidence": "https://wyb.chinawriter.com.cn/content/202206/06/content65087.html （《文艺报》百部文艺作品榜单，长篇小说条目：阿来，1998 年） ; https://www.wikidata.org/wiki/Q10931174 （P50=Q709542）"
+  },
+  {
+    "id": "nov007",
+    "kind": "小说",
+    "query": "芙蓉镇",
+    "target": "芙蓉镇 · 古华 · 1981 年（出版） · 长篇小说",
+    "expected": [
+      "wikidata:item:Q15916523"
+    ],
+    "evidence": "https://www.chinawriter.com.cn/n1/2019/0816/c405645-31300293.html （第一届茅盾文学奖，芙蓉镇，古华） ; https://www.chinawriter.com.cn/xdzj/288.shtml （1981 年，古华著作书目，人民文学出版社） ; https://www.wikidata.org/wiki/Q15916523 （P50=Q5353805）"
+  },
+  {
+    "id": "nov008",
+    "kind": "小说",
+    "query": "少年天子",
+    "target": "少年天子 · 凌力 · 1987 年（出版） · 长篇小说",
+    "expected": [
+      "wikidata:item:Q11036381"
+    ],
+    "evidence": "https://www.chinawriter.com.cn/n1/2019/0816/c405645-31300293.html （第三届茅盾文学奖，少年天子，凌力） ; https://www.chinawriter.com.cn/xdzj/570.shtml （1987 年，凌力著作书目，北京十月文艺出版社） ; https://www.wikidata.org/wiki/Q11036381 （P50=Q3369376）"
+  },
+  {
+    "id": "nov009",
+    "kind": "小说",
+    "query": "穆斯林的葬礼",
+    "target": "穆斯林的葬礼 · 霍达 · 1988 年（出版） · 长篇小说",
+    "expected": [
+      "wikidata:item:Q15926431"
+    ],
+    "evidence": "https://www.chinawriter.com.cn/n1/2019/0816/c405645-31300293.html （第三届茅盾文学奖，穆斯林的葬礼，霍达） ; https://www.chinawriter.com.cn/n1/2017/1011/c405170-29579414.html （1988 年，《文艺报》报道，北京十月文艺出版社） ; https://www.wikidata.org/wiki/Q15926431 （P50=Q3369425，P577=1988）"
+  },
+  {
+    "id": "nov010",
+    "kind": "小说",
+    "query": "白鹿原",
+    "target": "白鹿原 · 陈忠实 · 1993 年（单行本初版） · 长篇小说",
+    "expected": [
+      "wikidata:item:Q15905509"
+    ],
+    "evidence": "https://www.chinawriter.com.cn/n1/2019/0816/c405645-31300293.html （第四届茅盾文学奖，白鹿原，陈忠实，获奖版本为修订本） ; https://www.chinawriter.com.cn/n1/2021/1217/c419387-32310587.html （1993 年，人民文学出版社 6 月单行本初版；获奖的修订本于 1997 年 12 月出版） ; https://www.wikidata.org/wiki/Q15905509 （P50=Q3369454，P577=1993）"
+  },
+  {
+    "id": "nov011",
+    "kind": "小说",
+    "query": "长恨歌",
+    "target": "长恨歌 · 王安忆 · 1995 年（期刊连载） · 长篇小说",
+    "expected": [
+      "wikidata:item:Q15954677"
+    ],
+    "evidence": "https://www.chinawriter.com.cn/n1/2019/0816/c405645-31300293.html （第五届茅盾文学奖，长恨歌，王安忆） ; https://www.chinawriter.com.cn/n1/2018/1227/c422862-30491564.html （1995 年，《钟山》第 2—4 期连载，王安忆名下） ; https://www.wikidata.org/wiki/Q15954677 （P50=Q453321，P577=1995）"
+  },
+  {
+    "id": "nov012",
+    "kind": "小说",
+    "query": "暗算",
+    "target": "暗算 · 麦家 · 2003 年（初版） · 长篇小说",
+    "expected": [
+      "wikidata:item:Q11090368"
+    ],
+    "evidence": "https://www.chinawriter.com.cn/n1/2019/0816/c405645-31300293.html （第七届茅盾文学奖，暗算，麦家） ; https://www.chinawriter.com.cn/n1/2025/1110/c404030-40600239.html （2003 年，世界知识出版社 7 月初版） ; https://www.wikidata.org/wiki/Q11090368 （P50=Q8974704）"
+  },
+  {
+    "id": "nov013",
+    "kind": "小说",
+    "query": "秦腔",
+    "target": "秦腔 · 贾平凹 · 2005 年（出版） · 长篇小说",
+    "expected": [
+      "wikidata:item:Q18226769"
+    ],
+    "evidence": "https://www.chinawriter.com.cn/n1/2019/0816/c405645-31300293.html （第七届茅盾文学奖，秦腔，贾平凹） ; https://www.chinawriter.com.cn/n1/2016/0627/c405078-28499869.html （2005 年，中国作家网书汇，作家出版社 4 月版，ISBN 7506332175） ; https://www.wikidata.org/wiki/Q18226769 （P50=Q713478）"
+  },
+  {
+    "id": "nov014",
+    "kind": "小说",
+    "query": "额尔古纳河右岸",
+    "target": "额尔古纳河右岸 · 迟子建 · 2005 年（出版） · 长篇小说",
+    "expected": [
+      "wikidata:item:Q17160959"
+    ],
+    "evidence": "https://www.chinawriter.com.cn/n1/2019/0816/c405645-31300293.html （第七届茅盾文学奖，额尔古纳河右岸，迟子建） ; https://wyb.chinawriter.com.cn/content/202312/01/content72638.html （2005 年，《文艺报》选摘书目信息，北京十月文艺出版社 12 月版） ; https://www.wikidata.org/wiki/Q17160959 （P50=Q8939649）"
+  },
+  {
+    "id": "nov015",
+    "kind": "小说",
+    "query": "推拿",
+    "target": "推拿 · 毕飞宇 · 2008 年（出版） · 长篇小说",
+    "expected": [
+      "wikidata:item:Q48838067"
+    ],
+    "evidence": "https://image.chinawriter.com.cn/61/2011/0516/U3875P843T61D462F784DT20110516112442.pdf （第八届茅盾文学奖参评目录，《文艺报》2011-05-16，序号 125：毕飞宇，人民文学出版社 2008 年 9 月） ; https://www.wikidata.org/wiki/Q48838067 （P50=Q327407，P577=2008）"
+  },
+  {
+    "id": "nov016",
+    "kind": "小说",
+    "query": "蛙",
+    "target": "蛙 · 莫言 · 2009 年（出版） · 长篇小说",
+    "expected": [
+      "wikidata:item:Q6709788"
+    ],
+    "evidence": "https://image.chinawriter.com.cn/61/2011/0516/U3875P843T61D462F784DT20110516112442.pdf （第八届茅盾文学奖参评目录，《文艺报》2011-05-16，序号 42：莫言，上海文艺出版社 2009 年 12 月） ; https://www.wikidata.org/wiki/Q6709788 （P50=Q8998，P577=2009）"
+  },
+  {
+    "id": "nov017",
+    "kind": "小说",
+    "query": "一句顶一万句",
+    "target": "一句顶一万句 · 刘震云 · 2009 年（出版） · 长篇小说",
+    "expected": [
+      "wikidata:item:Q7093172"
+    ],
+    "evidence": "https://image.chinawriter.com.cn/61/2011/0516/U3875P843T61D462F784DT20110516112442.pdf （第八届茅盾文学奖参评目录，《文艺报》2011-05-16，序号 2：刘震云，长江文艺出版社 2009 年 3 月） ; https://www.wikidata.org/wiki/Q7093172 （P50=Q706370，P577=2009）"
+  },
+  {
+    "id": "nov018",
+    "kind": "小说",
+    "query": "生命册",
+    "target": "生命册 · 李佩甫 · 2012 年（出版） · 长篇小说",
+    "expected": [
+      "wikidata:item:Q24837018"
+    ],
+    "evidence": "https://www.chinawriter.com.cn/n1/2016/0707/c403963-28533609.html （第九届茅盾文学奖评奖办公室第 2 号公告，提名表第 1 项：李佩甫，作家出版社 2012年3月） ; https://www.wikidata.org/wiki/Q24837018 （P50=Q21000349）"
+  },
+  {
+    "id": "nov019",
+    "kind": "小说",
+    "query": "繁花",
+    "target": "繁花 · 金宇澄 · 2013 年（单行本） · 长篇小说",
+    "expected": [
+      "wikidata:item:Q16690820"
+    ],
+    "evidence": "https://www.chinawriter.com.cn/n1/2016/0707/c403963-28533609.html （第九届茅盾文学奖评奖办公室第 2 号公告，提名表第 4 项：金宇澄，上海文艺出版社 2013年3月） ; https://www.chinawriter.com.cn/n1/2018/0329/c403993-29897307.html （第 11 项列 2012 年，与 P577 同年；本条采用评奖公告的单行本出版年） ; https://www.wikidata.org/wiki/Q16690820 （P50=Q21000347，P577=2012）"
+  },
+  {
+    "id": "nov020",
+    "kind": "小说",
+    "query": "人世间",
+    "target": "人世间 · 梁晓声 · 2017 年（出版） · 长篇小说",
+    "expected": [
+      "wikidata:item:Q109343069"
+    ],
+    "evidence": "https://www.chinawriter.com.cn/n1/2019/0812/c403993-31290579.html （第十届茅盾文学奖评奖办公室第 2 号公告，提名表第 3 项：梁晓声，中国青年出版社 2017年11月） ; https://www.wikidata.org/wiki/Q109343069 （P50=Q8986732）"
+  },
+  {
+    "id": "nov021",
+    "kind": "小说",
+    "query": "北上",
+    "target": "北上 · 徐则臣 · 2018 年（出版） · 长篇小说",
+    "expected": [
+      "wikidata:item:Q136687901"
+    ],
+    "evidence": "https://www.chinawriter.com.cn/n1/2019/0812/c403993-31290579.html （第十届茅盾文学奖评奖办公室第 2 号公告，提名表第 9 项：徐则臣，北京十月文艺出版社 2018年12月） ; https://www.wikidata.org/wiki/Q136687901 （P50=Q9140495，P577=2018）"
+  },
+  {
+    "id": "nov022",
+    "kind": "小说",
+    "query": "诛仙",
+    "target": "诛仙 · 萧鼎 · 2003 年（榜单年份） · 网络小说系列",
+    "expected": [
+      "wikidata:item:Q6671467"
+    ],
+    "evidence": "https://www.chinawriter.com.cn/n1/2018/0329/c403993-29897307.html （中国网络文学20年20部作品，第 5 项：萧鼎，2003 年） ; https://www.chinawriter.com.cn/wxpl/2013/2013-04-25/160850.html （首卷 2003 年在台湾出版，2005 年在大陆出版，勿将地区版年混用） ; https://www.wikidata.org/wiki/Q6671467 （P31 含 Q1667921，P50=Q6718702）"
+  },
+  {
+    "id": "nov023",
+    "kind": "小说",
+    "query": "鬼吹灯",
+    "target": "鬼吹灯 · 天下霸唱 · 2006 年（榜单年份） · 网络小说系列",
+    "expected": [
+      "wikidata:item:Q5557059"
+    ],
+    "evidence": "https://www.chinawriter.com.cn/n1/2018/0329/c403993-29897307.html （中国网络文学20年20部作品，第 13 项：天下霸唱，2006 年） ; https://www.chinawriter.com.cn/n1/2016/0627/c405074-28500496.html （作者简介核笔名：天下霸唱，本名张牧野） ; https://www.wikidata.org/wiki/Q5557059 （P31 含 Q1667921，P50=Q9136929，P577=2006）"
+  },
+  {
+    "id": "nov024",
+    "kind": "小说",
+    "query": "斗罗大陆",
+    "target": "斗罗大陆 · 唐家三少 · 2008 年（榜单年份） · 网络小说系列",
+    "expected": [
+      "wikidata:item:Q19855764"
+    ],
+    "evidence": "https://www.chinawriter.com.cn/n1/2018/0329/c403993-29897307.html （中国网络文学20年20部作品，第 7 项：唐家三少，2008 年） ; https://www.wikidata.org/wiki/Q19855764 （P31 含 Q1667921，P50=Q9651540）"
+  },
+  {
+    "id": "nov025",
+    "kind": "小说",
+    "query": "全职高手",
+    "target": "全职高手 · 蝴蝶蓝 · 2011 年（榜单年份） · 网络小说系列",
+    "expected": [
+      "wikidata:item:Q28416667"
+    ],
+    "evidence": "https://www.chinawriter.com.cn/n1/2018/0329/c403993-29897307.html （中国网络文学20年20部作品，第 19 项：蝴蝶蓝，2011 年） ; https://www.wikidata.org/wiki/Q28416667 （P31 含 Q1667921，P50=Q19854270）"
+  }
+]

@@ -7,9 +7,8 @@
  *   union.video.qq.com 按 vid 批量给分集标题与 category_map（只取「正片」）。
  * - 爱奇艺：pcw-api.iqiyi.com 给 total / latestOrder / epsodelist。
  *
- * 这里只做源字段映射，不自己拆分或推算集数：
- * 腾讯 total 取 episode_all，aired 取 episode_updated 里的数字；
- * 爱奇艺 latestOrder 是已更新数；分集接口的 total 可能只是目前目录数量。
+ * 已播优先读专辑摘要；有可核实的同专辑已上线正片时，可纠正滞后的摘要。
+ * 爱奇艺分集接口的 total 可能只是目前目录数量，不等于最终总集数。
  */
 
 import { createHash } from 'node:crypto'
@@ -170,11 +169,13 @@ export async function tencentSearch(query, signal) {
 }
 
 /** 腾讯单集标题：优先源里的 title，没有就退回「第 N 季 第 N 集」 */
-function tencentEpisodesFrom(results) {
+function tencentEpisodesFrom(results, cid, requested) {
   const out = new Map()
   for (const row of results ?? []) {
     const f = row?.fields
-    if (!f || row?.retcode !== 0) continue
+    if (!f || row?.retcode !== 0 || (row.id != null && !requested.has(row.id))) continue
+    const covers = Array.isArray(f.cover_list) ? f.cover_list : null
+    if (covers && !covers.includes(cid)) continue
     const cats = Array.isArray(f.category_map) ? f.category_map : []
     // category_map 里混着预告/花絮；只有带「正片」的才是本季分集
     if (!cats.includes('正片')) continue
@@ -182,7 +183,10 @@ function tencentEpisodesFrom(results) {
     if (no == null) continue
     const title = text(f.title) || text(f.series_part_title)
     const old = out.get(no)
-    if (!old || (title && !old.title)) out.set(no, { no, title })
+    // 超过摘要时只认同一专辑片单中有明确正片类型和时长的视频，不能用片单长度推算。
+    const verified = covers?.includes(cid) === true && requested.has(row.id) && row.id === f.vid &&
+      Number(f.positive_trailer) === 1 && num(f.duration) != null
+    out.set(no, { no, title: old?.title || title, verified: old?.verified || verified })
   }
   return [...out.values()].sort((a, b) => a.no - b.no)
 }
@@ -208,15 +212,17 @@ export async function tencentShow(cid, signal, summary = false) {
   const episodeSignal = within(9000, signal)
   for (let i = 0; i < vids.length; i += 30) {
     if (episodeSignal.aborted) break
-    const idlist = vids.slice(i, i + 30).join(',')
+    const batch = vids.slice(i, i + 30)
+    const idlist = batch.join(',')
     const url =
       'https://union.video.qq.com/fcgi-bin/data?otype=json&tid=682' +
       `&appid=${TENCENT_UNION_APPID}&appkey=${TENCENT_UNION_APPKEY}` +
       `&union_platform=1&idlist=${encodeURIComponent(idlist)}`
     try {
       const j = await fetchQz(url, episodeSignal)
-      for (const ep of tencentEpisodesFrom(j?.results)) {
-        if (!episodes.has(ep.no) || (!episodes.get(ep.no).title && ep.title)) episodes.set(ep.no, ep)
+      for (const ep of tencentEpisodesFrom(j?.results, cid, new Set(batch))) {
+        const old = episodes.get(ep.no)
+        episodes.set(ep.no, { ...ep, title: old?.title || ep.title, verified: old?.verified || ep.verified })
       }
     } catch {
       // 单批失败不拖垮整季：已经有总集数和已更新数，分集能拿多少算多少
@@ -224,12 +230,13 @@ export async function tencentShow(cid, signal, summary = false) {
   }
 
   const eps = [...episodes.values()].sort((a, b) => a.no - b.no)
-  const airedEps = updated ?? (eps.length ? eps[eps.length - 1].no : null)
+  const airedEps = Math.max(updated ?? 0, eps.findLast((ep) => ep.verified)?.no ?? 0) || null
 
   const result = {
     ...album,
+    totalEps: totalEps != null && airedEps > totalEps ? null : totalEps,
     airedEps,
-    episodes: eps,
+    episodes: eps.filter((ep) => ep.no <= airedEps).map(({ no, title }) => ({ no, title })),
   }
   // 有分集缺失时允许下次刷新再补。
   return !episodeSignal.aborted && (airedEps == null || eps.length >= airedEps) ? remember(key, result) : result
@@ -373,32 +380,53 @@ export async function iqiyiSearch(keyword, signal) {
 }
 
 async function iqiyiEpisodePage(aid, signal) {
-  const url =
-    'https://pcw-api.iqiyi.com/albums/album/avlistinfo' +
-    `?aid=${encodeURIComponent(aid)}&page=1&size=1000`
-  const res = await fetch(url, {
-    headers: { 'User-Agent': UA, Referer: 'https://www.iqiyi.com/' },
-    signal: within(15000, signal),
-  })
-  if (!res.ok) throw new Error(`爱奇艺接口返回 HTTP ${res.status}`)
-  const j = await res.json()
-  const d = j?.data
-  if (!d || (d.albumId != null && num(d.albumId) !== num(aid))) return null
-
-  const episodes = (d.epsodelist ?? [])
-    .map((e) => {
-      const no = num(e?.order)
-      if (no == null) return null
-      return { no, title: text(e?.name) || text(e?.shortTitle) }
+  const size = 200 // 上游会把更大的 size 截成 200。
+  const budget = within(12000, signal)
+  const load = async (page) => {
+    const url = `https://pcw-api.iqiyi.com/albums/album/avlistinfo?aid=${encodeURIComponent(aid)}&page=${page}&size=${size}`
+    const res = await fetch(url, {
+      headers: { 'User-Agent': UA, Referer: 'https://www.iqiyi.com/' }, signal: within(page === 1 ? 9000 : 4500, budget),
     })
-    .filter(Boolean)
-    .sort((a, b) => a.no - b.no)
+    if (!res.ok) throw new Error(`爱奇艺接口返回 HTTP ${res.status}`)
+    const d = (await res.json())?.data
+    // 返回的 page/hasMore 可能是另一分页组件的值，不能拿来否决正片页。
+    if (!d || (d.albumId != null && num(d.albumId) !== num(aid))) return null
+    return d
+  }
 
-  const noFirstEpisode = Array.isArray(d.epsodelist) && !d.epsodelist.length && /^0$/.test(String(d.latestOrder))
-  const listed = num(d.total)
-  // 详情可能只提供一部分分集，列表末尾不是当前进度。
-  const airedEps = num(d.latestOrder) ?? (listed && episodes.length >= listed ? episodes.at(-1)?.no ?? null : null)
-  return { listed, noFirstEpisode, airedEps, episodes }
+  let data = await load(1)
+  if (!data) return null
+  const listed = num(data.total)
+  const noFirstEpisode = Array.isArray(data.epsodelist) && !data.epsodelist.length && /^0$/.test(String(data.latestOrder))
+  const episodes = new Map()
+  let highestReported = 0
+  let highestVerified = 0
+  let incomplete = false
+  const now = Date.now()
+  for (let page = 1; ; page += 1) {
+    highestReported = Math.max(highestReported, num(data.latestOrder) ?? 0)
+    const rows = Array.isArray(data.epsodelist) ? data.epsodelist : []
+    const before = episodes.size
+    for (const row of rows) {
+      const no = num(row?.order)
+      const full = num(row?.contentType) === 1
+      const publishAt = num(row?.publishTime)
+      if (no == null || (!full && row.contentType != null) || row.effective === false || (publishAt != null && publishAt > now)) continue
+      if (full && row.effective === true && publishAt >= 1e12 && iqiyiOfficialPage({ pageUrl: row.playUrl })) highestVerified = Math.max(highestVerified, no)
+      const title = text(row.name) || text(row.shortTitle)
+      if (!episodes.get(no)?.title) episodes.set(no, { no, title })
+    }
+    const more = data.hasMore === true || (rows.length >= size && Math.max(highestReported, listed ?? 0) > page * size)
+    if (!more) break
+    if (episodes.size === before || page >= 12 || budget.aborted) { incomplete = true; break }
+    const next = await load(page + 1).catch(() => null)
+    if (!next) { incomplete = true; break }
+    data = next
+  }
+  signal?.throwIfAborted()
+  const airedEps = Math.max(highestReported, highestVerified) || null
+  return { listed, noFirstEpisode, airedEps, incomplete,
+    episodes: [...episodes.values()].filter((ep) => airedEps == null || ep.no <= airedEps).sort((a, b) => a.no - b.no) }
 }
 
 export async function iqiyiShow(aid, signal, keyword = '') {
@@ -409,7 +437,7 @@ export async function iqiyiShow(aid, signal, keyword = '') {
   if (!page) {
     page = await iqiyiEpisodePage(id, signal)
     if (!page) return null
-    if (!page.noFirstEpisode) remember(key, page)
+    if (!page.noFirstEpisode && !page.incomplete) remember(key, page)
   }
   const { listed, noFirstEpisode, airedEps, episodes } = page
   const label = () => {
@@ -426,6 +454,6 @@ export async function iqiyiShow(aid, signal, keyword = '') {
   const finished = release?.finished && airedEps != null && release.totalEps < airedEps ? undefined : release?.finished
   const totalEps = noFirstEpisode || finished === false ? null
     : finished === true ? release.totalEps
-    : ambiguous ? undefined : listed
+    : ambiguous ? undefined : listed != null && airedEps > listed ? null : listed
   return { title: null, totalEps, airedEps, ...(finished != null && { finished }), cover: null, episodes }
 }

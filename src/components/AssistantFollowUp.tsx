@@ -1,47 +1,49 @@
-import { useEffect, useState } from 'react'
-import { readPref, writePref } from '@/lib/prefs'
-import { followUpBrief, queryWatchSchedule, type ScheduleResult } from '@/lib/watchArrangement'
-import { beijingDate } from '@/lib/updateCalendar'
+import { ChevronRight, Radio } from 'lucide-react'
+import CandidateCover from './CandidateCover'
+import { scheduleRowName } from '@/lib/scheduleView'
+import { isQuiet, visibleMessages } from '@/lib/assistantBriefing'
+import { eventDetail, eventEvidence, eventKey, isBroadcast } from '@/lib/assistantBriefingEvents'
+import { useBriefing, useBriefingTime } from '@/lib/assistantBriefingStore'
 import type { SeasonRow } from '@/types'
+import './assistantSubscriptions.css'
 
-const preference = 'anime-log-assistant-follow-up'
+interface Props {
+  rows: SeasonRow[]
+  onOpenCalendar: (date: string) => void
+  onOpenSettings?: () => void
+}
 
-export default function AssistantFollowUp({ rows, onOpenCalendar }: { rows: SeasonRow[]; onOpenCalendar: (date: string) => void }) {
-  const [enabled, setEnabled] = useState(() => readPref<'on' | 'off'>(preference, 'off', ['on', 'off']) === 'on')
-  const [schedule, setSchedule] = useState<ScheduleResult>()
-  const [failure, setFailure] = useState(false)
-
-  useEffect(() => {
-    if (!enabled) return
-    const request = new AbortController()
-    const load = () => {
-      setFailure(false)
-      void queryWatchSchedule(rows, request.signal).then(value => { if (!request.signal.aborted) setSchedule(value) })
-        .catch(() => { if (!request.signal.aborted) setFailure(true) })
-    }
-    load()
-    return () => request.abort()
-  }, [enabled, rows])
-
-  const changes = enabled && schedule ? followUpBrief(rows, schedule) : []
-  const coverageLimited = schedule?.sources.some(source => !source.available || source.partial || source.stale)
-  const date = schedule?.entries[0]?.date ?? beijingDate(Date.now())
-
-  return <section className="assistant-sources" aria-label="追更提醒">
-    <label><input type="checkbox" checked={enabled} onChange={event => {
-      const checked = event.target.checked
-      setEnabled(checked)
-      writePref(preference, checked ? 'on' : 'off')
-      if (!checked) { setSchedule(undefined); setFailure(false) }
-    }} /> 显示改期和积压提醒</label>
-    {enabled && <>
-      {changes.length > 0 && <ul>{changes.map(change => <li key={change.key}><b>{change.title}</b> · {change.evidence}</li>)}</ul>}
-      {failure ? <p>暂时读不到追更排期。</p> : !schedule ? <p role="status">正在检查追更排期…</p>
-        : <>
-          {changes.length === 0 && <p>已取得的资料里没有发现改期或至少 3 集的积压。</p>}
-          {coverageLimited && <p className="assistant-muted">部分来源使用缓存或覆盖有限。</p>}
-        </>}
-      {changes.length > 0 && <button type="button" className="data-btn" onClick={() => onOpenCalendar(date)}>查看周历</button>}
-    </>}
+export default function AssistantFollowUp({ rows, onOpenCalendar, onOpenSettings }: Props) {
+  const state = useBriefing()
+  const now = useBriefingTime(state)
+  if (state.paused || !state.rules.length || isQuiet(state.quiet, now)) return null
+  const changes = visibleMessages(state, rows, now).filter(m => isBroadcast(m.kind)).slice(0, 2)
+  if (!changes.length) return null
+  const first = changes.find(change => state.rules.find(rule => rule.id === change.ruleId)?.action === 'locate')
+  return <section className="brief-news" aria-label="作品动态">
+    <div className="ai-title brief-heading">
+      <h3><Radio size={17} aria-hidden="true" />作品动态</h3>
+      {first && <button type="button" onClick={() => onOpenCalendar(first.date)}>查看周历<ChevronRight size={14} aria-hidden="true" /></button>}
+    </div>
+    <div className="brief-news-list">
+      {changes.map(message => {
+        const row = rows.find(r => r.season.id === message.target)!
+        const title = scheduleRowName(row)
+        const locate = state.rules.find(rule => rule.id === message.ruleId)?.action === 'locate'
+        const detail = message.before ? `${eventDetail(message.before)} → ${eventDetail(message)}` : eventDetail(message)
+        const content = <>
+          <CandidateCover item={{ title, source: row.season.source, cover: row.season.coverUrl || row.work.coverUrl }} className="brief-cover" />
+          <span className="brief-copy"><b>{title}</b><small>{detail.replace(`${message.date} · `, '')}</small></span>
+          <time dateTime={message.date}>{message.date.slice(5).replace('-', '/')}</time>
+        </>
+        return locate ? <button className="brief-news-row" key={eventKey(message)} title={eventEvidence(message)} type="button"
+          aria-label={`${title}，${eventEvidence(message)}，查看周历`} onClick={() => onOpenCalendar(message.date)}>{content}</button>
+          : <div className="brief-news-row" key={eventKey(message)} title={eventEvidence(message)}>{content}</div>
+      })}
+    </div>
+    <div className="brief-news-foot">
+      {state.limited && <small>部分来源暂不可用或覆盖有限</small>}
+      {onOpenSettings && <button type="button" onClick={onOpenSettings}>消息与订阅</button>}
+    </div>
   </section>
 }

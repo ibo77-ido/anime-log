@@ -1,10 +1,12 @@
-import { appActions, isExternalAppCall } from '../../shared/assistant-app-actions.mjs'
+import { appActions, isExternalAppCall, negotiateWatchDateAction, WATCH_DATE_CONTRACT } from '../../shared/assistant-app-actions.mjs'
 import { assistantDialogueTextMaxBytes } from '../../shared/assistant-file-limits.mjs'
 import type { ActionReply } from '@/lib/assistantRegistry'
 import { parseActionArgs, type ActionCandidate } from '../../shared/assistant-catalog.mjs'
 import { airingTool, compareLibraryTool, directoryIds, directoryRefs, episodesTool, libraryTool, localTools, maxDialogueTools, monthTool, researchTools,
   type DialogueEvidence, type DialogueTurn, type ResearchFact, type ToolObservation } from '../../shared/assistant-tools.mjs'
-import { assistantModelSelection, readAssistantResponse, parseModelUsage, type ModelProgress, type ModelSettings, type ModelUsage } from '@/lib/assistantModels'
+import { addModelUsage, assistantModelSelection, containsAssistantSecret, emptyTurnUsage, readAssistantResponse, parseModelUsage, type ModelProgress, type ModelSettings, type ModelUsage } from '@/lib/assistantModels'
+import { assistantBudgetState, BudgetExceeded, checkAssistantBudget, readAssistantBudget, saveBudgetReport, subscribeAssistantBudget, type AssistantBudget, type BudgetOutcome } from './assistantBudget'
+import { relativeDate } from './watchdate'
 import { assistantMatches, assistantTitle } from '@/lib/assistant'
 import { scheduleLabel, queryAssistantSchedule, datesForSchedule } from '@/lib/assistantSchedule'
 import { currentPlanMonth, monthPlanLabel, readMonthPlan } from '@/lib/monthPlan'
@@ -44,16 +46,35 @@ function safeUrl(value: unknown) {
   } catch { /* 不显示无效的来源链接 */ }
 }
 
-export function boundedDialogueBody(input: DialogueInput, settings: ModelSettings, turnId?: string) {
-  const body = { ...input, ...assistantModelSelection(settings), turnId, appActions: true }
+const secretError = '包含疑似凭证或配对信息，已停止发送。请移除后重试。'
+
+export function boundedDialogueBody(input: DialogueInput, settings: ModelSettings, turnId?: string,
+  limits = readAssistantBudget(), now = new Date()) {
+  const { privacy, switches } = limits
+  if (!privacy.attachments && (input.image || input.images?.length || input.documents?.length)) throw new Error('附件发送已关闭，请移除附件或调整 AI 隐私设置。')
+  if ((!privacy.library && input.observations.some(o => o.scope === 'private' || localIds.has(o.tool) && o.tool !== 'airing')) ||
+    (!privacy.research && input.observations.some(o => researchIds.has(o.tool) || o.tool === 'airing')) ||
+    (!switches.queries && input.observations.length)) throw new Error('本机隐私设置不允许发送这些查证资料。')
+  const history = privacy.history ? input.history.slice(-4).map(({ question, answer }) => ({ question, answer })) : []
+  const body = {
+    text: input.text, image: input.image, images: input.images,
+    documents: input.documents?.map(({ name, mime, text }) => ({ name, mime, text })), history,
+    final: input.final, correction: input.correction, ...assistantModelSelection(settings), turnId,
+    appActions: switches.queries || switches.writes,
+    permissions: { queries: switches.queries, writes: switches.writes, library: privacy.library, research: privacy.research },
+    watchDateContract: WATCH_DATE_CONTRACT, personalDate: { today: relativeDate(0, now), yesterday: relativeDate(-1, now) },
+  }
   const encode = (value: object) => JSON.stringify(value)
-  const observations = body.observations.map(observation => ({ ...observation, facts: observation.facts.map(fact =>
-    fact.receipt ? { id: fact.id, receipt: fact.receipt } : fact) }))
+  const observations = input.observations.map(({ tool, scope, note, lookup, facts }) => ({ tool, scope, note,
+    lookup: researchIds.has(tool) ? lookup : undefined,
+    facts: facts.map(({ id, receipt, title, detail, subject, episode }) =>
+      receipt ? { id, receipt } : { id, title, detail, subject, episode }) }))
   const textWire = (candidate: typeof body, facts: typeof observations) => encode({ ...candidate, image: undefined, images: undefined, observations: facts })
   let wire = textWire(body, observations)
+  if (containsAssistantSecret(wire)) throw new Error(secretError)
   if (new TextEncoder().encode(wire).byteLength > assistantDialogueTextMaxBytes) {
     const compact = observations.map(o => ({ ...o, facts: o.facts.map(f =>
-      'detail' in f ? { ...f, title: f.title.slice(0, 120), detail: f.detail.slice(0, 200) } : f) }))
+      f.detail !== undefined ? { ...f, title: f.title.slice(0, 120), detail: f.detail.slice(0, 200) } : f) }))
     wire = textWire(body, compact)
     if (new TextEncoder().encode(wire).byteLength > assistantDialogueTextMaxBytes) {
       throw new Error('本轮对话和附件经过 JSON 编码后超过请求上限，请精简文件内容或减少历史上下文后重试。')
@@ -255,44 +276,90 @@ export async function readDialogueLibrary(call: ActionCandidate, rows: SeasonRow
   return { facts: [], note: '未取得可以使用的番账数据。' }
 }
 
+/** 服务端也会裁剪工具目录；旧服务、错误返回和组合动作必须在本机再次过权限。 */
+function checkStep(call: ActionCandidate, limits: AssistantBudget) {
+  const { switches, privacy } = limits
+  if (!call?.args || containsAssistantSecret(JSON.stringify(call.args))) throw new Error(secretError)
+  if (call.kind === 'answer') return
+  const action = appActions.find(a => a.id === call.kind)
+  if (action?.effect === 'write' ? !switches.writes : !switches.queries) {
+    throw new Error(action?.effect === 'write' ? '助手写入动作已关闭，未执行操作。' : '助手查询工具已关闭，未执行查询。')
+  }
+  if (call.kind === 'app_sequence') {
+    if (!Array.isArray(call.args.steps) || call.args.steps.some(step => step?.kind === 'app_sequence')) throw new Error('组合步骤无效。')
+    for (const step of call.args.steps) checkStep(step, limits)
+  }
+  if (!privacy.research && (researchIds.has(call.kind) || isExternalAppCall(call) || call.kind === airingTool.id || call.kind === 'watchArrangement')) {
+    throw new Error('联网查证已关闭，没有向公开来源发送请求。')
+  }
+  if (!privacy.library && localIds.has(call.kind) && !(call.kind === airingTool.id && call.args.scope === 'platform')) {
+    throw new Error('向模型提供番库候选已关闭，没有读取或发送番库资料。')
+  }
+}
+
 export async function requestDialogue({ text, image, images, documents, rows, history, settings, signal, appAction, onProgress, onLookup, onUsage }: {
   text: string; image?: string; images?: string[]; documents?: { name: string; mime: string; text: string }[]; rows: SeasonRow[]; history: DialogueTurn[]; settings: ModelSettings; signal: AbortSignal
   appAction?: DialogueIO['appAction']; onProgress: (progress: ModelProgress) => void; onLookup: (activity: LookupActivity) => void; onUsage?: (usage: ModelUsage | null) => void
 }) {
-  const budget = AbortSignal.any([signal, AbortSignal.timeout(120_000)])
+  signal.throwIfAborted()
+  const { value: limits, error } = assistantBudgetState()
+  if (error) throw new Error(error)
+  const mode = settings.mode
+  if (mode === 'off') throw new Error('模型已关闭，仍可使用本地规则。')
+  const selected = { mode, connection: { ...settings.connection } }
+  let total = emptyTurnUsage, outcome: BudgetOutcome = '失败'
+  checkAssistantBudget(limits, mode, total)
+  const timeout = AbortSignal.timeout(limits.maxSeconds * 1000)
+  const revoked = new AbortController()
+  const budget = AbortSignal.any([signal, timeout, revoked.signal])
   const now = Date.now()
+  const started = performance.now()
   const turnId = globalThis.crypto.randomUUID()
-  const headers = { 'Content-Type': 'application/json', Accept: settings.connection.streaming ? 'application/x-ndjson, application/json' : 'application/json' }
+  const headers = { 'Content-Type': 'application/json', Accept: selected.connection.streaming ? 'application/x-ndjson, application/json' : 'application/json' }
+  const context = !limits.privacy.history ? [] : history.filter(h => (limits.privacy.library || !h.private) && !containsAssistantSecret(JSON.stringify(h)))
+  const unsubscribe = subscribeAssistantBudget(() => revoked.abort())
   try {
-    return await runDialogue(text, history, budget, {
+    const result = await runDialogue(text, context, budget, {
       onLookup,
       appAction,
       async next(input, signal) {
+        signal.throwIfAborted()
+        checkAssistantBudget(limits, mode, total)
+        const body = boundedDialogueBody(input, selected, turnId, limits, new Date(now))
         onProgress({ stage: 'connecting' })
+        signal.throwIfAborted()
         let usage: ModelUsage | null = null
         try {
-          const response = await fetch('/api/assistant/step', { method: 'POST', signal, headers,
-            body: boundedDialogueBody(input, settings, turnId) })
+          const response = await fetch('/api/assistant/step', { method: 'POST', signal, headers, body, redirect: 'error' })
           const data = await readAssistantResponse(response, onProgress)
           usage = parseModelUsage(data?.usage)
+          signal.throwIfAborted()
           if (response.status === 422) throw new RejectedStep(data?.error ?? '模型未返回可执行的只读步骤')
           if (!response.ok || data?.ok !== true || !data.next) throw new Error(data?.error ?? '无法使用对话模型，请检查 AI 设置')
-          return data
+          const { kind, args, watchDateContract } = data.next
+          checkStep({ kind, args }, limits)
+          const next = negotiateWatchDateAction({ kind, args }, data.watchDateContract ?? watchDateContract)
+          return { next, model: data.model }
         } catch (error) {
           if (error && typeof error === 'object') {
             if ('usage' in error) usage = parseModelUsage(error.usage)
             if ('status' in error && error.status === 422 && error instanceof Error) throw new RejectedStep(error.message)
           }
           throw error
-        } finally { onUsage?.(usage) }
+        } finally {
+          total = addModelUsage(total, usage)
+          onUsage?.(usage)
+        }
       },
       async lookup(call, signal, observations) {
+        // 查证必然还需一次模型整理；预算用尽就不再读取私库或发起联网请求。
+        checkAssistantBudget(limits, mode, total)
         if (localIds.has(call.kind)) {
           try { return await readDialogueLibrary(call, rows, signal, now, observations) }
           catch { signal.throwIfAborted(); return { facts: [], unavailable: true, note: '番账数据暂时无法读取，不代表没有匹配。' } }
         }
         try {
-          const response = await fetch('/api/assistant/research', { method: 'POST', signal,
+          const response = await fetch('/api/assistant/research', { method: 'POST', signal, redirect: 'error',
             headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...call, turnId }) })
           const data = await response.json()
           if (response.ok && data?.ok === true && Array.isArray(data.facts)) return data
@@ -300,8 +367,19 @@ export async function requestDialogue({ text, image, images, documents, rows, hi
         return { facts: [], unavailable: true, note: '公开资料暂时无法读取，不代表没有匹配。' }
       },
     }, images && images.length > 1 ? images : images?.[0] ?? image, documents)
+    outcome = '完成'
+    return result
   } catch (error) {
-    if (!signal.aborted && budget.aborted) throw new Error('对话超时，可以只保留最关键的线索再试')
+    if (signal.aborted || revoked.signal.aborted) {
+      outcome = '已停止'
+      if (!signal.aborted) throw new Error('本机助手设置已改变，本轮已停止。请核对设置后再发送。')
+    } else if (timeout.aborted || error instanceof BudgetExceeded) {
+      outcome = '达到预算'
+      if (timeout.aborted) throw new BudgetExceeded(`已达到本轮 ${limits.maxSeconds} 秒时长上限，已停止。`)
+    }
     throw error
+  } finally {
+    unsubscribe()
+    if (total.calls) saveBudgetReport({ mode, outcome, usage: total, finishedAt: Date.now(), milliseconds: Math.round(performance.now() - started) })
   }
 }

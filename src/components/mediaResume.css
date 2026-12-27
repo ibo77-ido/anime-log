@@ -1,0 +1,145 @@
+.mr-card {
+  container: resume / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  margin: 6px 0 8px;
+  border: 1px solid color-mix(in srgb, var(--accent) 16%, var(--line));
+  border-radius: 18px;
+  background: linear-gradient(108deg, color-mix(in srgb, var(--accent-soft) 77%, var(--surface)),
+    color-mix(in srgb, var(--bg) 22%, var(--surface)) 74%);
+  box-shadow: 0 3px 12px rgb(6 44 43 / 4%);
+}
+.mr-fold .mr-fold-title { min-width: 0; text-align: left; }
+.mr-fold .mr-fold-progress {
+  flex: none;
+  max-width: 40%;
+  color: var(--accent);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.mr-record {
+  container: resume-copy / inline-size;
+  position: relative;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 3px 10px;
+  min-width: 0;
+  min-height: 48px;
+  text-align: left;
+  border-radius: 8px;
+}
+.mr-art { display: none; }
+@container resume-copy (min-width: 265px) {
+  .mr-art {
+    display: block;
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: min(32%, 106px);
+    color: var(--accent);
+    pointer-events: none;
+  }
+  .mr-record :is(.mr-position, strong, .mr-meta) { margin-right: min(34cqi, 116px); }
+}
+.mr-record small {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: .04em;
+}
+.mr-position {
+  grid-area: 1 / 2;
+  padding-left: 10px;
+  border-left: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+  color: color-mix(in srgb, var(--accent) 80%, var(--text));
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+.mr-record strong, .mr-position {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.mr-record strong, .mr-meta { grid-column: 1 / -1; }
+.mr-record strong { font-size: 18px; line-height: 1.4; color: var(--text); }
+.mr-meta { color: var(--text-2); font-size: 12px; }
+.mr-meta, .mr-go span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mr-options {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.mr-options .mr-go, .mr-options .ml-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 7px 11px;
+  margin: 0;
+  white-space: nowrap;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.mr-options .mr-go {
+  min-width: 0;
+  max-width: 146px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.mr-options svg { flex: none; }
+.mr-options .ml-trigger {
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--line));
+}
+.mr-card button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.mr-card button:active { opacity: .8; }
+@media (hover: hover) {
+  .mr-record:hover strong { color: var(--accent); }
+  .mr-go:hover { filter: brightness(.93); }
+  .mr-options .ml-trigger:hover { background: var(--accent-soft); border-color: var(--accent); }
+}
+@media (pointer: coarse), (max-width: 600px) {
+  .mr-options .mr-go, .mr-options .ml-trigger { min-height: 44px; }
+}
+/* 按列表实际宽度换行，保留窄窗口与分栏视图的续看位置。 */
+@container resume (max-width: 416px) {
+  .mr-record:has(+ .mr-options .mr-go), .mr-options:has(.mr-go) { grid-column: 1 / -1; }
+  .mr-options .mr-go { flex: 1; max-width: none; }
+}
+@container resume (max-width: 285px) {
+  .mr-record { gap: 3px 6px; }
+  .mr-position { padding-left: 6px; }
+  .mr-options .ml-trigger { padding-inline: 8px; }
+  .mr-record strong { font-size: 17px; }
+}
+@container resume (max-width: 236px) {
+  .mr-record, .mr-options { grid-column: 1 / -1; }
+  .mr-options .ml-trigger:only-child { width: 100%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mr-record strong { transition: color 140ms; }
+  .mr-detail { transition: transform .24s var(--ease); }
+  .mr-record:focus-visible .mr-detail { transform: translateY(-3px); }
+  @media (hover: hover) and (pointer: fine) {
+    .mr-record:hover .mr-detail { transform: translateY(-3px); }
+  }
+  .mr-options button { transition: background-color 140ms, border-color 140ms, transform 140ms var(--ease); }
+  .mr-options button:active { transform: scale(.97); }
+  .mr-go { animation: mr-reveal 180ms var(--ease); }
+}
+@keyframes mr-reveal { from { opacity: 0; transform: translateY(4px); } }

@@ -1,0 +1,252 @@
+[
+  {
+    "id": "ser001",
+    "kind": "电视剧",
+    "query": "问苍茫",
+    "target": "问苍茫 · 2023 · 中国大陆电视剧 · 主演王仁君、宁理",
+    "expected": [
+      "wikidata:item:Q124326631"
+    ],
+    "evidence": "https://tv.cctv.com/2023/12/11/VIDAUkUiRzruY7MpZjVpGdAA231211.shtml （央视网电视剧档案：2023 年，32 集，主演王仁君、宁理） ; https://www.wikidata.org/wiki/Q124326631 （P31 含 Q5398426，P577 年份 2023，zhwiki：问苍茫）"
+  },
+  {
+    "id": "ser002",
+    "kind": "电视剧",
+    "query": "珠江人家",
+    "target": "珠江人家 · 2023 · 中国大陆电视剧 · 主演杨烁、张翰",
+    "expected": [
+      "wikidata:item:Q124570686"
+    ],
+    "evidence": "https://tv.cctv.com/2023/10/13/VIDA3uOMmA8vl4QiGutuS8ad231013.shtml （央视网电视剧档案：2023 年，35 集，主演杨烁、张翰） ; https://www.wikidata.org/wiki/Q124570686 （P31 含 Q5398426，P580 年份 2023，zhwiki：珠江人家）"
+  },
+  {
+    "id": "ser003",
+    "kind": "电视剧",
+    "query": "破晓东方",
+    "target": "破晓东方 · 2022 · 中国大陆电视剧 · 导演高希希、主演刘涛",
+    "expected": [
+      "wikidata:item:Q130339955"
+    ],
+    "evidence": "https://tv.cctv.com/2022/12/23/VIDA8ZMae3iyElhZsF6ayBrr221223.shtml （央视网电视剧档案：2022 年，37 集，导演高希希、主演刘涛） ; https://www.wikidata.org/wiki/Q130339955 （P31 含 Q5398426，P580 年份 2022，zhwiki：破晓东方）"
+  },
+  {
+    "id": "ser004",
+    "kind": "电视剧",
+    "query": "山河锦绣",
+    "target": "山河锦绣 · 2022 · 中国大陆电视剧 · 主演李乃文、王雷",
+    "expected": [
+      "wikidata:item:Q124326632"
+    ],
+    "evidence": "https://tv.cctv.com/2022/11/15/VIDAo67ssDUMA3fAg6nWT4EC221115.shtml （央视网电视剧档案：2022 年，33 集，主演李乃文、王雷） ; https://www.wikidata.org/wiki/Q124326632 （P31 含 Q5398426，P580 年份 2022，zhwiki：山河锦绣）"
+  },
+  {
+    "id": "ser005",
+    "kind": "电视剧",
+    "query": "大山的女儿",
+    "target": "大山的女儿 · 2022 · 中国大陆电视剧 · 导演雷献禾、主演杨蓉",
+    "expected": [
+      "wikidata:item:Q113124822"
+    ],
+    "evidence": "https://tv.cctv.com/2022/06/24/VIDATDSuJi6yPE5WLQzZCneK220624.shtml （央视网电视剧档案：2022 年，30 集，导演雷献禾、主演杨蓉） ; https://www.wikidata.org/wiki/Q113124822 （P31 含 Q5398426，P580 年份 2022，zhwiki：大山的女儿）"
+  },
+  {
+    "id": "ser006",
+    "kind": "电视剧",
+    "query": "女士的法则",
+    "target": "女士的法则 · 2022 · 中国大陆电视剧 · 主演江疏影、刘敏涛",
+    "expected": [
+      "wikidata:item:Q112859336"
+    ],
+    "evidence": "https://tv.cctv.com/2022/05/05/VIDAMjt4FpuYwkS20IDy5V22220505.shtml （央视网电视剧档案：2022 年，40 集，主演江疏影、刘敏涛） ; https://www.wikidata.org/wiki/Q112859336 （P31 含 Q5398426，P580 年份 2022，zhwiki：女士的法则）"
+  },
+  {
+    "id": "ser007",
+    "kind": "电视剧",
+    "query": "新居之约",
+    "target": "新居之约 · 2022 · 中国大陆电视剧 · 导演余淳、主演王鸥",
+    "expected": [
+      "wikidata:item:Q122273892"
+    ],
+    "evidence": "https://tv.cctv.com/2022/04/25/VIDARgzkCSfV79EVMTLMZ9sI220425.shtml （央视网电视剧档案：2022 年，40 集，导演余淳、主演王鸥） ; https://www.wikidata.org/wiki/Q122273892 （P31 含 Q5398426，P580 年份 2022，zhwiki：新居之约）"
+  },
+  {
+    "id": "ser008",
+    "kind": "电视剧",
+    "query": "今生有你",
+    "target": "今生有你 · 2022 · 中国大陆电视剧 · 主演钟汉良、李小冉",
+    "expected": [
+      "wikidata:item:Q110941542"
+    ],
+    "evidence": "https://tv.cctv.com/2022/01/14/VIDAmGSvdtfl5PIuAlgETQ6P220114.shtml （央视网电视剧档案：2022 年，30 集，主演钟汉良、李小冉） ; https://www.wikidata.org/wiki/Q110941542 （P31 含 Q5398426，P580 年份 2022，zhwiki：今生有你）"
+  },
+  {
+    "id": "ser009",
+    "kind": "电视剧",
+    "query": "雪中悍刀行",
+    "target": "雪中悍刀行 · 2021 · 中国大陆电视剧 · 主演张若昀、李庚希",
+    "expected": [
+      "wikidata:item:Q109349890"
+    ],
+    "evidence": "https://tv.cctv.com/2021/12/13/VIDAN6UbmOsxJloe0l7WIdhY211213.shtml （央视网电视剧档案：2021 年，38 集，主演张若昀、李庚希） ; https://www.wikidata.org/wiki/Q109349890 （P31 含 Q5398426，P580 年份 2021，zhwiki：雪中悍刀行）"
+  },
+  {
+    "id": "ser010",
+    "kind": "电视剧",
+    "query": "觉醒年代",
+    "target": "觉醒年代 · 2021 · 中国大陆电视剧 · 主演于和伟、张桐",
+    "expected": [
+      "wikidata:item:Q107413729"
+    ],
+    "evidence": "https://tv.cctv.com/2021/02/02/VIDAJNNHiuXByYkLTOs0zo2k210202.shtml （央视网电视剧档案：2021 年，43 集，主演于和伟、张桐） ; https://www.wikidata.org/wiki/Q107413729 （P31 含 Q5398426，P580 年份 2021，zhwiki：觉醒年代）"
+  },
+  {
+    "id": "ser011",
+    "kind": "电视剧",
+    "query": "紧急公关",
+    "target": "紧急公关 · 2021 · 中国大陆电视剧 · 主演黄晓明、林佑威",
+    "expected": [
+      "wikidata:item:Q109258103"
+    ],
+    "evidence": "https://tv.cctv.com/2021/01/17/VIDAxsdl81KmEr5ZaSrCrPTd210117.shtml （央视网电视剧档案：2021 年，38 集，主演黄晓明、林佑威） ; https://www.wikidata.org/wiki/Q109258103 （P31 含 Q5398426，P580 年份 2021，zhwiki：紧急公关）"
+  },
+  {
+    "id": "ser012",
+    "kind": "电视剧",
+    "query": "大秦赋",
+    "target": "大秦赋 · 2020 · 中国大陆电视剧 · 主演段奕宏、李乃文",
+    "expected": [
+      "wikidata:item:Q60992353"
+    ],
+    "evidence": "https://tv.cctv.com/2020/11/30/VIDAgebq1gBc7EB3jtZwdFo7201130.shtml （央视网电视剧档案：2020 年，78 集，主演段奕宏、李乃文） ; https://www.wikidata.org/wiki/Q60992353 （P31 含 Q5398426，P580 年份 2020，zhwiki：大秦赋）"
+  },
+  {
+    "id": "ser013",
+    "kind": "电视剧",
+    "query": "装台",
+    "target": "装台 · 2020 · 中国大陆电视剧 · 主演张嘉益、闫妮",
+    "expected": [
+      "wikidata:item:Q109346426"
+    ],
+    "evidence": "https://tv.cctv.com/2020/11/30/VIDA3gmvTL2zbYbCYs26Jv4N201130.shtml （央视网电视剧档案：2020 年，33 集，主演张嘉益、闫妮） ; https://www.wikidata.org/wiki/Q109346426 （P31 含 Q5398426，P580 年份 2020，zhwiki：装台）"
+  },
+  {
+    "id": "ser014",
+    "kind": "电视剧",
+    "query": "鹿鼎记 张一山版",
+    "target": "鹿鼎记 · 2020 · 中国大陆电视剧 · 导演马进、主演张一山",
+    "expected": [
+      "wikidata:item:Q97300192"
+    ],
+    "evidence": "https://tv.cctv.com/2020/11/14/VIDAjk7j8KWlWFahKUyRRwnM201114.shtml （央视网电视剧档案：2020 年，45 集，导演马进、主演张一山） ; https://www.wikidata.org/wiki/Q97300192 （P31 含 Q5398426，P577 年份 2020，zhwiki：鹿鼎记 (2020年电视剧)）"
+  },
+  {
+    "id": "ser015",
+    "kind": "电视剧",
+    "query": "绝代双骄 2020",
+    "target": "绝代双骄 · 2020 · 中国大陆电视剧 · 主演胡一天、陈哲远",
+    "expected": [
+      "wikidata:item:Q67933440"
+    ],
+    "evidence": "https://tv.cctv.com/2020/01/15/VIDATUSFycfXLkPTHNeSKOpK200115.shtml （央视网电视剧档案：2020 年，44 集，主演胡一天、陈哲远） ; https://www.wikidata.org/wiki/Q67933440 （P31 含 Q5398426，P580 年份 2020，zhwiki：绝代双骄 (2020年电视剧)）"
+  },
+  {
+    "id": "ser016",
+    "kind": "电视剧",
+    "query": "澳门人家",
+    "target": "澳门人家 · 2019 · 中国大陆电视剧 · 主演任达华、董洁",
+    "expected": [
+      "wikidata:item:Q79426637"
+    ],
+    "evidence": "https://tv.cctv.com/2019/11/28/VIDAATtjzQiIJQ6oaBb4fF3o191128.shtml （央视网电视剧档案：2019 年，32 集，主演任达华、董洁） ; https://www.wikidata.org/wiki/Q79426637 （P31 含 Q5398426，P580 年份 2019，zhwiki：澳门人家）"
+  },
+  {
+    "id": "ser017",
+    "kind": "电视剧",
+    "query": "最美的青春",
+    "target": "最美的青春 · 2018 · 中国大陆电视剧 · 主演刘智扬、何雨虹",
+    "expected": [
+      "wikidata:item:Q56272254"
+    ],
+    "evidence": "https://tv.cctv.com/2018/08/01/VIDA1B0tJIWAtcPmBazCVz2S180801.shtml （央视网电视剧档案：2018 年，36 集，主演刘智扬、何雨虹） ; https://www.wikidata.org/wiki/Q56272254 （P31 含 Q5398426，P580 年份 2018，zhwiki：最美的青春）"
+  },
+  {
+    "id": "ser018",
+    "kind": "电视剧",
+    "query": "大清盐商",
+    "target": "大清盐商 · 2014 · 中国大陆电视剧 · 主演张嘉译、俞飞鸿",
+    "expected": [
+      "wikidata:item:Q18652362"
+    ],
+    "evidence": "https://tv.cctv.com/2014/12/22/VIDA1419231460505218.shtml （央视网电视剧档案：2014 年，34 集，主演张嘉译、俞飞鸿） ; https://www.wikidata.org/wiki/Q18652362 （P31 含 Q5398426，P580 年份 2014，zhwiki：大清盐商）"
+  },
+  {
+    "id": "ser019",
+    "kind": "电视剧",
+    "query": "战长沙",
+    "target": "战长沙 · 2014 · 中国大陆电视剧 · 主演霍建华、导演孔笙",
+    "expected": [
+      "wikidata:item:Q17006228"
+    ],
+    "evidence": "https://tv.cctv.com/2014/07/01/VIDA1404199273487869.shtml （央视网电视剧档案：2014 年，32 集，主演霍建华、导演孔笙） ; https://www.wikidata.org/wiki/Q17006228 （P31 含 Q5398426，P580 年份 2014，zhwiki：戰長沙 (電視劇)）"
+  },
+  {
+    "id": "ser020",
+    "kind": "电视剧",
+    "query": "父母爱情",
+    "target": "父母爱情 · 2014 · 中国大陆电视剧 · 主演郭涛、梅婷",
+    "expected": [
+      "wikidata:item:Q85882357"
+    ],
+    "evidence": "https://tv.cctv.com/2014/01/07/VIDA1389081608990301.shtml （央视网电视剧档案：2014 年，44 集，主演郭涛、梅婷） ; https://www.wikidata.org/wiki/Q85882357 （P31 含 Q5398426，P580 年份 2014，zhwiki：父母爱情）"
+  },
+  {
+    "id": "ser021",
+    "kind": "电视剧",
+    "query": "正阳门下",
+    "target": "正阳门下 · 2013 · 中国大陆电视剧 · 主演朱亚文、导演刘家成",
+    "expected": [
+      "wikidata:item:Q16690228"
+    ],
+    "evidence": "https://tv.cctv.com/2013/08/08/VIDA1375952583254184.shtml （央视网电视剧档案：2013 年，36 集，主演朱亚文、导演刘家成） ; https://www.wikidata.org/wiki/Q16690228 （P31 含 Q5398426，P580 年份 2013，zhwiki：正阳门下）"
+  },
+  {
+    "id": "ser022",
+    "kind": "电视剧",
+    "query": "宝莲灯前传",
+    "target": "宝莲灯前传 · 2009 · 中国大陆电视剧 · 导演余明生、主演焦恩俊",
+    "expected": [
+      "wikidata:item:Q10949494"
+    ],
+    "evidence": "https://tv.cctv.com/2012/12/20/VIDA1355975746312249.shtml （央视网电视剧档案：2009 年，46 集，导演余明生、主演焦恩俊） ; https://www.wikidata.org/wiki/Q10949494 （P31 含 Q5398426，P580 年份 2009，zhwiki：宝莲灯前传）"
+  },
+  {
+    "id": "ser023",
+    "kind": "电视剧",
+    "query": "恰同学少年",
+    "target": "恰同学少年 · 2007 · 中国大陆电视剧 · 主演谷智鑫、钱枫",
+    "expected": [
+      "wikidata:item:Q11073113"
+    ],
+    "evidence": "https://tv.cctv.com/2012/12/03/VIDA1354519112884280.shtml （央视网电视剧档案：2007 年，23 集，主演谷智鑫、钱枫） ; https://www.wikidata.org/wiki/Q11073113 （P31 含 Q5398426，P580 年份 2007，zhwiki：恰同学少年）"
+  },
+  {
+    "id": "ser024",
+    "kind": "电视剧",
+    "query": "宝莲灯 曹骏",
+    "target": "宝莲灯 · 2005 · 中国大陆电视剧 · 主演曹骏、舒畅",
+    "expected": [
+      "wikidata:item:Q10949492"
+    ],
+    "evidence": "https://tv.cctv.com/2012/12/03/VIDA1354522899693583.shtml （央视网电视剧档案：2005 年，35 集，主演曹骏、舒畅） ; https://www.wikidata.org/wiki/Q10949492 （P31 含 Q5398426，P580 年份 2005，zhwiki：宝莲灯 (2005年电视剧)）"
+  },
+  {
+    "id": "ser025",
+    "kind": "电视剧",
+    "query": "水浒传 1998",
+    "target": "水浒传 · 1998 · 中国大陆电视剧 · 主演李雪健、周野芒",
+    "expected": [
+      "wikidata:item:Q1017709"
+    ],
+    "evidence": "https://tv.cctv.com/2012/12/01/VIDA1354368133415426.shtml （央视网电视剧档案：1998 年，43 集，主演李雪健、周野芒） ; https://www.wikidata.org/wiki/Q1017709 （P31 含 Q5398426，P580 年份 1998，zhwiki：水浒传 (1998年电视剧)）"
+  }
+]

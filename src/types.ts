@@ -35,6 +35,8 @@ export const TYPE_LABEL: Record<MediaType, string> = {
 }
 
 export interface Work {
+  /** 发现页纯手动收录：不按标题静默认领来源、猜测产地或补图。 */
+  skipAutoLookup?: boolean
   id: string
   title: string
   titleOriginal: string | null

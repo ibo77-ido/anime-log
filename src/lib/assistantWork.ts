@@ -4,16 +4,16 @@ import { currentPlanMonth, monthPlanLabel, removeFromMonthPlan } from '@/lib/mon
 import { assistantSeasonTitle } from '@/lib/assistant'
 import { finishTarget } from '@/lib/runstate'
 import { newAssistantCommand, saveAssistantCommand } from '@/lib/assistantReceipt'
-import { beijingDate } from '@/lib/updateCalendar'
+import { todayText, parseWatchDate } from '@/lib/watchdate'
 import { STATUS_LABEL, type SeasonRow } from '@/types'
 import type { ActionReply } from '@/lib/assistantRegistry'
 import type { WorkEdit } from '../../shared/assistant-app-actions.mjs'
 
 export function assistantCalendarDate(date: string | null) {
   if (date === null) return undefined
-  const at = Date.parse(`${date}T12:00:00+08:00`)
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(at) || beijingDate(at) !== date) throw new Error('日期无效，请使用真实的年月日。')
-  return at
+  const parsed = parseWatchDate(date)
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || parsed?.precision !== 'day' || todayText(new Date(parsed.ts)) !== date) throw new Error('日期无效，请使用真实的年月日。')
+  return parsed.ts
 }
 
 export function prepareWorkEdit(args: WorkEdit, row: SeasonRow, order: string[] = []): ActionReply {
@@ -22,12 +22,12 @@ export function prepareWorkEdit(args: WorkEdit, row: SeasonRow, order: string[] 
   const empty = (message: string): ActionReply => ({ kind: 'text', message })
   const command = newAssistantCommand()
   const date = assistantCalendarDate(args.date)
-  if (date !== undefined && args.date! > beijingDate(Date.now())) return empty('不能补记尚未发生的观看日期。')
+  if (date !== undefined && args.date! > todayText()) return empty('不能补记尚未发生的观看日期。')
   const month = currentPlanMonth()
   const limit = finishTarget(season, work.type)
   const numberOf = (n: number | null) => n == null ? '未设定' : `${n} 集`
   const value = {
-    absolute_progress: `已看 ${season.watchedEps} 集 → ${args.value} 集${args.date ? ` · 观看日期 ${args.date}` : ''}`,
+    absolute_progress: `已看 ${season.watchedEps} 集 → ${args.value} 集${args.date ? ` · 观看日期（本地）${args.date}` : ''}`,
     status: `状态 · ${STATUS_LABEL[season.status]} → ${args.status ? STATUS_LABEL[args.status] : ''}`,
     resume: args.value ? `续看 · 第 ${args.value} 集 ${Math.floor((args.seconds ?? 0) / 60)} 分 ${(args.seconds ?? 0) % 60} 秒` : '清除续看位置',
     total: `总集数 · ${numberOf(season.totalEps)} → ${numberOf(args.value)}`,

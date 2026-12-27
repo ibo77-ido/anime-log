@@ -99,7 +99,7 @@ interface Msg {
 }
 
 /** 收到彻底删除的作品可在本地回收站留副本，但不能算还在番库里。 */
-export function peerFingerprint({ works, seasons, logs, graves = [] }: Snapshot): string {
+export function peerFingerprint({ works, seasons, logs, graves = [], mediaShelf = [], journal }: Snapshot): string {
   const purged = new Set(graves.filter((g) => !g.kind || g.kind === 'work').map((g) => g.id))
   const recycled = new Set(works.filter((w) => w.deletedAt && purged.has(w.id)).map((w) => w.id))
   const recycledSeasons = new Set(seasons.filter((s) => recycled.has(s.workId)).map((s) => s.id))
@@ -108,6 +108,8 @@ export function peerFingerprint({ works, seasons, logs, graves = [] }: Snapshot)
     seasons.filter((s) => !recycledSeasons.has(s.id)),
     logs.filter((l) => !recycledSeasons.has(l.seasonId)),
     graves.map(({ id, at, kind = 'work' }) => ({ id, at, kind })),
+    [...mediaShelf],
+    ...(journal ? [[...journal.relations], [...journal.recordEvents], [...journal.recordStates], [...journal.personalPlans]] : []),
   ]
   // 表的记录顺序和字段写入顺序不影响内容。仅排序上面新建的数组，保留每条真实记录。
   for (const rows of effective) rows.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
@@ -358,14 +360,15 @@ export class PeerSession {
 
     if (this.stopped) return
     const counts = result ?? { addedWorks: 0, updatedWorks: 0, addedSeasons: 0, updatedSeasons: 0, addedLogs: 0, conflicts: 0 }
-    const total = counts.addedWorks + counts.updatedWorks + counts.addedSeasons + counts.updatedSeasons + counts.addedLogs
+    const total = counts.addedWorks + counts.updatedWorks + counts.addedSeasons + counts.updatedSeasons + counts.addedLogs +
+      (counts.addedMediaShelf ?? 0) + (counts.updatedMediaShelf ?? 0)
     // 告知服务端本端已完成，仍保留对方尚未读取的回执。
     const after = await db.works.filter((w) => !w.deletedAt).count().catch(() => before)
     if (this.stopped) return
     this.stop('__done')
     const summary = verified
       ? total
-        ? `新增 ${counts.addedWorks} 部 / ${counts.addedSeasons} 季 / ${counts.addedLogs} 条记录，更新 ${counts.updatedWorks} 部 / ${counts.updatedSeasons} 季`
+        ? `番库新增 ${counts.addedWorks} 部 / ${counts.addedSeasons} 季 / ${counts.addedLogs} 条记录，影视书架新增 ${counts.addedMediaShelf ?? 0} 条、更新 ${counts.updatedMediaShelf ?? 0} 条`
         : '已核对，两端的番库一致。'
       : '已合并，但仍有差异，未标记为同步成功。'
     const duplicates = counts.identityConflicts
@@ -411,6 +414,8 @@ export class PeerSession {
           addedSeasons: carry.addedSeasons + result.addedSeasons,
           updatedSeasons: carry.updatedSeasons + result.updatedSeasons,
           addedLogs: carry.addedLogs + result.addedLogs,
+          addedMediaShelf: (carry.addedMediaShelf ?? 0) + (result.addedMediaShelf ?? 0),
+          updatedMediaShelf: (carry.updatedMediaShelf ?? 0) + (result.updatedMediaShelf ?? 0),
           conflicts: (carry.conflicts ?? 0) + (result.conflicts ?? 0),
           // 来源冲突是本轮合并后的完整清单，不跨轮累加。
           identityConflicts: result.identityConflicts,

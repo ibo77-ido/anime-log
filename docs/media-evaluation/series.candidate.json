@@ -1,0 +1,1102 @@
+[
+  {
+    "id": "ser001",
+    "kind": "电视剧",
+    "group": "热门",
+    "query": "问苍茫",
+    "target": "问苍茫 · 2023 · 中国大陆电视剧 · 主演王仁君、宁理",
+    "evidence": "https://tv.cctv.com/2023/12/11/VIDAUkUiRzruY7MpZjVpGdAA231211.shtml （央视网电视剧档案：2023 年，32 集，主演王仁君、宁理） ; https://www.wikidata.org/wiki/Q124326631 （P31 含 Q5398426，P577 年份 2023，zhwiki：问苍茫）",
+    "expected": [
+      "wikidata:item:Q124326631"
+    ]
+  },
+  {
+    "id": "ser002",
+    "kind": "电视剧",
+    "group": "热门",
+    "query": "珠江人家",
+    "target": "珠江人家 · 2023 · 中国大陆电视剧 · 主演杨烁、张翰",
+    "evidence": "https://tv.cctv.com/2023/10/13/VIDA3uOMmA8vl4QiGutuS8ad231013.shtml （央视网电视剧档案：2023 年，35 集，主演杨烁、张翰） ; https://www.wikidata.org/wiki/Q124570686 （P31 含 Q5398426，P580 年份 2023，zhwiki：珠江人家）",
+    "expected": [
+      "wikidata:item:Q124570686"
+    ]
+  },
+  {
+    "id": "ser003",
+    "kind": "电视剧",
+    "group": "热门",
+    "query": "破晓东方",
+    "target": "破晓东方 · 2022 · 中国大陆电视剧 · 导演高希希、主演刘涛",
+    "evidence": "https://tv.cctv.com/2022/12/23/VIDA8ZMae3iyElhZsF6ayBrr221223.shtml （央视网电视剧档案：2022 年，37 集，导演高希希、主演刘涛） ; https://www.wikidata.org/wiki/Q130339955 （P31 含 Q5398426，P580 年份 2022，zhwiki：破晓东方）",
+    "expected": [
+      "wikidata:item:Q130339955"
+    ]
+  },
+  {
+    "id": "ser004",
+    "kind": "电视剧",
+    "group": "热门",
+    "query": "山河锦绣",
+    "target": "山河锦绣 · 2022 · 中国大陆电视剧 · 主演李乃文、王雷",
+    "evidence": "https://tv.cctv.com/2022/11/15/VIDAo67ssDUMA3fAg6nWT4EC221115.shtml （央视网电视剧档案：2022 年，33 集，主演李乃文、王雷） ; https://www.wikidata.org/wiki/Q124326632 （P31 含 Q5398426，P580 年份 2022，zhwiki：山河锦绣）",
+    "expected": [
+      "wikidata:item:Q124326632"
+    ]
+  },
+  {
+    "id": "ser005",
+    "kind": "电视剧",
+    "group": "热门",
+    "query": "大山的女儿",
+    "target": "大山的女儿 · 2022 · 中国大陆电视剧 · 导演雷献禾、主演杨蓉",
+    "evidence": "https://tv.cctv.com/2022/06/24/VIDATDSuJi6yPE5WLQzZCneK220624.shtml （央视网电视剧档案：2022 年，30 集，导演雷献禾、主演杨蓉） ; https://www.wikidata.org/wiki/Q113124822 （P31 含 Q5398426，P580 年份 2022，zhwiki：大山的女儿）",
+    "expected": [
+      "wikidata:item:Q113124822"
+    ]
+  },
+  {
+    "id": "ser006",
+    "kind": "电视剧",
+    "group": "热门",
+    "query": "女士的法则",
+    "target": "女士的法则 · 2022 · 中国大陆电视剧 · 主演江疏影、刘敏涛",
+    "evidence": "https://tv.cctv.com/2022/05/05/VIDAMjt4FpuYwkS20IDy5V22220505.shtml （央视网电视剧档案：2022 年，40 集，主演江疏影、刘敏涛） ; https://www.wikidata.org/wiki/Q112859336 （P31 含 Q5398426，P580 年份 2022，zhwiki：女士的法则）",
+    "expected": [
+      "wikidata:item:Q112859336"
+    ]
+  },
+  {
+    "id": "ser007",
+    "kind": "电视剧",
+    "group": "热门",
+    "query": "新居之约",
+    "target": "新居之约 · 2022 · 中国大陆电视剧 · 导演余淳、主演王鸥",
+    "evidence": "https://tv.cctv.com/2022/04/25/VIDARgzkCSfV79EVMTLMZ9sI220425.shtml （央视网电视剧档案：2022 年，40 集，导演余淳、主演王鸥） ; https://www.wikidata.org/wiki/Q122273892 （P31 含 Q5398426，P580 年份 2022，zhwiki：新居之约）",
+    "expected": [
+      "wikidata:item:Q122273892"
+    ]
+  },
+  {
+    "id": "ser008",
+    "kind": "电视剧",
+    "group": "热门",
+    "query": "今生有你",
+    "target": "今生有你 · 2022 · 中国大陆电视剧 · 主演钟汉良、李小冉",
+    "evidence": "https://tv.cctv.com/2022/01/14/VIDAmGSvdtfl5PIuAlgETQ6P220114.shtml （央视网电视剧档案：2022 年，30 集，主演钟汉良、李小冉） ; https://www.wikidata.org/wiki/Q110941542 （P31 含 Q5398426，P580 年份 2022，zhwiki：今生有你）",
+    "expected": [
+      "wikidata:item:Q110941542"
+    ]
+  },
+  {
+    "id": "ser009",
+    "kind": "电视剧",
+    "group": "热门",
+    "query": "雪中悍刀行",
+    "target": "雪中悍刀行 · 2021 · 中国大陆电视剧 · 主演张若昀、李庚希",
+    "evidence": "https://tv.cctv.com/2021/12/13/VIDAN6UbmOsxJloe0l7WIdhY211213.shtml （央视网电视剧档案：2021 年，38 集，主演张若昀、李庚希） ; https://www.wikidata.org/wiki/Q109349890 （P31 含 Q5398426，P580 年份 2021，zhwiki：雪中悍刀行）",
+    "expected": [
+      "wikidata:item:Q109349890"
+    ]
+  },
+  {
+    "id": "ser010",
+    "kind": "电视剧",
+    "group": "热门",
+    "query": "觉醒年代",
+    "target": "觉醒年代 · 2021 · 中国大陆电视剧 · 主演于和伟、张桐",
+    "evidence": "https://tv.cctv.com/2021/02/02/VIDAJNNHiuXByYkLTOs0zo2k210202.shtml （央视网电视剧档案：2021 年，43 集，主演于和伟、张桐） ; https://www.wikidata.org/wiki/Q107413729 （P31 含 Q5398426，P580 年份 2021，zhwiki：觉醒年代）",
+    "expected": [
+      "wikidata:item:Q107413729"
+    ]
+  },
+  {
+    "id": "ser011",
+    "kind": "电视剧",
+    "group": "热门",
+    "query": "紧急公关",
+    "target": "紧急公关 · 2021 · 中国大陆电视剧 · 主演黄晓明、林佑威",
+    "evidence": "https://tv.cctv.com/2021/01/17/VIDAxsdl81KmEr5ZaSrCrPTd210117.shtml （央视网电视剧档案：2021 年，38 集，主演黄晓明、林佑威） ; https://www.wikidata.org/wiki/Q109258103 （P31 含 Q5398426，P580 年份 2021，zhwiki：紧急公关）",
+    "expected": [
+      "wikidata:item:Q109258103"
+    ]
+  },
+  {
+    "id": "ser012",
+    "kind": "电视剧",
+    "group": "热门",
+    "query": "大秦赋",
+    "target": "大秦赋 · 2020 · 中国大陆电视剧 · 主演段奕宏、李乃文",
+    "evidence": "https://tv.cctv.com/2020/11/30/VIDAgebq1gBc7EB3jtZwdFo7201130.shtml （央视网电视剧档案：2020 年，78 集，主演段奕宏、李乃文） ; https://www.wikidata.org/wiki/Q60992353 （P31 含 Q5398426，P580 年份 2020，zhwiki：大秦赋）",
+    "expected": [
+      "wikidata:item:Q60992353"
+    ]
+  },
+  {
+    "id": "ser013",
+    "kind": "电视剧",
+    "group": "热门",
+    "query": "装台",
+    "target": "装台 · 2020 · 中国大陆电视剧 · 主演张嘉益、闫妮",
+    "evidence": "https://tv.cctv.com/2020/11/30/VIDA3gmvTL2zbYbCYs26Jv4N201130.shtml （央视网电视剧档案：2020 年，33 集，主演张嘉益、闫妮） ; https://www.wikidata.org/wiki/Q109346426 （P31 含 Q5398426，P580 年份 2020，zhwiki：装台）",
+    "expected": [
+      "wikidata:item:Q109346426"
+    ]
+  },
+  {
+    "id": "ser014",
+    "kind": "电视剧",
+    "group": "热门",
+    "query": "鹿鼎记 张一山版",
+    "target": "鹿鼎记 · 2020 · 中国大陆电视剧 · 导演马进、主演张一山",
+    "evidence": "https://tv.cctv.com/2020/11/14/VIDAjk7j8KWlWFahKUyRRwnM201114.shtml （央视网电视剧档案：2020 年，45 集，导演马进、主演张一山） ; https://www.wikidata.org/wiki/Q97300192 （P31 含 Q5398426，P577 年份 2020，zhwiki：鹿鼎记 (2020年电视剧)）",
+    "expected": [
+      "wikidata:item:Q97300192"
+    ]
+  },
+  {
+    "id": "ser015",
+    "kind": "电视剧",
+    "group": "热门",
+    "query": "绝代双骄 2020",
+    "target": "绝代双骄 · 2020 · 中国大陆电视剧 · 主演胡一天、陈哲远",
+    "evidence": "https://tv.cctv.com/2020/01/15/VIDATUSFycfXLkPTHNeSKOpK200115.shtml （央视网电视剧档案：2020 年，44 集，主演胡一天、陈哲远） ; https://www.wikidata.org/wiki/Q67933440 （P31 含 Q5398426，P580 年份 2020，zhwiki：绝代双骄 (2020年电视剧)）",
+    "expected": [
+      "wikidata:item:Q67933440"
+    ]
+  },
+  {
+    "id": "ser016",
+    "kind": "电视剧",
+    "group": "热门",
+    "query": "澳门人家",
+    "target": "澳门人家 · 2019 · 中国大陆电视剧 · 主演任达华、董洁",
+    "evidence": "https://tv.cctv.com/2019/11/28/VIDAATtjzQiIJQ6oaBb4fF3o191128.shtml （央视网电视剧档案：2019 年，32 集，主演任达华、董洁） ; https://www.wikidata.org/wiki/Q79426637 （P31 含 Q5398426，P580 年份 2019，zhwiki：澳门人家）",
+    "expected": [
+      "wikidata:item:Q79426637"
+    ]
+  },
+  {
+    "id": "ser017",
+    "kind": "电视剧",
+    "group": "热门",
+    "query": "最美的青春",
+    "target": "最美的青春 · 2018 · 中国大陆电视剧 · 主演刘智扬、何雨虹",
+    "evidence": "https://tv.cctv.com/2018/08/01/VIDA1B0tJIWAtcPmBazCVz2S180801.shtml （央视网电视剧档案：2018 年，36 集，主演刘智扬、何雨虹） ; https://www.wikidata.org/wiki/Q56272254 （P31 含 Q5398426，P580 年份 2018，zhwiki：最美的青春）",
+    "expected": [
+      "wikidata:item:Q56272254"
+    ]
+  },
+  {
+    "id": "ser018",
+    "kind": "电视剧",
+    "group": "热门",
+    "query": "大清盐商",
+    "target": "大清盐商 · 2014 · 中国大陆电视剧 · 主演张嘉译、俞飞鸿",
+    "evidence": "https://tv.cctv.com/2014/12/22/VIDA1419231460505218.shtml （央视网电视剧档案：2014 年，34 集，主演张嘉译、俞飞鸿） ; https://www.wikidata.org/wiki/Q18652362 （P31 含 Q5398426，P580 年份 2014，zhwiki：大清盐商）",
+    "expected": [
+      "wikidata:item:Q18652362"
+    ]
+  },
+  {
+    "id": "ser019",
+    "kind": "电视剧",
+    "group": "热门",
+    "query": "战长沙",
+    "target": "战长沙 · 2014 · 中国大陆电视剧 · 主演霍建华、导演孔笙",
+    "evidence": "https://tv.cctv.com/2014/07/01/VIDA1404199273487869.shtml （央视网电视剧档案：2014 年，32 集，主演霍建华、导演孔笙） ; https://www.wikidata.org/wiki/Q17006228 （P31 含 Q5398426，P580 年份 2014，zhwiki：戰長沙 (電視劇)）",
+    "expected": [
+      "wikidata:item:Q17006228"
+    ]
+  },
+  {
+    "id": "ser020",
+    "kind": "电视剧",
+    "group": "热门",
+    "query": "父母爱情",
+    "target": "父母爱情 · 2014 · 中国大陆电视剧 · 主演郭涛、梅婷",
+    "evidence": "https://tv.cctv.com/2014/01/07/VIDA1389081608990301.shtml （央视网电视剧档案：2014 年，44 集，主演郭涛、梅婷） ; https://www.wikidata.org/wiki/Q85882357 （P31 含 Q5398426，P580 年份 2014，zhwiki：父母爱情）",
+    "expected": [
+      "wikidata:item:Q85882357"
+    ]
+  },
+  {
+    "id": "ser021",
+    "kind": "电视剧",
+    "group": "热门",
+    "query": "正阳门下",
+    "target": "正阳门下 · 2013 · 中国大陆电视剧 · 主演朱亚文、导演刘家成",
+    "evidence": "https://tv.cctv.com/2013/08/08/VIDA1375952583254184.shtml （央视网电视剧档案：2013 年，36 集，主演朱亚文、导演刘家成） ; https://www.wikidata.org/wiki/Q16690228 （P31 含 Q5398426，P580 年份 2013，zhwiki：正阳门下）",
+    "expected": [
+      "wikidata:item:Q16690228"
+    ]
+  },
+  {
+    "id": "ser022",
+    "kind": "电视剧",
+    "group": "热门",
+    "query": "宝莲灯前传",
+    "target": "宝莲灯前传 · 2009 · 中国大陆电视剧 · 导演余明生、主演焦恩俊",
+    "evidence": "https://tv.cctv.com/2012/12/20/VIDA1355975746312249.shtml （央视网电视剧档案：2009 年，46 集，导演余明生、主演焦恩俊） ; https://www.wikidata.org/wiki/Q10949494 （P31 含 Q5398426，P580 年份 2009，zhwiki：宝莲灯前传）",
+    "expected": [
+      "wikidata:item:Q10949494"
+    ]
+  },
+  {
+    "id": "ser023",
+    "kind": "电视剧",
+    "group": "热门",
+    "query": "恰同学少年",
+    "target": "恰同学少年 · 2007 · 中国大陆电视剧 · 主演谷智鑫、钱枫",
+    "evidence": "https://tv.cctv.com/2012/12/03/VIDA1354519112884280.shtml （央视网电视剧档案：2007 年，23 集，主演谷智鑫、钱枫） ; https://www.wikidata.org/wiki/Q11073113 （P31 含 Q5398426，P580 年份 2007，zhwiki：恰同学少年）",
+    "expected": [
+      "wikidata:item:Q11073113"
+    ]
+  },
+  {
+    "id": "ser024",
+    "kind": "电视剧",
+    "group": "热门",
+    "query": "宝莲灯 曹骏",
+    "target": "宝莲灯 · 2005 · 中国大陆电视剧 · 主演曹骏、舒畅",
+    "evidence": "https://tv.cctv.com/2012/12/03/VIDA1354522899693583.shtml （央视网电视剧档案：2005 年，35 集，主演曹骏、舒畅） ; https://www.wikidata.org/wiki/Q10949492 （P31 含 Q5398426，P580 年份 2005，zhwiki：宝莲灯 (2005年电视剧)）",
+    "expected": [
+      "wikidata:item:Q10949492"
+    ]
+  },
+  {
+    "id": "ser025",
+    "kind": "电视剧",
+    "group": "热门",
+    "query": "水浒传 1998",
+    "target": "水浒传 · 1998 · 中国大陆电视剧 · 主演李雪健、周野芒",
+    "evidence": "https://tv.cctv.com/2012/12/01/VIDA1354368133415426.shtml （央视网电视剧档案：1998 年，43 集，主演李雪健、周野芒） ; https://www.wikidata.org/wiki/Q1017709 （P31 含 Q5398426，P580 年份 1998，zhwiki：水浒传 (1998年电视剧)）",
+    "expected": [
+      "wikidata:item:Q1017709"
+    ]
+  },
+  {
+    "id": "ser026",
+    "kind": "电视剧",
+    "group": "近期",
+    "query": "七王国的骑士",
+    "target": "七王国的骑士 · 2026 · 电视剧 · 七王国的骑士 (电视剧)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%B8%83%E7%8E%8B%E5%9B%BD%E7%9A%84%E9%AA%91%E5%A3%AB_(%E7%94%B5%E8%A7%86%E5%89%A7) ; https://www.wikidata.org/wiki/Q120277524（P31=Q5398426，P580 返回中最早年=2026，站点链接数=35；待独立复核）",
+    "expected": [
+      "wikidata:item:Q120277524"
+    ]
+  },
+  {
+    "id": "ser027",
+    "kind": "电视剧",
+    "group": "近期",
+    "query": "接招吧！制作人",
+    "target": "接招吧！制作人 · 2026 · 电视剧 · 接招吧！製作人",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%8E%A5%E6%8B%9B%E5%90%A7%EF%BC%81%E8%A3%BD%E4%BD%9C%E4%BA%BA ; https://www.wikidata.org/wiki/Q111800384（P31=Q5398426，P580 返回中最早年=2026，站点链接数=3；待独立复核）",
+    "expected": [
+      "wikidata:item:Q111800384"
+    ]
+  },
+  {
+    "id": "ser028",
+    "kind": "电视剧",
+    "group": "近期",
+    "query": "百万人推理",
+    "target": "百万人推理 · 2026 · 电视剧 · 百萬人推理",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%99%BE%E8%90%AC%E4%BA%BA%E6%8E%A8%E7%90%86 ; https://www.wikidata.org/wiki/Q118140521（P31=Q5398426，P580 返回中最早年=2026，站点链接数=3；待独立复核）",
+    "expected": [
+      "wikidata:item:Q118140521"
+    ]
+  },
+  {
+    "id": "ser029",
+    "kind": "电视剧",
+    "group": "近期",
+    "query": "聪明镇",
+    "target": "聪明镇 · 2026 · 电视剧 · 聰明鎮",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%81%B0%E6%98%8E%E9%8E%AE ; https://www.wikidata.org/wiki/Q114951736（P31=Q5398426，P580 返回中最早年=2026，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q114951736"
+    ]
+  },
+  {
+    "id": "ser030",
+    "kind": "电视剧",
+    "group": "近期",
+    "query": "特遣任务",
+    "target": "特遣任务 · 2025 · 电视剧 · 特遣任務",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%89%B9%E9%81%A3%E4%BB%BB%E5%8B%99 ; https://www.wikidata.org/wiki/Q124842578（P31=Q5398426，P580 返回中最早年=2025，站点链接数=16；待独立复核）",
+    "expected": [
+      "wikidata:item:Q124842578"
+    ]
+  },
+  {
+    "id": "ser031",
+    "kind": "电视剧",
+    "group": "近期",
+    "query": "问问星星吧",
+    "target": "问问星星吧 · 2025 · 电视剧 · 問問星星吧",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%95%8F%E5%95%8F%E6%98%9F%E6%98%9F%E5%90%A7 ; https://www.wikidata.org/wiki/Q111820593（P31=Q5398426，P580 返回中最早年=2025，站点链接数=15；待独立复核）",
+    "expected": [
+      "wikidata:item:Q111820593"
+    ]
+  },
+  {
+    "id": "ser032",
+    "kind": "电视剧",
+    "group": "近期",
+    "query": "许愿吧，精灵",
+    "target": "许愿吧，精灵 · 2025 · 电视剧 · 許願吧，精靈",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%A8%B1%E9%A1%98%E5%90%A7%EF%BC%8C%E7%B2%BE%E9%9D%88 ; https://www.wikidata.org/wiki/Q126414646（P31=Q5398426，P580 返回中最早年=2025，站点链接数=15；待独立复核）",
+    "expected": [
+      "wikidata:item:Q126414646"
+    ]
+  },
+  {
+    "id": "ser033",
+    "kind": "电视剧",
+    "group": "近期",
+    "query": "金装律师 洛杉矶",
+    "target": "金装律师 洛杉矶 · 2025 · 电视剧 · 金裝律師 洛杉磯",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%87%91%E8%A3%9D%E5%BE%8B%E5%B8%AB_%E6%B4%9B%E6%9D%89%E7%A3%AF ; https://www.wikidata.org/wiki/Q129401603（P31=Q5398426，P580 返回中最早年=2025，站点链接数=11；待独立复核）",
+    "expected": [
+      "wikidata:item:Q129401603"
+    ]
+  },
+  {
+    "id": "ser034",
+    "kind": "电视剧",
+    "group": "近期",
+    "query": "三命",
+    "target": "三命 · 2025 · 电视剧 · 三命",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%B8%89%E5%91%BD ; https://www.wikidata.org/wiki/Q111781601（P31=Q5398426，P580 返回中最早年=2025，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q111781601"
+    ]
+  },
+  {
+    "id": "ser035",
+    "kind": "电视剧",
+    "group": "近期",
+    "query": "师大公园地下社会",
+    "target": "师大公园地下社会 · 2025 · 电视剧 · 師大公園地下社會",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%B8%AB%E5%A4%A7%E5%85%AC%E5%9C%92%E5%9C%B0%E4%B8%8B%E7%A4%BE%E6%9C%83 ; https://www.wikidata.org/wiki/Q123038189（P31=Q5398426，P580 返回中最早年=2025，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q123038189"
+    ]
+  },
+  {
+    "id": "ser036",
+    "kind": "电视剧",
+    "group": "近期",
+    "query": "弊家伙！我要去祓魔",
+    "target": "弊家伙！我要去祓魔 · 2025 · 电视剧 · 弊傢伙！我要去祓魔",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%BC%8A%E5%82%A2%E4%BC%99%EF%BC%81%E6%88%91%E8%A6%81%E5%8E%BB%E7%A5%93%E9%AD%94 ; https://www.wikidata.org/wiki/Q123111582（P31=Q5398426，P580 返回中最早年=2025，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q123111582"
+    ]
+  },
+  {
+    "id": "ser037",
+    "kind": "电视剧",
+    "group": "近期",
+    "query": "社畜再培训先导计划",
+    "target": "社畜再培训先导计划 · 2025 · 电视剧 · 社畜再培訓先導計劃",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%A4%BE%E7%95%9C%E5%86%8D%E5%9F%B9%E8%A8%93%E5%85%88%E5%B0%8E%E8%A8%88%E5%8A%83 ; https://www.wikidata.org/wiki/Q129561458（P31=Q5398426，P580 返回中最早年=2025，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q129561458"
+    ]
+  },
+  {
+    "id": "ser038",
+    "kind": "电视剧",
+    "group": "近期",
+    "query": "谜探休格",
+    "target": "谜探休格 · 2024 · 电视剧 · 謎探休格",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%AC%8E%E6%8E%A2%E4%BC%91%E6%A0%BC ; https://www.wikidata.org/wiki/Q113696648（P31=Q5398426，P580 返回中最早年=2024，站点链接数=14；待独立复核）",
+    "expected": [
+      "wikidata:item:Q113696648"
+    ]
+  },
+  {
+    "id": "ser039",
+    "kind": "电视剧",
+    "group": "近期",
+    "query": "她的日与夜",
+    "target": "她的日与夜 · 2024 · 电视剧 · 她的日與夜",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%A5%B9%E7%9A%84%E6%97%A5%E8%88%87%E5%A4%9C ; https://www.wikidata.org/wiki/Q125865640（P31=Q5398426，P580 返回中最早年=2024，站点链接数=14；待独立复核）",
+    "expected": [
+      "wikidata:item:Q125865640"
+    ]
+  },
+  {
+    "id": "ser040",
+    "kind": "电视剧",
+    "group": "近期",
+    "query": "重组家庭",
+    "target": "重组家庭 · 2024 · 电视剧 · 重组家庭",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%87%8D%E7%BB%84%E5%AE%B6%E5%BA%AD ; https://www.wikidata.org/wiki/Q124611032（P31=Q5398426，P580 返回中最早年=2024，站点链接数=13；待独立复核）",
+    "expected": [
+      "wikidata:item:Q124611032"
+    ]
+  },
+  {
+    "id": "ser041",
+    "kind": "电视剧",
+    "group": "近期",
+    "query": "贝茨先生大战邮局",
+    "target": "贝茨先生大战邮局 · 2024 · 电视剧 · 贝茨先生大战邮局",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%B4%9D%E8%8C%A8%E5%85%88%E7%94%9F%E5%A4%A7%E6%88%98%E9%82%AE%E5%B1%80 ; https://www.wikidata.org/wiki/Q123690397（P31=Q5398426，P580 返回中最早年=2024，站点链接数=11；待独立复核）",
+    "expected": [
+      "wikidata:item:Q123690397"
+    ]
+  },
+  {
+    "id": "ser042",
+    "kind": "电视剧",
+    "group": "近期",
+    "query": "假面骑士GAVV",
+    "target": "假面骑士GAVV · 2024 · 电视剧 · 假面騎士GAVV",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%81%87%E9%9D%A2%E9%A8%8E%E5%A3%ABGAVV ; https://www.wikidata.org/wiki/Q129988010（P31=Q5398426，P580 返回中最早年=2024，站点链接数=9；待独立复核）",
+    "expected": [
+      "wikidata:item:Q129988010"
+    ]
+  },
+  {
+    "id": "ser043",
+    "kind": "电视剧",
+    "group": "近期",
+    "query": "Hide",
+    "target": "Hide · 2024 · 电视剧 · Hide (电视剧)",
+    "evidence": "https://zh.wikipedia.org/wiki/Hide_(%E7%94%B5%E8%A7%86%E5%89%A7) ; https://www.wikidata.org/wiki/Q123145955（P31=Q5398426，P580 返回中最早年=2024，站点链接数=7；待独立复核）",
+    "expected": [
+      "wikidata:item:Q123145955"
+    ]
+  },
+  {
+    "id": "ser044",
+    "kind": "电视剧",
+    "group": "近期",
+    "query": "陪玩的女人",
+    "target": "陪玩的女人 · 2024 · 电视剧 · 陪玩的女人",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%99%AA%E7%8E%A9%E7%9A%84%E5%A5%B3%E4%BA%BA ; https://www.wikidata.org/wiki/Q124611059（P31=Q5398426，P580 返回中最早年=2024，站点链接数=7；待独立复核）",
+    "expected": [
+      "wikidata:item:Q124611059"
+    ]
+  },
+  {
+    "id": "ser045",
+    "kind": "电视剧",
+    "group": "近期",
+    "query": "致光之君",
+    "target": "致光之君 · 2024 · 电视剧 · 致光之君",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%87%B4%E5%85%89%E4%B9%8B%E5%90%9B ; https://www.wikidata.org/wiki/Q111966448（P31=Q5398426，P580 返回中最早年=2024，站点链接数=6；待独立复核）",
+    "expected": [
+      "wikidata:item:Q111966448"
+    ]
+  },
+  {
+    "id": "ser046",
+    "kind": "电视剧",
+    "group": "长尾",
+    "query": "上海滩龙虎斗",
+    "target": "上海滩龙虎斗 · 1980 · 电视剧 · 上海灘龍虎鬥",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%B8%8A%E6%B5%B7%E7%81%98%E9%BE%8D%E8%99%8E%E9%AC%A5 ; https://www.wikidata.org/wiki/Q367839（P31=Q5398426，P580 返回中最早年=1980，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q367839"
+    ]
+  },
+  {
+    "id": "ser047",
+    "kind": "电视剧",
+    "group": "长尾",
+    "query": "初五启市录",
+    "target": "初五启市录 · 2013 · 电视剧 · 初五啟市錄",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%88%9D%E4%BA%94%E5%95%9F%E5%B8%82%E9%8C%84 ; https://www.wikidata.org/wiki/Q75382（P31=Q5398426，P580 返回中最早年=2013，站点链接数=3；待独立复核）",
+    "expected": [
+      "wikidata:item:Q75382"
+    ]
+  },
+  {
+    "id": "ser048",
+    "kind": "电视剧",
+    "group": "长尾",
+    "query": "大奥 ～诞生【有功·家光篇】",
+    "target": "大奥 ～诞生【有功·家光篇】 · 2012 · 电视剧 · 大奧 ～誕生【有功·家光篇】",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%A4%A7%E5%A5%A7_%EF%BD%9E%E8%AA%95%E7%94%9F%E3%80%90%E6%9C%89%E5%8A%9F%C2%B7%E5%AE%B6%E5%85%89%E7%AF%87%E3%80%91 ; https://www.wikidata.org/wiki/Q633806（P31=Q5398426，P580 返回中最早年=2012，站点链接数=3；待独立复核）",
+    "expected": [
+      "wikidata:item:Q633806"
+    ]
+  },
+  {
+    "id": "ser049",
+    "kind": "电视剧",
+    "group": "长尾",
+    "query": "在恒河里游蝶泳",
+    "target": "在恒河里游蝶泳 · 2007 · 电视剧 · 在恆河裡游蝶泳",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%9C%A8%E6%81%86%E6%B2%B3%E8%A3%A1%E6%B8%B8%E8%9D%B6%E6%B3%B3 ; https://www.wikidata.org/wiki/Q578831（P31=Q5398426，P580 返回中最早年=2007，站点链接数=3；待独立复核）",
+    "expected": [
+      "wikidata:item:Q578831"
+    ]
+  },
+  {
+    "id": "ser050",
+    "kind": "电视剧",
+    "group": "长尾",
+    "query": "纯情闪耀",
+    "target": "纯情闪耀 · 2006 · 电视剧 · 純情閃耀",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%B4%94%E6%83%85%E9%96%83%E8%80%80 ; https://www.wikidata.org/wiki/Q874160（P31=Q5398426，P580 返回中最早年=2006，站点链接数=3；待独立复核）",
+    "expected": [
+      "wikidata:item:Q874160"
+    ]
+  },
+  {
+    "id": "ser051",
+    "kind": "电视剧",
+    "group": "长尾",
+    "query": "爱·回家",
+    "target": "爱·回家 · 2012 · 电视剧 · 愛·回家 (第一輯)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%84%9B%C2%B7%E5%9B%9E%E5%AE%B6_(%E7%AC%AC%E4%B8%80%E8%BC%AF) ; https://www.wikidata.org/wiki/Q143969（P31=Q5398426，P580 返回中最早年=2012，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q143969"
+    ]
+  },
+  {
+    "id": "ser052",
+    "kind": "电视剧",
+    "group": "长尾",
+    "query": "RICH MAN, POOR WOMAN",
+    "target": "RICH MAN, POOR WOMAN · 2012 · 电视剧 · RICH MAN, POOR WOMAN",
+    "evidence": "https://zh.wikipedia.org/wiki/RICH_MAN,_POOR_WOMAN ; https://www.wikidata.org/wiki/Q626515（P31=Q5398426，P580 返回中最早年=2012，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q626515"
+    ]
+  },
+  {
+    "id": "ser053",
+    "kind": "电视剧",
+    "group": "长尾",
+    "query": "被称作早海的日子",
+    "target": "被称作早海的日子 · 2012 · 电视剧 · 被稱作早海的日子",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%A2%AB%E7%A8%B1%E4%BD%9C%E6%97%A9%E6%B5%B7%E7%9A%84%E6%97%A5%E5%AD%90 ; https://www.wikidata.org/wiki/Q874105（P31=Q5398426，P580 返回中最早年=2012，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q874105"
+    ]
+  },
+  {
+    "id": "ser054",
+    "kind": "电视剧",
+    "group": "长尾",
+    "query": "暴走法医",
+    "target": "暴走法医 · 2011 · 电视剧 · 暴走法醫",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%9A%B4%E8%B5%B0%E6%B3%95%E9%86%AB ; https://www.wikidata.org/wiki/Q1093612（P31=Q5398426，P580 返回中最早年=2011，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q1093612"
+    ]
+  },
+  {
+    "id": "ser055",
+    "kind": "电视剧",
+    "group": "长尾",
+    "query": "外交官 黑田康作",
+    "target": "外交官 黑田康作 · 2011 · 电视剧 · 外交官 黑田康作",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%A4%96%E4%BA%A4%E5%AE%98_%E9%BB%91%E7%94%B0%E5%BA%B7%E4%BD%9C ; https://www.wikidata.org/wiki/Q864289（P31=Q5398426，P580 返回中最早年=2011，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q864289"
+    ]
+  },
+  {
+    "id": "ser056",
+    "kind": "电视剧",
+    "group": "长尾",
+    "query": "Q10",
+    "target": "Q10 · 2010 · 电视剧 · Q10 (電視劇)",
+    "evidence": "https://zh.wikipedia.org/wiki/Q10_(%E9%9B%BB%E8%A6%96%E5%8A%87) ; https://www.wikidata.org/wiki/Q1054634（P31=Q5398426，P580 返回中最早年=2010，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q1054634"
+    ]
+  },
+  {
+    "id": "ser057",
+    "kind": "电视剧",
+    "group": "长尾",
+    "query": "大魔神华音",
+    "target": "大魔神华音 · 2010 · 电视剧 · 大魔神華音",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%A4%A7%E9%AD%94%E7%A5%9E%E8%8F%AF%E9%9F%B3 ; https://www.wikidata.org/wiki/Q1075653（P31=Q5398426，P580 返回中最早年=2010，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q1075653"
+    ]
+  },
+  {
+    "id": "ser058",
+    "kind": "电视剧",
+    "group": "长尾",
+    "query": "古灵精探B",
+    "target": "古灵精探B · 2009 · 电视剧 · 古靈精探B",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%8F%A4%E9%9D%88%E7%B2%BE%E6%8E%A2B ; https://www.wikidata.org/wiki/Q1012543（P31=Q5398426，P580 返回中最早年=2009，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q1012543"
+    ]
+  },
+  {
+    "id": "ser059",
+    "kind": "电视剧",
+    "group": "长尾",
+    "query": "学警狙击",
+    "target": "学警狙击 · 2009 · 电视剧 · 學警狙擊",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%AD%B8%E8%AD%A6%E7%8B%99%E6%93%8A ; https://www.wikidata.org/wiki/Q1012548（P31=Q5398426，P580 返回中最早年=2009，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q1012548"
+    ]
+  },
+  {
+    "id": "ser060",
+    "kind": "电视剧",
+    "group": "长尾",
+    "query": "白之春",
+    "target": "白之春 · 2009 · 电视剧 · 白之春",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%99%BD%E4%B9%8B%E6%98%A5 ; https://www.wikidata.org/wiki/Q858739（P31=Q5398426，P580 返回中最早年=2009，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q858739"
+    ]
+  },
+  {
+    "id": "ser061",
+    "kind": "电视剧",
+    "group": "长尾",
+    "query": "毕打自己人",
+    "target": "毕打自己人 · 2008 · 电视剧 · 畢打自己人",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%95%A2%E6%89%93%E8%87%AA%E5%B7%B1%E4%BA%BA ; https://www.wikidata.org/wiki/Q674020（P31=Q5398426，P580 返回中最早年=2008，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q674020"
+    ]
+  },
+  {
+    "id": "ser062",
+    "kind": "电视剧",
+    "group": "长尾",
+    "query": "爱迪生之母",
+    "target": "爱迪生之母 · 2008 · 电视剧 · 愛迪生之母",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%84%9B%E8%BF%AA%E7%94%9F%E4%B9%8B%E6%AF%8D ; https://www.wikidata.org/wiki/Q847547（P31=Q5398426，P580 返回中最早年=2008，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q847547"
+    ]
+  },
+  {
+    "id": "ser063",
+    "kind": "电视剧",
+    "group": "长尾",
+    "query": "爱你，别哭",
+    "target": "爱你，别哭 · 2008 · 电视剧 · 愛你，別哭",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%84%9B%E4%BD%A0%EF%BC%8C%E5%88%A5%E5%93%AD ; https://www.wikidata.org/wiki/Q851193（P31=Q5398426，P580 返回中最早年=2008，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q851193"
+    ]
+  },
+  {
+    "id": "ser064",
+    "kind": "电视剧",
+    "group": "长尾",
+    "query": "别开玩笑！",
+    "target": "别开玩笑！ · 2007 · 电视剧 · 別開玩笑！",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%88%A5%E9%96%8B%E7%8E%A9%E7%AC%91%EF%BC%81 ; https://www.wikidata.org/wiki/Q864206（P31=Q5398426，P580 返回中最早年=2007，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q864206"
+    ]
+  },
+  {
+    "id": "ser065",
+    "kind": "电视剧",
+    "group": "长尾",
+    "query": "传闻中的七公主",
+    "target": "传闻中的七公主 · 2006 · 电视剧 · 傳聞中的七公主",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%82%B3%E8%81%9E%E4%B8%AD%E7%9A%84%E4%B8%83%E5%85%AC%E4%B8%BB ; https://www.wikidata.org/wiki/Q623752（P31=Q5398426，P580 返回中最早年=2006，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q623752"
+    ]
+  },
+  {
+    "id": "ser066",
+    "kind": "电视剧",
+    "group": "长尾",
+    "query": "牵绊的爱",
+    "target": "牵绊的爱 · 2005 · 电视剧 · 牽絆的愛",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%89%BD%E7%B5%86%E7%9A%84%E6%84%9B ; https://www.wikidata.org/wiki/Q985832（P31=Q5398426，P580 返回中最早年=2005，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q985832"
+    ]
+  },
+  {
+    "id": "ser067",
+    "kind": "电视剧",
+    "group": "长尾",
+    "query": "爱在圣诞节",
+    "target": "爱在圣诞节 · 2004 · 电视剧 · 愛在聖誕節",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%84%9B%E5%9C%A8%E8%81%96%E8%AA%95%E7%AF%80 ; https://www.wikidata.org/wiki/Q838556（P31=Q5398426，P580 返回中最早年=2004，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q838556"
+    ]
+  },
+  {
+    "id": "ser068",
+    "kind": "电视剧",
+    "group": "长尾",
+    "query": "家庭工具",
+    "target": "家庭工具 · 2013 · 电视剧 · 家庭工具",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%AE%B6%E5%BA%AD%E5%B7%A5%E5%85%B7 ; https://www.wikidata.org/wiki/Q24657（P31=Q5398426，P580 返回中最早年=2013，站点链接数=5；待独立复核）",
+    "expected": [
+      "wikidata:item:Q24657"
+    ]
+  },
+  {
+    "id": "ser069",
+    "kind": "电视剧",
+    "group": "长尾",
+    "query": "数学女子学园",
+    "target": "数学女子学园 · 2012 · 电视剧 · 數學女子學園",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%95%B8%E5%AD%B8%E5%A5%B3%E5%AD%90%E5%AD%B8%E5%9C%92 ; https://www.wikidata.org/wiki/Q1052974（P31=Q5398426，P580 返回中最早年=2012，站点链接数=5；待独立复核）",
+    "expected": [
+      "wikidata:item:Q1052974"
+    ]
+  },
+  {
+    "id": "ser070",
+    "kind": "电视剧",
+    "group": "长尾",
+    "query": "PRICELESS人生无价",
+    "target": "PRICELESS人生无价 · 2012 · 电视剧 · PRICELESS人生無價",
+    "evidence": "https://zh.wikipedia.org/wiki/PRICELESS%E4%BA%BA%E7%94%9F%E7%84%A1%E5%83%B9 ; https://www.wikidata.org/wiki/Q139746（P31=Q5398426，P580 返回中最早年=2012，站点链接数=5；待独立复核）",
+    "expected": [
+      "wikidata:item:Q139746"
+    ]
+  },
+  {
+    "id": "ser071",
+    "kind": "电视剧",
+    "group": "别名",
+    "query": "陰屍路",
+    "target": "阴尸路 · 2010 · 电视剧 · 陰屍路 (電視劇)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%99%B0%E5%B1%8D%E8%B7%AF_(%E9%9B%BB%E8%A6%96%E5%8A%87) ; https://www.wikidata.org/wiki/Q232737（P31=Q5398426，P580 返回中最早年=2010，站点链接数=87；待独立复核）",
+    "expected": [
+      "wikidata:item:Q232737"
+    ]
+  },
+  {
+    "id": "ser072",
+    "kind": "电视剧",
+    "group": "别名",
+    "query": "我們的辦公室",
+    "target": "我们的办公室 · 2005 · 电视剧 · 我們的辦公室",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%88%91%E5%80%91%E7%9A%84%E8%BE%A6%E5%85%AC%E5%AE%A4 ; https://www.wikidata.org/wiki/Q23831（P31=Q5398426，P580 返回中最早年=2005，站点链接数=84；待独立复核）",
+    "expected": [
+      "wikidata:item:Q23831"
+    ]
+  },
+  {
+    "id": "ser073",
+    "kind": "电视剧",
+    "group": "别名",
+    "query": "戇豆先生",
+    "target": "戆豆先生 · 1990 · 电视剧 · 戇豆先生",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%88%87%E8%B1%86%E5%85%88%E7%94%9F ; https://www.wikidata.org/wiki/Q484020（P31=Q5398426，P580 返回中最早年=1990，站点链接数=82；待独立复核）",
+    "expected": [
+      "wikidata:item:Q484020"
+    ]
+  },
+  {
+    "id": "ser074",
+    "kind": "电视剧",
+    "group": "别名",
+    "query": "聖女魔咒",
+    "target": "圣女魔咒 · 1998 · 电视剧 · 聖女魔咒",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%81%96%E5%A5%B3%E9%AD%94%E5%92%92 ; https://www.wikidata.org/wiki/Q162371（P31=Q5398426，P580 返回中最早年=1998，站点链接数=61；待独立复核）",
+    "expected": [
+      "wikidata:item:Q162371"
+    ]
+  },
+  {
+    "id": "ser075",
+    "kind": "电视剧",
+    "group": "别名",
+    "query": "雙峰",
+    "target": "双峰 · 1990 · 电视剧 · 雙峰 (1990年電視劇)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%9B%99%E5%B3%B0_(1990%E5%B9%B4%E9%9B%BB%E8%A6%96%E5%8A%87) ; https://www.wikidata.org/wiki/Q2085（P31=Q5398426，P580 返回中最早年=1990，站点链接数=61；待独立复核）",
+    "expected": [
+      "wikidata:item:Q2085"
+    ]
+  },
+  {
+    "id": "ser076",
+    "kind": "电视剧",
+    "group": "别名",
+    "query": "心計",
+    "target": "心计 · 2008 · 电视剧 · 心計",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%BF%83%E8%A8%88 ; https://www.wikidata.org/wiki/Q204228（P31=Q5398426，P580 返回中最早年=2008，站点链接数=59；待独立复核）",
+    "expected": [
+      "wikidata:item:Q204228"
+    ]
+  },
+  {
+    "id": "ser077",
+    "kind": "电视剧",
+    "group": "别名",
+    "query": "重返犯罪現場",
+    "target": "重返犯罪现场 · 2003 · 电视剧 · 重返犯罪現場",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%87%8D%E8%BF%94%E7%8A%AF%E7%BD%AA%E7%8F%BE%E5%A0%B4 ; https://www.wikidata.org/wiki/Q4525（P31=Q5398426，P580 返回中最早年=2003，站点链接数=59；待独立复核）",
+    "expected": [
+      "wikidata:item:Q4525"
+    ]
+  },
+  {
+    "id": "ser078",
+    "kind": "电视剧",
+    "group": "别名",
+    "query": "花邊教主",
+    "target": "花边教主 · 2007 · 电视剧 · 花邊教主 (電視劇)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%8A%B1%E9%82%8A%E6%95%99%E4%B8%BB_(%E9%9B%BB%E8%A6%96%E5%8A%87) ; https://www.wikidata.org/wiki/Q199853（P31=Q5398426，P580 返回中最早年=2007，站点链接数=58；待独立复核）",
+    "expected": [
+      "wikidata:item:Q199853"
+    ]
+  },
+  {
+    "id": "ser079",
+    "kind": "电视剧",
+    "group": "别名",
+    "query": "仁心仁術",
+    "target": "仁心仁术 · 1994 · 电视剧 · 仁心仁術",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%BB%81%E5%BF%83%E4%BB%81%E8%A1%93 ; https://www.wikidata.org/wiki/Q207375（P31=Q5398426，P580 返回中最早年=1994，站点链接数=57；待独立复核）",
+    "expected": [
+      "wikidata:item:Q207375"
+    ]
+  },
+  {
+    "id": "ser080",
+    "kind": "电视剧",
+    "group": "别名",
+    "query": "吉爾莫女孩",
+    "target": "吉尔莫女孩 · 2000 · 电视剧 · 吉爾莫女孩",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%90%89%E7%88%BE%E8%8E%AB%E5%A5%B3%E5%AD%A9 ; https://www.wikidata.org/wiki/Q193462（P31=Q5398426，P580 返回中最早年=2000，站点链接数=55；待独立复核）",
+    "expected": [
+      "wikidata:item:Q193462"
+    ]
+  },
+  {
+    "id": "ser081",
+    "kind": "电视剧",
+    "group": "别名",
+    "query": "少年魔法師",
+    "target": "少年魔法师 · 2007 · 电视剧 · 少年魔法師",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%B0%91%E5%B9%B4%E9%AD%94%E6%B3%95%E5%B8%AB ; https://www.wikidata.org/wiki/Q184342（P31=Q5398426，P580 返回中最早年=2007，站点链接数=54；待独立复核）",
+    "expected": [
+      "wikidata:item:Q184342"
+    ]
+  },
+  {
+    "id": "ser082",
+    "kind": "电视剧",
+    "group": "别名",
+    "query": "美少女的謊言",
+    "target": "美少女的谎言 · 2010 · 电视剧 · 美少女的謊言",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%BE%8E%E5%B0%91%E5%A5%B3%E7%9A%84%E8%AC%8A%E8%A8%80 ; https://www.wikidata.org/wiki/Q32450（P31=Q5398426，P580 返回中最早年=2010，站点链接数=53；待独立复核）",
+    "expected": [
+      "wikidata:item:Q32450"
+    ]
+  },
+  {
+    "id": "ser083",
+    "kind": "电视剧",
+    "group": "别名",
+    "query": "真愛如血",
+    "target": "真爱如血 · 2008 · 电视剧 · 真愛如血",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%9C%9F%E6%84%9B%E5%A6%82%E8%A1%80 ; https://www.wikidata.org/wiki/Q186219（P31=Q5398426，P580 返回中最早年=2008，站点链接数=51；待独立复核）",
+    "expected": [
+      "wikidata:item:Q186219"
+    ]
+  },
+  {
+    "id": "ser084",
+    "kind": "电视剧",
+    "group": "别名",
+    "query": "飛越比佛利",
+    "target": "飞越比佛利 · 1990 · 电视剧 · 飛越比佛利",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%A3%9B%E8%B6%8A%E6%AF%94%E4%BD%9B%E5%88%A9 ; https://www.wikidata.org/wiki/Q117590（P31=Q5398426，P580 返回中最早年=1990，站点链接数=50；待独立复核）",
+    "expected": [
+      "wikidata:item:Q117590"
+    ]
+  },
+  {
+    "id": "ser085",
+    "kind": "电视剧",
+    "group": "别名",
+    "query": "籃球兄弟",
+    "target": "篮球兄弟 · 2003 · 电视剧 · 籃球兄弟",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%B1%83%E7%90%83%E5%85%84%E5%BC%9F ; https://www.wikidata.org/wiki/Q203385（P31=Q5398426，P580 返回中最早年=2003，站点链接数=50；待独立复核）",
+    "expected": [
+      "wikidata:item:Q203385"
+    ]
+  },
+  {
+    "id": "ser086",
+    "kind": "电视剧",
+    "group": "版本",
+    "query": "权力的游戏 2011",
+    "target": "权力的游戏 · 2011 · 电视剧 · 权力的游戏 (电视剧)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%9D%83%E5%8A%9B%E7%9A%84%E6%B8%B8%E6%88%8F_(%E7%94%B5%E8%A7%86%E5%89%A7) ; https://www.wikidata.org/wiki/Q23572（P31=Q5398426，P580 返回中最早年=2011，站点链接数=139；待独立复核）",
+    "expected": [
+      "wikidata:item:Q23572"
+    ]
+  },
+  {
+    "id": "ser087",
+    "kind": "电视剧",
+    "group": "版本",
+    "query": "英雄 2006",
+    "target": "英雄 · 2006 · 电视剧 · 英雄 (电视剧)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%8B%B1%E9%9B%84_(%E7%94%B5%E8%A7%86%E5%89%A7) ; https://www.wikidata.org/wiki/Q83401（P31=Q5398426，P580 返回中最早年=2006，站点链接数=69；待独立复核）",
+    "expected": [
+      "wikidata:item:Q83401"
+    ]
+  },
+  {
+    "id": "ser088",
+    "kind": "电视剧",
+    "group": "版本",
+    "query": "胜利之歌 2010",
+    "target": "胜利之歌 · 2010 · 电视剧 · 胜利之歌 (电视剧)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%83%9C%E5%88%A9%E4%B9%8B%E6%AD%8C_(%E7%94%B5%E8%A7%86%E5%89%A7) ; https://www.wikidata.org/wiki/Q4533（P31=Q5398426，P580 返回中最早年=2010，站点链接数=66；待独立复核）",
+    "expected": [
+      "wikidata:item:Q4533"
+    ]
+  },
+  {
+    "id": "ser089",
+    "kind": "电视剧",
+    "group": "版本",
+    "query": "摩登家庭 2009",
+    "target": "摩登家庭 · 2009 · 电视剧 · 摩登家庭 (美国电视剧)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%91%A9%E7%99%BB%E5%AE%B6%E5%BA%AD_(%E7%BE%8E%E5%9B%BD%E7%94%B5%E8%A7%86%E5%89%A7) ; https://www.wikidata.org/wiki/Q16756（P31=Q5398426，P580 返回中最早年=2009，站点链接数=64；待独立复核）",
+    "expected": [
+      "wikidata:item:Q16756"
+    ]
+  },
+  {
+    "id": "ser090",
+    "kind": "电视剧",
+    "group": "版本",
+    "query": "犯罪心理 2005",
+    "target": "犯罪心理 · 2005 · 电视剧 · 犯罪心理 (电视剧)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%8A%AF%E7%BD%AA%E5%BF%83%E7%90%86_(%E7%94%B5%E8%A7%86%E5%89%A7) ; https://www.wikidata.org/wiki/Q202141（P31=Q5398426，P580 返回中最早年=2005，站点链接数=63；待独立复核）",
+    "expected": [
+      "wikidata:item:Q202141"
+    ]
+  },
+  {
+    "id": "ser091",
+    "kind": "电视剧",
+    "group": "版本",
+    "query": "少狼 2011",
+    "target": "少狼 · 2011 · 电视剧 · 少狼 (電視劇)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%B0%91%E7%8B%BC_(%E9%9B%BB%E8%A6%96%E5%8A%87) ; https://www.wikidata.org/wiki/Q836393（P31=Q5398426，P580 返回中最早年=2011，站点链接数=49；待独立复核）",
+    "expected": [
+      "wikidata:item:Q836393"
+    ]
+  },
+  {
+    "id": "ser092",
+    "kind": "电视剧",
+    "group": "版本",
+    "query": "无耻之徒 2011",
+    "target": "无耻之徒 · 2011 · 电视剧 · 無恥之徒 (美國電視劇)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%84%A1%E6%81%A5%E4%B9%8B%E5%BE%92_(%E7%BE%8E%E5%9C%8B%E9%9B%BB%E8%A6%96%E5%8A%87) ; https://www.wikidata.org/wiki/Q23599（P31=Q5398426，P580 返回中最早年=2011，站点链接数=48；待独立复核）",
+    "expected": [
+      "wikidata:item:Q23599"
+    ]
+  },
+  {
+    "id": "ser093",
+    "kind": "电视剧",
+    "group": "版本",
+    "query": "国土安全 2011",
+    "target": "国土安全 · 2011 · 电视剧 · 國土安全 (電視劇)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%9C%8B%E5%9C%9F%E5%AE%89%E5%85%A8_(%E9%9B%BB%E8%A6%96%E5%8A%87) ; https://www.wikidata.org/wiki/Q23594（P31=Q5398426，P580 返回中最早年=2011，站点链接数=41；待独立复核）",
+    "expected": [
+      "wikidata:item:Q23594"
+    ]
+  },
+  {
+    "id": "ser094",
+    "kind": "电视剧",
+    "group": "版本",
+    "query": "恋爱时代 1998",
+    "target": "恋爱时代 · 1998 · 电视剧 · 恋爱时代 (美国电视剧)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%81%8B%E7%88%B1%E6%97%B6%E4%BB%A3_(%E7%BE%8E%E5%9B%BD%E7%94%B5%E8%A7%86%E5%89%A7) ; https://www.wikidata.org/wiki/Q461357（P31=Q5398426，P580 返回中最早年=1998，站点链接数=39；待独立复核）",
+    "expected": [
+      "wikidata:item:Q461357"
+    ]
+  },
+  {
+    "id": "ser095",
+    "kind": "电视剧",
+    "group": "版本",
+    "query": "第七天堂 1996",
+    "target": "第七天堂 · 1996 · 电视剧 · 第七天堂 (電視劇)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%AC%AC%E4%B8%83%E5%A4%A9%E5%A0%82_(%E9%9B%BB%E8%A6%96%E5%8A%87) ; https://www.wikidata.org/wiki/Q504023（P31=Q5398426，P580 返回中最早年=1996，站点链接数=38；待独立复核）",
+    "expected": [
+      "wikidata:item:Q504023"
+    ]
+  },
+  {
+    "id": "ser096",
+    "kind": "电视剧",
+    "group": "版本",
+    "query": "格林 2011",
+    "target": "格林 · 2011 · 电视剧 · 格林 (电视剧)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%A0%BC%E6%9E%97_(%E7%94%B5%E8%A7%86%E5%89%A7) ; https://www.wikidata.org/wiki/Q2748（P31=Q5398426，P580 返回中最早年=2011，站点链接数=36；待独立复核）",
+    "expected": [
+      "wikidata:item:Q2748"
+    ]
+  },
+  {
+    "id": "ser097",
+    "kind": "电视剧",
+    "group": "版本",
+    "query": "复仇 2011",
+    "target": "复仇 · 2011 · 电视剧 · 復仇 (電視劇)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%BE%A9%E4%BB%87_(%E9%9B%BB%E8%A6%96%E5%8A%87) ; https://www.wikidata.org/wiki/Q663759（P31=Q5398426，P580 返回中最早年=2011，站点链接数=35；待独立复核）",
+    "expected": [
+      "wikidata:item:Q663759"
+    ]
+  },
+  {
+    "id": "ser098",
+    "kind": "电视剧",
+    "group": "版本",
+    "query": "神仙家庭 1964",
+    "target": "神仙家庭 · 1964 · 电视剧 · 神仙家庭 (電視劇)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%A5%9E%E4%BB%99%E5%AE%B6%E5%BA%AD_(%E9%9B%BB%E8%A6%96%E5%8A%87) ; https://www.wikidata.org/wiki/Q1044635（P31=Q5398426，P580 返回中最早年=1964，站点链接数=32；待独立复核）",
+    "expected": [
+      "wikidata:item:Q1044635"
+    ]
+  },
+  {
+    "id": "ser099",
+    "kind": "电视剧",
+    "group": "版本",
+    "query": "盾牌 2002",
+    "target": "盾牌 · 2002 · 电视剧 · 盾牌 (电视剧)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%9B%BE%E7%89%8C_(%E7%94%B5%E8%A7%86%E5%89%A7) ; https://www.wikidata.org/wiki/Q265152（P31=Q5398426，P580 返回中最早年=2002，站点链接数=32；待独立复核）",
+    "expected": [
+      "wikidata:item:Q265152"
+    ]
+  },
+  {
+    "id": "ser100",
+    "kind": "电视剧",
+    "group": "版本",
+    "query": "监狱风云 1997",
+    "target": "监狱风云 · 1997 · 电视剧 · 监狱风云 (美国电视剧)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%9B%91%E7%8B%B1%E9%A3%8E%E4%BA%91_(%E7%BE%8E%E5%9B%BD%E7%94%B5%E8%A7%86%E5%89%A7) ; https://www.wikidata.org/wiki/Q739780（P31=Q5398426，P580 返回中最早年=1997，站点链接数=32；待独立复核）",
+    "expected": [
+      "wikidata:item:Q739780"
+    ]
+  }
+]

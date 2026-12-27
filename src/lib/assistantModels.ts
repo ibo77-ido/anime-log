@@ -1,5 +1,6 @@
 import { assistantImageMaxCount } from '../../shared/assistant-image-limits.mjs'
 import { parseAssistantConnection, type ModelConnection } from '../../shared/assistant-connection.mjs'
+import { assistantBudgetState, checkAssistantBudget, saveBudgetReport } from './assistantBudget'
 export type { ModelConnection } from '../../shared/assistant-connection.mjs'
 
 export interface ModelSettings {
@@ -9,21 +10,36 @@ export interface ModelSettings {
 
 const key = 'anime-log-assistant-model-v1'
 const initial: ModelSettings = { mode: 'default', connection: { base: 'http://127.0.0.1:8020/v1', model: '', profile: 'standard', streaming: true } }
+export const assistantLocalOnly = import.meta.env.MODE === 'mobile-pwa'
+
+/** 只处理明显凭证。不会将命中值放进错误信息、纠错请求或用量记录。 */
+export function containsAssistantSecret(value: string) {
+  return /(?:sk-[a-z0-9_-]{10,}|\bbearer\s+[\w.+/=-]+|(?:api[-_ ]?key|[\w-]*token|authorization|cookie|sessdata|密码|密钥|口令|配对码|验证码|令牌)["'\s]*[:=]\s*\S|(?:配对码|验证码|密码|口令|密钥)(?:是|为|\s+)\s*\S|https?:\/\/[^/\s]+:[^/\s]+@|-----BEGIN [A-Z ]*PRIVATE KEY-----)/i.test(value.normalize('NFKC'))
+}
+
+function cleanSettings(settings: ModelSettings): ModelSettings {
+  const { mode } = settings
+  if (!['default', 'custom', 'cloud', 'off'].includes(mode)) throw new Error('请重新选择模型。')
+  const connection = parseAssistantConnection(settings.connection, { requireModel: mode === 'custom' })
+  if (!connection || containsAssistantSecret(connection.model)) {
+    if (mode === 'custom') throw new Error('请填写不含凭证的有效本机 HTTP 地址和模型 ID。')
+    return { mode, connection: { ...initial.connection, streaming: settings.connection?.streaming !== false } }
+  }
+  return { mode, connection }
+}
 
 export function readModelSettings(): ModelSettings {
+  const disabled: ModelSettings = { mode: 'off', connection: { ...initial.connection } }
+  if (assistantLocalOnly) return disabled
   try {
-    const saved = JSON.parse(localStorage.getItem(key) ?? 'null')
-    const connection = saved?.connection
-    if (['default', 'custom', 'cloud', 'off'].includes(saved?.mode) && typeof connection?.base === 'string' && typeof connection.model === 'string' &&
-        ['standard', 'qwen'].includes(connection.profile) && typeof connection.streaming === 'boolean') return saved
-  } catch { /* 旧数据或浏览器禁用存储仍可用服务端默认配置。 */ }
-  return { ...initial, connection: { ...initial.connection } }
+    const raw = localStorage.getItem(key)
+    return raw === null ? { ...initial, connection: { ...initial.connection } } : cleanSettings(JSON.parse(raw))
+  } catch { return disabled } // 设置损坏不改用另一服务商。
 }
 
 export function saveModelSettings(settings: ModelSettings) {
-  const connection = settings.mode === 'custom' ? parseAssistantConnection(settings.connection) : settings.connection
-  if (!connection) throw new Error('请填写有效的本机 HTTP 地址和模型 ID。')
-  try { localStorage.setItem(key, JSON.stringify({ ...settings, connection })) }
+  const safe = cleanSettings(settings)
+  try { localStorage.setItem(key, JSON.stringify(safe)) }
   catch { throw new Error('浏览器存储不可用，设置未保存。') }
 }
 
@@ -42,8 +58,11 @@ function readCloudStatus(data: unknown): AssistantCloudSettings | null {
 }
 
 export async function updateAssistantCloudSettings(input: { base: string; model: string; apiKey?: string } | null, signal: AbortSignal) {
+  if (assistantLocalOnly) throw new Error('此设备不提供模型设置。')
+  if (input && (containsAssistantSecret(input.base) || containsAssistantSecret(input.model))) throw new Error('请从地址和模型 ID 中移除凭证。')
   const response = await fetch('/api/assistant/cloud-settings', input ? {
-    method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input), signal,
+    method: 'PUT', headers: { 'Content-Type': 'application/json' }, redirect: 'error', signal,
+    body: JSON.stringify({ base: input.base, model: input.model, apiKey: input.apiKey }),
   } : { method: 'DELETE', signal })
   const data = await response.json().catch(() => null)
   const cloud = readCloudStatus(data?.cloud)
@@ -52,6 +71,7 @@ export async function updateAssistantCloudSettings(input: { base: string; model:
 }
 
 export async function getAssistantStatus(signal: AbortSignal) {
+  if (assistantLocalOnly) throw new Error('此设备仅支持本地规则。')
   const response = await fetch('/api/assistant/status', { signal })
   if (!response.ok) throw new Error(response.status === 403 ? '模型设置仅在运行番账的电脑上可用' : '番账服务未提供模型接口')
   const data = await response.json()
@@ -59,16 +79,42 @@ export async function getAssistantStatus(signal: AbortSignal) {
   return { configured: data.configured === true, model: typeof data.model === 'string' ? data.model : null, cloudModel: typeof data.cloudModel === 'string' ? data.cloudModel : null, cloud: readCloudStatus(data.cloud), modelUsage: data.modelUsage === true, appActions: data.appActions === true, imageInput: data.imageInput === true, imageMaxCount: data.imageInput === true ? (Number.isInteger(data.imageMaxCount) ? Math.min(assistantImageMaxCount, Math.max(1, data.imageMaxCount)) : 1) : 0, webSearchConfigured: data.webSearchConfigured === true }
 }
 
-export function assistantModelSelection(settings: ModelSettings) {
-  return settings.mode === 'custom' ? { modelConfig: settings.connection } : settings.mode === 'cloud' ? { engine: 'cloud' as const } : {}
+export function assistantModelSelection(settings: ModelSettings, requireModel = true) {
+  if (assistantLocalOnly || settings.mode === 'off') throw new Error('模型已关闭，仍可使用本地规则。')
+  if (settings.mode === 'cloud') return { engine: 'cloud' as const }
+  if (settings.mode === 'default') return {}
+  const modelConfig = parseAssistantConnection(settings.connection, { requireModel })
+  if (settings.mode !== 'custom' || !modelConfig || containsAssistantSecret(modelConfig.model)) throw new Error('本机模型配置无效，请重新选择。')
+  return { modelConfig }
 }
 
 export async function checkModelConnection(route: 'models' | 'test', settings: ModelSettings, signal: AbortSignal, vision = false) {
-  const response = await fetch(`/api/assistant/${route}`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...assistantModelSelection(settings), streaming: settings.connection.streaming, ...(vision && { vision: true }) }), signal })
-  const data = await response.json().catch(() => null)
-  if (!response.ok || data?.ok !== true) throw new Error(data?.error ?? '无法检查模型，请确认番账服务已更新且模型正在运行')
-  return data
+  const { value: limits, error } = assistantBudgetState()
+  if (error) throw new Error(error)
+  const mode = settings.mode
+  if (mode === 'off') throw new Error('模型已关闭。')
+  checkAssistantBudget(limits, mode, emptyTurnUsage)
+  const selection = assistantModelSelection(settings, route === 'test')
+  const timeout = AbortSignal.timeout(limits.maxSeconds * 1000)
+  const started = performance.now()
+  let usage: ModelUsage | null = null, ok = false
+  signal.throwIfAborted()
+  try {
+    const response = await fetch(`/api/assistant/${route}`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...selection, streaming: settings.connection.streaming, ...(vision && { vision: true }) }),
+      redirect: 'error', signal: AbortSignal.any([signal, timeout]) })
+    const data = await response.json().catch(() => null)
+    usage = parseModelUsage(data?.usage)
+    if (!response.ok || data?.ok !== true) throw new Error(data?.error ?? '无法检查模型，请确认番账服务已更新且模型正在运行')
+    ok = true
+    return data
+  } catch (e) {
+    if (timeout.aborted && !signal.aborted) throw new Error('测试已达到本机时长上限。')
+    throw e
+  } finally {
+    if (route === 'test') saveBudgetReport({ mode, finishedAt: Date.now(), milliseconds: Math.round(performance.now() - started),
+      outcome: ok ? '完成' : signal.aborted ? '已停止' : timeout.aborted ? '达到预算' : '失败', usage: addModelUsage(emptyTurnUsage, usage) })
+  }
 }
 
 export type ModelUsage = { input: number; output: number; cached: number | null }

@@ -1,5 +1,5 @@
 /**
- * 只缓存「壳」：index.html、带哈希的构建资源、图标。
+ * 只缓存「壳」：index.html、带哈希的构建资源、应用清单和图标。
  * 番库本身在 IndexedDB 里，不归这里管。
  *
  * 导航一律先问网络：这样电脑开着时永远是新的页面；
@@ -10,7 +10,35 @@
  * 上浏览器根本不给 service worker，这一点没法绕，注册侧会自己跳过。
  */
 const ROOT = new URL(self.registration.scope).pathname
-const CACHE = `anime-log-shell-v4${ROOT === '/' ? '' : ROOT}`
+const suffix = ROOT === '/' ? '' : ROOT
+// 固定文件名的内容或清单变更时也要升版，不能复用旧壳中同名的资源。
+const CACHE = `anime-log-shell-v5${suffix}`
+const shellFiles = new Set(['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'].map(file => ROOT + file))
+const assetPath = /^assets\/[\w.-]+-[\w-]{8}\.(?:js|css)$/
+const inShell = path => path.startsWith(ROOT) && assetPath.test(path.slice(ROOT.length))
+
+// 静态服务可能把缺失文件回退为 200 的入口页。安装和运行时补缓存采用同一套检查。
+async function checkResource(path, response) {
+  const type = response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase()
+  const error = new Error(`离线资源无效：${path}`)
+  if (response.status !== 200 || response.redirected) throw error
+  if (path.endsWith('.webmanifest')) {
+    if (type !== 'application/manifest+json' && type !== 'application/json') throw error
+    const manifest = await response.clone().json()
+    const scope = self.registration.scope
+    if (new URL(manifest.start_url, scope).href !== scope || new URL(manifest.scope, scope).href !== scope) throw error
+    return
+  }
+  if (path.endsWith('.png')) {
+    if (type !== 'image/png') throw error
+    const blob = await response.clone().blob()
+    if (!blob.size) throw error
+    if (typeof createImageBitmap === 'function') (await createImageBitmap(blob)).close()
+    return
+  }
+  if (path.endsWith('.css') ? type !== 'text/css' : !/javascript|ecmascript/.test(type)) throw error
+  if (!(await response.clone().arrayBuffer()).byteLength) throw error
+}
 
 /**
  * 预缓存「入口页 + 它引用的资源」。
@@ -22,26 +50,36 @@ const CACHE = `anime-log-shell-v4${ROOT === '/' ? '' : ROOT}`
 async function cacheShell(cache, res) {
   if (!res.ok) throw new Error('入口页没拿到')
   const html = await res.clone().text()
-  const assets = [...new Set([...html.matchAll(/(?:src|href)="([^"?#]*\/assets\/[^"?#]+\.(?:js|css))"/g)].map((m) => m[1]))]
-  if (!assets.some((url) => url.endsWith('.js'))) throw new Error('入口页缺少应用资源')
+  const entries = [...html.matchAll(/(?:src|href)="([^"?#]*\/assets\/[^"?#]+\.(?:js|css))"/g)]
+    .map(m => m[1]).filter(inShell)
+  if (!entries.some(url => url.endsWith('.js'))) throw new Error('入口页缺少应用资源')
+  // 旧入口可以没有清单；新入口中的分包仍然只允许应用目录下带哈希的脚本和样式。
+  const files = /<meta name="anime-log-offline" content="([^"]*)"/.exec(html)?.[1] || ''
+  const chunks = files.split(' ').filter(file => assetPath.test(file))
+  // 首次加载图标与应用清单时 SW 尚未接管，不能指望以后的 fetch 事件补齐。
+  const assets = [...new Set([...entries, ...chunks.map(file => ROOT + file), ...shellFiles])]
   const missing = (await Promise.all(assets.map(async (url) => (await cache.match(url)) ? null : url))).filter(Boolean)
   // 新版资源齐备后才换入口；代理的错误页也不能当做脚本或样式缓存。
   const resources = await Promise.all(missing.map(async (url) => {
-    const response = await fetch(url, { cache: 'reload' })
-    const type = response.headers.get('Content-Type') || ''
-    if (!response.ok || !(url.endsWith('.css') ? /^text\/css\b/i.test(type) : /javascript|ecmascript/i.test(type))) {
-      throw new Error('应用资源没拿到')
-    }
+    const response = await fetch(url, { cache: 'reload', redirect: 'error' })
+    await checkResource(url, response)
     return [url, response]
   }))
-  await Promise.all(resources.map(([url, response]) => cache.put(url, response)))
+  for (const [url, response] of resources) await cache.put(url, response)
   await cache.put(ROOT, res)
 }
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
-      await cacheShell(await caches.open(CACHE), await fetch(ROOT, { cache: 'no-store' }))
+      const existed = await caches.has(CACHE)
+      try {
+        await cacheShell(await caches.open(CACHE), await fetch(ROOT, { cache: 'no-store', redirect: 'error' }))
+      } catch (error) {
+        // 失败只清理这次新建的缓存，当前已激活的版本仍能离线启动。
+        if (!existed) await caches.delete(CACHE)
+        throw error
+      }
       await self.skipWaiting()
     })(),
   )
@@ -49,14 +87,14 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && (ROOT === '/' ? /^anime-log-shell-v\d+$/.test(k) : k.startsWith('anime-log-shell-') && k.endsWith(ROOT))).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim()),
+    (async () => {
+      for (const key of await caches.keys()) {
+        if (key !== CACHE && /^anime-log-shell-v\d+(.*)$/.exec(key)?.[1] === suffix) await caches.delete(key)
+      }
+      await self.clients.claim()
+    })(),
   )
 })
-
-const isAsset = (url) => /\/assets\/[\w.-]+-[\w-]{8}\.(?:js|css)$/.test(url.pathname)
-const shellFiles = new Set(['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'].map(file => ROOT + file))
 
 self.addEventListener('fetch', (event) => {
   const req = event.request
@@ -82,15 +120,14 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  if (!isAsset(url) && !shellFiles.has(url.pathname)) return
+  if (url.search || (!inShell(url.pathname) && !shellFiles.has(url.pathname))) return
   event.respondWith((async () => {
     const cache = await caches.open(CACHE)
     const hit = await cache.match(req)
     if (hit) return hit
     const res = await fetch(req)
-    if (res.ok && (!isAsset(url) || !/^text\/html\b/i.test(res.headers.get('Content-Type') || ''))) {
-      await cache.put(req, res.clone()).catch(() => {})
-    }
+    await checkResource(url.pathname, res)
+    await cache.put(req, res.clone()).catch(() => {})
     return res
   })())
 })

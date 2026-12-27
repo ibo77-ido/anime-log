@@ -1,0 +1,1102 @@
+[
+  {
+    "id": "comic001",
+    "kind": "漫画",
+    "group": "热门",
+    "query": "漂流教室",
+    "target": "漂流教室 · 楳図かずお · 1972（起刊号标年） · 原作漫画（非动画版）",
+    "evidence": "小学館漫画賞第20回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q710584 （P31=Q21198342，P580 年份=1972） ; https://ja.wikipedia.org/w/index.php?oldid=112216007 （漫画栏「開始号」：1972）",
+    "expected": [
+      "wikidata:item:Q710584"
+    ]
+  },
+  {
+    "id": "comic002",
+    "kind": "漫画",
+    "group": "热门",
+    "query": "小神拳",
+    "target": "がんばれ元気 · 小山ゆう · 1976（连载起刊号标年） · 原作漫画（非动画版）",
+    "evidence": "小学館漫画賞第22回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q2280840 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=108173588 （漫画栏「開始号」：1976，取连载第24号，不取读切） ; https://en.wikipedia.org/w/index.php?oldid=1379046663 （漫画栏 first：1976）",
+    "expected": [
+      "wikidata:item:Q2280840"
+    ]
+  },
+  {
+    "id": "comic003",
+    "kind": "漫画",
+    "group": "热门",
+    "query": "青少棒揚威記",
+    "target": "キャプテン · ちばあきお · 1972（起刊号标年） · 原作漫画（非动画版）",
+    "evidence": "小学館漫画賞第22回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q5036522 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=111995254 （漫画栏「開始号」：1972） ; https://en.wikipedia.org/w/index.php?oldid=1341599538 （漫画栏 first：1972）",
+    "expected": [
+      "wikidata:item:Q5036522"
+    ]
+  },
+  {
+    "id": "comic004",
+    "kind": "漫画",
+    "group": "热门",
+    "query": "あぶさん",
+    "target": "あぶさん · 水島新司 · 1973（开载年） · 原作漫画（非动画版）",
+    "evidence": "小学館漫画賞第22回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q3543637 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=111851510 （漫画栏「開始日」：1973） ; https://en.wikipedia.org/w/index.php?oldid=1372067826 （漫画栏 first：1973）",
+    "expected": [
+      "wikidata:item:Q3543637"
+    ]
+  },
+  {
+    "id": "comic005",
+    "kind": "漫画",
+    "group": "热门",
+    "query": "银河铁道999",
+    "target": "銀河鉄道999 · 松本零士 · 1977（起刊号标年） · 原作漫画（非动画版）",
+    "evidence": "小学館漫画賞第23回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q92576 （P31=Q21198342，P580 年份=1977） ; https://ja.wikipedia.org/w/index.php?oldid=112073048 （漫画栏「開始号」：1977）",
+    "expected": [
+      "wikidata:item:Q92576"
+    ]
+  },
+  {
+    "id": "comic006",
+    "kind": "漫画",
+    "group": "热门",
+    "query": "のたり松太郎",
+    "target": "のたり松太郎 · ちばてつや · 1973（开载年） · 原作漫画（非动画版）",
+    "evidence": "小学館漫画賞第23回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q4045509 （P31=Q21198342，P580 年份=1973） ; https://ja.wikipedia.org/w/index.php?oldid=111699647 （漫画栏「開始」：1973）",
+    "expected": [
+      "wikidata:item:Q4045509"
+    ]
+  },
+  {
+    "id": "comic007",
+    "kind": "漫画",
+    "group": "热门",
+    "query": "浮浪雲",
+    "target": "浮浪雲 · ジョージ秋山 · 1973（开载年） · 原作漫画（非动画版）",
+    "evidence": "小学館漫画賞第24回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q5638842 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=111965765 （漫画栏「開始」：1973） ; https://en.wikipedia.org/w/index.php?oldid=1390133914 （漫画栏 first：1973）",
+    "expected": [
+      "wikidata:item:Q5638842"
+    ]
+  },
+  {
+    "id": "comic008",
+    "kind": "漫画",
+    "group": "热门",
+    "query": "風與木之詩",
+    "target": "風と木の詩 · 竹宮惠子（奖录：竹宮恵子） · 1976（起刊号标年） · 原作漫画（非动画版）",
+    "evidence": "小学館漫画賞第25回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q1338432 （P31=Q21198342，P580 年份=1976） ; https://ja.wikipedia.org/w/index.php?oldid=111875979 （漫画栏「開始号」：1976）",
+    "expected": [
+      "wikidata:item:Q1338432"
+    ]
+  },
+  {
+    "id": "comic009",
+    "kind": "漫画",
+    "group": "热门",
+    "query": "福星小子",
+    "target": "うる星やつら · 高橋留美子 · 1978（起刊号标年） · 原作漫画（非动画版）",
+    "evidence": "小学館漫画賞第26回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q715723 （P31=Q21198342，P580 年份=1978） ; https://ja.wikipedia.org/w/index.php?oldid=111864852 （漫画栏「開始」：1978）",
+    "expected": [
+      "wikidata:item:Q715723"
+    ]
+  },
+  {
+    "id": "comic010",
+    "kind": "漫画",
+    "group": "热门",
+    "query": "哆啦A梦",
+    "target": "ドラえもん · 藤子・F・不二雄（奖录：藤子不二雄） · 1969（开载年） · 原作漫画（非动画版）",
+    "evidence": "小学館漫画賞第27回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q235311 （P31=Q21198342，P577 年份=1969） ; https://ja.wikipedia.org/w/index.php?oldid=112281411 （漫画栏「発表期間」：1969）",
+    "expected": [
+      "wikidata:item:Q235311"
+    ]
+  },
+  {
+    "id": "comic011",
+    "kind": "漫画",
+    "group": "热门",
+    "query": "美雪、美雪",
+    "target": "みゆき · あだち充 · 1980（起刊号标年） · 原作漫画（非动画版）",
+    "evidence": "小学館漫画賞第28回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q1355719 （P31=Q21198342，P580 年份=1980） ; https://ja.wikipedia.org/w/index.php?oldid=111195458 （漫画栏「開始」：1980）",
+    "expected": [
+      "wikidata:item:Q1355719"
+    ]
+  },
+  {
+    "id": "comic012",
+    "kind": "漫画",
+    "group": "热门",
+    "query": "棒球英豪",
+    "target": "タッチ · あだち充 · 1981（开载年） · 原作漫画（非动画版）",
+    "evidence": "小学館漫画賞第28回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q619500 （P31=Q21198342，P577 年份=1981） ; https://ja.wikipedia.org/w/index.php?oldid=111821840 （漫画栏「開始」：1981）",
+    "expected": [
+      "wikidata:item:Q619500"
+    ]
+  },
+  {
+    "id": "comic013",
+    "kind": "漫画",
+    "group": "热门",
+    "query": "釣魚狂日記",
+    "target": "釣りバカ日誌 · 原作：やまさき十三／作画：北見けんいち · 1979（开载年） · 原作漫画（非动画版）",
+    "evidence": "小学館漫画賞第28回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q4184355 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=112157267 （漫画栏「開始日」：1979） ; https://en.wikipedia.org/w/index.php?oldid=1373730414 （漫画栏 first：1979）",
+    "expected": [
+      "wikidata:item:Q4184355"
+    ]
+  },
+  {
+    "id": "comic014",
+    "kind": "漫画",
+    "group": "热门",
+    "query": "六三四之劍",
+    "target": "六三四の剣 · 村上もとか · 1981（起刊号标年） · 原作漫画（非动画版）",
+    "evidence": "小学館漫画賞第29回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q6940170 （P31=Q21198342，P580 年份=1981） ; https://ja.wikipedia.org/w/index.php?oldid=110827227 （漫画栏「開始号」：1981）",
+    "expected": [
+      "wikidata:item:Q6940170"
+    ]
+  },
+  {
+    "id": "comic015",
+    "kind": "漫画",
+    "group": "热门",
+    "query": "吉祥天女",
+    "target": "吉祥天女 · 吉田秋生 · 1983（起刊号标年） · 原作漫画（非动画版）",
+    "evidence": "小学館漫画賞第29回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q6417193 （P31=Q21198342，P580 年份=1983） ; https://ja.wikipedia.org/w/index.php?oldid=111141984 （漫画栏「開始号」：1983）",
+    "expected": [
+      "wikidata:item:Q6417193"
+    ]
+  },
+  {
+    "id": "comic016",
+    "kind": "漫画",
+    "group": "热门",
+    "query": "陽だまりの樹",
+    "target": "陽だまりの樹 · 手塚治虫 · 1981（起刊号标年） · 原作漫画（非动画版）",
+    "evidence": "小学館漫画賞第29回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q2082672 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=109682632 （漫画栏「開始号」：1981） ; https://en.wikipedia.org/w/index.php?oldid=1372198136 （漫画栏 first：1981）",
+    "expected": [
+      "wikidata:item:Q2082672"
+    ]
+  },
+  {
+    "id": "comic017",
+    "kind": "漫画",
+    "group": "热门",
+    "query": "金肉人",
+    "target": "キン肉マン · ゆでたまご · 1979（起刊号标年） · 原作漫画（非动画版）",
+    "evidence": "小学館漫画賞第30回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q2412868 （P31=Q21198342，P580 年份=1979） ; https://ja.wikipedia.org/w/index.php?oldid=112091408 （漫画栏「発表期間」：1979）",
+    "expected": [
+      "wikidata:item:Q2412868"
+    ]
+  },
+  {
+    "id": "comic018",
+    "kind": "漫画",
+    "group": "热门",
+    "query": "エリア88",
+    "target": "エリア88 · 新谷かおる · 1979（开载年） · 原作漫画（非动画版）",
+    "evidence": "小学館漫画賞第30回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q1374090 （P31=Q21198342，P580 年份=1979） ; https://ja.wikipedia.org/w/index.php?oldid=112281199 （漫画栏「開始日」：1979）",
+    "expected": [
+      "wikidata:item:Q1374090"
+    ]
+  },
+  {
+    "id": "comic019",
+    "kind": "漫画",
+    "group": "热门",
+    "query": "大口妹",
+    "target": "あさりちゃん · 室山まゆみ · 1978（起刊号标年） · 原作漫画（非动画版）",
+    "evidence": "小学館漫画賞第31回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q4803606 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=111379829 （漫画栏「開始号」：1978） ; https://en.wikipedia.org/w/index.php?oldid=1373724502 （漫画栏 first：1978）",
+    "expected": [
+      "wikidata:item:Q4803606"
+    ]
+  },
+  {
+    "id": "comic020",
+    "kind": "漫画",
+    "group": "热门",
+    "query": "银牙",
+    "target": "銀牙 -流れ星 銀- · 高橋よしひろ · 1983（起刊号标年） · 原作漫画（非动画版）",
+    "evidence": "小学館漫画賞第32回获奖名单《銀牙-流れ星 銀-》 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q1148439 （P31=Q21198342，P580 年份=1983） ; https://ja.wikipedia.org/w/index.php?oldid=110204721 （漫画栏「開始号」：1983）",
+    "expected": [
+      "wikidata:item:Q1148439"
+    ]
+  },
+  {
+    "id": "comic021",
+    "kind": "漫画",
+    "group": "热门",
+    "query": "以柔克剛",
+    "target": "YAWARA! · 浦沢直樹 · 1986（起刊号标年） · 原作漫画（非动画版）",
+    "evidence": "小学館漫画賞第35回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q528619 （P31=Q21198342，P580 年份=1986） ; https://ja.wikipedia.org/w/index.php?oldid=112062062 （漫画栏「開始」：1986）",
+    "expected": [
+      "wikidata:item:Q528619"
+    ]
+  },
+  {
+    "id": "comic022",
+    "kind": "漫画",
+    "group": "热门",
+    "query": "潮與虎",
+    "target": "うしおととら · 藤田和日郎 · 1990（起刊号标年） · 原作漫画（非动画版）",
+    "evidence": "小学館漫画賞第37回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q967074 （P31=Q21198342，P580 年份=1990） ; https://ja.wikipedia.org/w/index.php?oldid=112107465 （漫画栏「開始号」：1990）",
+    "expected": [
+      "wikidata:item:Q967074"
+    ]
+  },
+  {
+    "id": "comic023",
+    "kind": "漫画",
+    "group": "热门",
+    "query": "爱情白皮书",
+    "target": "あすなろ白書 · 柴門ふみ · 1992（开载年） · 原作漫画（非动画版）",
+    "evidence": "小学館漫画賞第37回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q712742 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=109598136 （漫画栏「開始号」：1992） ; https://en.wikipedia.org/w/index.php?oldid=1390984026 （漫画栏 first：1992）",
+    "expected": [
+      "wikidata:item:Q712742"
+    ]
+  },
+  {
+    "id": "comic024",
+    "kind": "漫画",
+    "group": "热门",
+    "query": "城市风云儿",
+    "target": "YAIBA · 青山剛昌 · 1988（开载年） · 原作漫画（非动画版）",
+    "evidence": "小学館漫画賞第38回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q626947 （P31=Q21198342，P580 年份=1988） ; https://ja.wikipedia.org/w/index.php?oldid=112162287 （漫画栏「開始日」：1988）",
+    "expected": [
+      "wikidata:item:Q626947"
+    ]
+  },
+  {
+    "id": "comic025",
+    "kind": "漫画",
+    "group": "热门",
+    "query": "從宮本到你",
+    "target": "宮本から君へ · 新井英樹 · 1990（开载年） · 原作漫画（非动画版）",
+    "evidence": "小学館漫画賞第38回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q11454781 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=111477535 （漫画栏「開始」：1990） ; https://en.wikipedia.org/w/index.php?oldid=1389577565 （漫画栏 first：1990）",
+    "expected": [
+      "wikidata:item:Q11454781"
+    ]
+  },
+  {
+    "id": "comic026",
+    "kind": "漫画",
+    "group": "近期",
+    "query": "阿六的怪奇之家",
+    "target": "阿六的怪奇之家 · 2026 · 漫画 · 阿六的怪奇之家",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%98%BF%E5%85%AD%E7%9A%84%E6%80%AA%E5%A5%87%E4%B9%8B%E5%AE%B6 ; https://www.wikidata.org/wiki/Q139282486（P31=Q21198342，P580 返回中最早年=2026，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q139282486"
+    ]
+  },
+  {
+    "id": "comic027",
+    "kind": "漫画",
+    "group": "近期",
+    "query": "2年B班 勇者毁灭团",
+    "target": "2年B班 勇者毁灭团 · 2026 · 漫画 · 2年B班 勇者毀滅團",
+    "evidence": "https://zh.wikipedia.org/wiki/2%E5%B9%B4B%E7%8F%AD_%E5%8B%87%E8%80%85%E6%AF%80%E6%BB%85%E5%9C%98 ; https://www.wikidata.org/wiki/Q139547570（P31=Q21198342，P580 返回中最早年=2026，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q139547570"
+    ]
+  },
+  {
+    "id": "comic028",
+    "kind": "漫画",
+    "group": "近期",
+    "query": "人类控",
+    "target": "人类控 · 2026 · 漫画 · 人类控",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%BA%BA%E7%B1%BB%E6%8E%A7 ; https://www.wikidata.org/wiki/Q139846405（P31=Q21198342，P580 返回中最早年=2026，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q139846405"
+    ]
+  },
+  {
+    "id": "comic029",
+    "kind": "漫画",
+    "group": "近期",
+    "query": "阶层都市片段集",
+    "target": "阶层都市片段集 · 2026 · 漫画 · 階層都市片段集",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%9A%8E%E5%B1%A4%E9%83%BD%E5%B8%82%E7%89%87%E6%AE%B5%E9%9B%86 ; https://www.wikidata.org/wiki/Q140358290（P31=Q21198342，P580 返回中最早年=2026，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q140358290"
+    ]
+  },
+  {
+    "id": "comic030",
+    "kind": "漫画",
+    "group": "近期",
+    "query": "数码宝贝之蛋",
+    "target": "数码宝贝之蛋 · 2026 · 漫画 · 数码宝贝之蛋",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%95%B0%E7%A0%81%E5%AE%9D%E8%B4%9D%E4%B9%8B%E8%9B%8B ; https://www.wikidata.org/wiki/Q141641477（P31=Q21198342，P580 返回中最早年=2026，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q141641477"
+    ]
+  },
+  {
+    "id": "comic031",
+    "kind": "漫画",
+    "group": "近期",
+    "query": "BARTLET FAIRY BASSLET",
+    "target": "BARTLET FAIRY BASSLET · 2026 · 漫画 · BARTLET FAIRY BASSLET",
+    "evidence": "https://zh.wikipedia.org/wiki/BARTLET_FAIRY_BASSLET ; https://www.wikidata.org/wiki/Q141966346（P31=Q21198342，P580 返回中最早年=2026，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q141966346"
+    ]
+  },
+  {
+    "id": "comic032",
+    "kind": "漫画",
+    "group": "近期",
+    "query": "咒术回战≡",
+    "target": "咒术回战≡ · 2025 · 漫画 · 咒術迴戰≡",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%92%92%E8%A1%93%E8%BF%B4%E6%88%B0%E2%89%A1 ; https://www.wikidata.org/wiki/Q136205200（P31=Q21198342，P580 返回中最早年=2025，站点链接数=9；待独立复核）",
+    "expected": [
+      "wikidata:item:Q136205200"
+    ]
+  },
+  {
+    "id": "comic033",
+    "kind": "漫画",
+    "group": "近期",
+    "query": "深夜心频率",
+    "target": "深夜心频率 · 2025 · 漫画 · 深夜心頻率",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%B7%B1%E5%A4%9C%E5%BF%83%E9%A0%BB%E7%8E%87 ; https://www.wikidata.org/wiki/Q136503656（P31=Q21198342，P580 返回中最早年=2025，站点链接数=7；待独立复核）",
+    "expected": [
+      "wikidata:item:Q136503656"
+    ]
+  },
+  {
+    "id": "comic034",
+    "kind": "漫画",
+    "group": "近期",
+    "query": "灰宫学姐可怕但又很可爱",
+    "target": "灰宫学姐可怕但又很可爱 · 2025 · 漫画 · 灰宮學姐可怕但又很可愛",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%81%B0%E5%AE%AE%E5%AD%B8%E5%A7%90%E5%8F%AF%E6%80%95%E4%BD%86%E5%8F%88%E5%BE%88%E5%8F%AF%E6%84%9B ; https://www.wikidata.org/wiki/Q137787394（P31=Q21198342，P580 返回中最早年=2025，站点链接数=7；待独立复核）",
+    "expected": [
+      "wikidata:item:Q137787394"
+    ]
+  },
+  {
+    "id": "comic035",
+    "kind": "漫画",
+    "group": "近期",
+    "query": "两人巴士",
+    "target": "两人巴士 · 2025 · 漫画 · 兩人巴士",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%85%A9%E4%BA%BA%E5%B7%B4%E5%A3%AB ; https://www.wikidata.org/wiki/Q136757281（P31=Q21198342，P580 返回中最早年=2025，站点链接数=5；待独立复核）",
+    "expected": [
+      "wikidata:item:Q136757281"
+    ]
+  },
+  {
+    "id": "comic036",
+    "kind": "漫画",
+    "group": "近期",
+    "query": "归属的水平线",
+    "target": "归属的水平线 · 2025 · 漫画 · 归属的水平线",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%BD%92%E5%B1%9E%E7%9A%84%E6%B0%B4%E5%B9%B3%E7%BA%BF ; https://www.wikidata.org/wiki/Q137206576（P31=Q21198342，P580 返回中最早年=2025，站点链接数=5；待独立复核）",
+    "expected": [
+      "wikidata:item:Q137206576"
+    ]
+  },
+  {
+    "id": "comic037",
+    "kind": "漫画",
+    "group": "近期",
+    "query": "Parashoppers",
+    "target": "Parashoppers · 2025 · 漫画 · Parashoppers",
+    "evidence": "https://zh.wikipedia.org/wiki/Parashoppers ; https://www.wikidata.org/wiki/Q135275257（P31=Q21198342，P580 返回中最早年=2025，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q135275257"
+    ]
+  },
+  {
+    "id": "comic038",
+    "kind": "漫画",
+    "group": "近期",
+    "query": "银岭",
+    "target": "银岭 · 2025 · 漫画 · 銀嶺",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%8A%80%E5%B6%BA ; https://www.wikidata.org/wiki/Q135908925（P31=Q21198342，P580 返回中最早年=2025，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q135908925"
+    ]
+  },
+  {
+    "id": "comic039",
+    "kind": "漫画",
+    "group": "近期",
+    "query": "Dig It",
+    "target": "Dig It · 2025 · 漫画 · Dig It",
+    "evidence": "https://zh.wikipedia.org/wiki/Dig_It ; https://www.wikidata.org/wiki/Q137010213（P31=Q21198342，P580 返回中最早年=2025，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q137010213"
+    ]
+  },
+  {
+    "id": "comic040",
+    "kind": "漫画",
+    "group": "近期",
+    "query": "大人大战",
+    "target": "大人大战 · 2025 · 漫画 · 大人大戰",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%A4%A7%E4%BA%BA%E5%A4%A7%E6%88%B0 ; https://www.wikidata.org/wiki/Q133844987（P31=Q21198342，P580 返回中最早年=2025，站点链接数=3；待独立复核）",
+    "expected": [
+      "wikidata:item:Q133844987"
+    ]
+  },
+  {
+    "id": "comic041",
+    "kind": "漫画",
+    "group": "近期",
+    "query": "灯火的奥提尔",
+    "target": "灯火的奥提尔 · 2025 · 漫画 · 燈火的奧提爾",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%87%88%E7%81%AB%E7%9A%84%E5%A5%A7%E6%8F%90%E7%88%BE ; https://www.wikidata.org/wiki/Q134437967（P31=Q21198342，P580 返回中最早年=2025，站点链接数=3；待独立复核）",
+    "expected": [
+      "wikidata:item:Q134437967"
+    ]
+  },
+  {
+    "id": "comic042",
+    "kind": "漫画",
+    "group": "近期",
+    "query": "社长、酒与星星",
+    "target": "社长、酒与星星 · 2025 · 漫画 · 社長、酒與星星",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%A4%BE%E9%95%B7%E3%80%81%E9%85%92%E8%88%87%E6%98%9F%E6%98%9F ; https://www.wikidata.org/wiki/Q136934158（P31=Q21198342，P580 返回中最早年=2025，站点链接数=3；待独立复核）",
+    "expected": [
+      "wikidata:item:Q136934158"
+    ]
+  },
+  {
+    "id": "comic043",
+    "kind": "漫画",
+    "group": "近期",
+    "query": "若即若离的青梅竹马关系",
+    "target": "若即若离的青梅竹马关系 · 2025 · 漫画 · 若即若離的青梅竹馬關係",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%8B%A5%E5%8D%B3%E8%8B%A5%E9%9B%A2%E7%9A%84%E9%9D%92%E6%A2%85%E7%AB%B9%E9%A6%AC%E9%97%9C%E4%BF%82 ; https://www.wikidata.org/wiki/Q136955366（P31=Q21198342，P580 返回中最早年=2025，站点链接数=3；待独立复核）",
+    "expected": [
+      "wikidata:item:Q136955366"
+    ]
+  },
+  {
+    "id": "comic044",
+    "kind": "漫画",
+    "group": "近期",
+    "query": "别闹了，我会忍不住喜欢上妳",
+    "target": "别闹了，我会忍不住喜欢上妳 · 2025 · 漫画 · 別鬧了，我會忍不住喜歡上妳",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%88%A5%E9%AC%A7%E4%BA%86%EF%BC%8C%E6%88%91%E6%9C%83%E5%BF%8D%E4%B8%8D%E4%BD%8F%E5%96%9C%E6%AD%A1%E4%B8%8A%E5%A6%B3 ; https://www.wikidata.org/wiki/Q137204849（P31=Q21198342，P580 返回中最早年=2025，站点链接数=3；待独立复核）",
+    "expected": [
+      "wikidata:item:Q137204849"
+    ]
+  },
+  {
+    "id": "comic045",
+    "kind": "漫画",
+    "group": "近期",
+    "query": "来见泽善彦的愚行",
+    "target": "来见泽善彦的愚行 · 2025 · 漫画 · 來見澤善彥的愚行",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%BE%86%E8%A6%8B%E6%BE%A4%E5%96%84%E5%BD%A5%E7%9A%84%E6%84%9A%E8%A1%8C ; https://www.wikidata.org/wiki/Q137213427（P31=Q21198342，P580 返回中最早年=2025，站点链接数=3；待独立复核）",
+    "expected": [
+      "wikidata:item:Q137213427"
+    ]
+  },
+  {
+    "id": "comic046",
+    "kind": "漫画",
+    "group": "长尾",
+    "query": "恋愿成真LoveSick",
+    "target": "恋愿成真LoveSick · 2016 · 漫画 · 戀願成真LoveSick",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%88%80%E9%A1%98%E6%88%90%E7%9C%9FLoveSick ; https://www.wikidata.org/wiki/Q24832403（P31=Q21198342，P580 返回中最早年=2016，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q24832403"
+    ]
+  },
+  {
+    "id": "comic047",
+    "kind": "漫画",
+    "group": "长尾",
+    "query": "梦之赌场学园",
+    "target": "梦之赌场学园 · 2016 · 漫画 · 夢之賭場學園",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%A4%A2%E4%B9%8B%E8%B3%AD%E5%A0%B4%E5%AD%B8%E5%9C%92 ; https://www.wikidata.org/wiki/Q48937716（P31=Q21198342，P580 返回中最早年=2016，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q48937716"
+    ]
+  },
+  {
+    "id": "comic048",
+    "kind": "漫画",
+    "group": "长尾",
+    "query": "机动战士海盗GUNDAM DUST",
+    "target": "机动战士海盗GUNDAM DUST · 2016 · 漫画 · 機動戰士海盜GUNDAM DUST",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%A9%9F%E5%8B%95%E6%88%B0%E5%A3%AB%E6%B5%B7%E7%9B%9CGUNDAM_DUST ; https://www.wikidata.org/wiki/Q85881624（P31=Q21198342，P580 返回中最早年=2016，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q85881624"
+    ]
+  },
+  {
+    "id": "comic049",
+    "kind": "漫画",
+    "group": "长尾",
+    "query": "平板少女",
+    "target": "平板少女 · 2015 · 漫画 · 平板少女",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%B9%B3%E6%9D%BF%E5%B0%91%E5%A5%B3 ; https://www.wikidata.org/wiki/Q24832418（P31=Q21198342，P580 返回中最早年=2015，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q24832418"
+    ]
+  },
+  {
+    "id": "comic050",
+    "kind": "漫画",
+    "group": "长尾",
+    "query": "我的朋友世界第一可爱",
+    "target": "我的朋友世界第一可爱 · 2015 · 漫画 · 我的朋友世界第一可愛",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%88%91%E7%9A%84%E6%9C%8B%E5%8F%8B%E4%B8%96%E7%95%8C%E7%AC%AC%E4%B8%80%E5%8F%AF%E6%84%9B ; https://www.wikidata.org/wiki/Q24832935（P31=Q21198342，P580 返回中最早年=2015，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q24832935"
+    ]
+  },
+  {
+    "id": "comic051",
+    "kind": "漫画",
+    "group": "长尾",
+    "query": "新娘特别班",
+    "target": "新娘特别班 · 2015 · 漫画 · 新娘特別班",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%96%B0%E5%A8%98%E7%89%B9%E5%88%A5%E7%8F%AD ; https://www.wikidata.org/wiki/Q28417916（P31=Q21198342，P580 返回中最早年=2015，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q28417916"
+    ]
+  },
+  {
+    "id": "comic052",
+    "kind": "漫画",
+    "group": "长尾",
+    "query": "Sister-in-law!",
+    "target": "Sister-in-law! · 2015 · 漫画 · Sister-in-law!",
+    "evidence": "https://zh.wikipedia.org/wiki/Sister-in-law! ; https://www.wikidata.org/wiki/Q85873435（P31=Q21198342，P580 返回中最早年=2015，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q85873435"
+    ]
+  },
+  {
+    "id": "comic053",
+    "kind": "漫画",
+    "group": "长尾",
+    "query": "私立星城学院星璃寮",
+    "target": "私立星城学院星璃寮 · 2014 · 漫画 · 私立星城學院星璃寮",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%A7%81%E7%AB%8B%E6%98%9F%E5%9F%8E%E5%AD%B8%E9%99%A2%E6%98%9F%E7%92%83%E5%AF%AE ; https://www.wikidata.org/wiki/Q24832395（P31=Q21198342，P580 返回中最早年=2014，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q24832395"
+    ]
+  },
+  {
+    "id": "comic054",
+    "kind": "漫画",
+    "group": "长尾",
+    "query": "落单的我们的恋爱小事",
+    "target": "落单的我们的恋爱小事 · 2013 · 漫画 · 落单的我们的恋爱小事",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%90%BD%E5%8D%95%E7%9A%84%E6%88%91%E4%BB%AC%E7%9A%84%E6%81%8B%E7%88%B1%E5%B0%8F%E4%BA%8B ; https://www.wikidata.org/wiki/Q22099042（P31=Q21198342，P580 返回中最早年=2013，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q22099042"
+    ]
+  },
+  {
+    "id": "comic055",
+    "kind": "漫画",
+    "group": "长尾",
+    "query": "端脑",
+    "target": "端脑 · 2011 · 漫画 · 端脑 (漫画)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%AB%AF%E8%84%91_(%E6%BC%AB%E7%94%BB) ; https://www.wikidata.org/wiki/Q19856141（P31=Q213369，P580 返回中最早年=2011，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q19856141"
+    ]
+  },
+  {
+    "id": "comic056",
+    "kind": "漫画",
+    "group": "长尾",
+    "query": "命中注定他&她",
+    "target": "命中注定他&她 · 2010 · 漫画 · 命中注定他&她",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%91%BD%E4%B8%AD%E6%B3%A8%E5%AE%9A%E4%BB%96%26%E5%A5%B9 ; https://www.wikidata.org/wiki/Q10921292（P31=Q21198342，P580 返回中最早年=2010，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q10921292"
+    ]
+  },
+  {
+    "id": "comic057",
+    "kind": "漫画",
+    "group": "长尾",
+    "query": "机动战士海盗GUNDAM 钢铁之七人",
+    "target": "机动战士海盗GUNDAM 钢铁之七人 · 2006 · 漫画 · 機動戰士海盜GUNDAM 鋼鐵之七人",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%A9%9F%E5%8B%95%E6%88%B0%E5%A3%AB%E6%B5%B7%E7%9B%9CGUNDAM_%E9%8B%BC%E9%90%B5%E4%B9%8B%E4%B8%83%E4%BA%BA ; https://www.wikidata.org/wiki/Q11122091（P31=Q21198342，P580 返回中最早年=2006，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q11122091"
+    ]
+  },
+  {
+    "id": "comic058",
+    "kind": "漫画",
+    "group": "长尾",
+    "query": "机动战士海盗GUNDAM 骷髅之心",
+    "target": "机动战士海盗GUNDAM 骷髅之心 · 2002 · 漫画 · 機動戰士海盜GUNDAM 骷髏之心",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%A9%9F%E5%8B%95%E6%88%B0%E5%A3%AB%E6%B5%B7%E7%9B%9CGUNDAM_%E9%AA%B7%E9%AB%8F%E4%B9%8B%E5%BF%83 ; https://www.wikidata.org/wiki/Q11122092（P31=Q21198342，P580 返回中最早年=2002，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q11122092"
+    ]
+  },
+  {
+    "id": "comic059",
+    "kind": "漫画",
+    "group": "长尾",
+    "query": "泥泞的餐桌",
+    "target": "泥泞的餐桌 · 2020 · 漫画 · 泥濘的餐桌",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%B3%A5%E6%BF%98%E7%9A%84%E9%A4%90%E6%A1%8C ; https://www.wikidata.org/wiki/Q122329476（P31=Q213369，P580 返回中最早年=2020，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q122329476"
+    ]
+  },
+  {
+    "id": "comic060",
+    "kind": "漫画",
+    "group": "长尾",
+    "query": "小弟的我与热恋的番长",
+    "target": "小弟的我与热恋的番长 · 2017 · 漫画 · 小弟的我与热恋的番长",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%B0%8F%E5%BC%9F%E7%9A%84%E6%88%91%E4%B8%8E%E7%83%AD%E6%81%8B%E7%9A%84%E7%95%AA%E9%95%BF ; https://www.wikidata.org/wiki/Q56347185（P31=Q21198342，P580 返回中最早年=2017，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q56347185"
+    ]
+  },
+  {
+    "id": "comic061",
+    "kind": "漫画",
+    "group": "长尾",
+    "query": "为什么我进了美术科啊！？",
+    "target": "为什么我进了美术科啊！？ · 2016 · 漫画 · 为什么我进了美术科啊！？",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%B8%BA%E4%BB%80%E4%B9%88%E6%88%91%E8%BF%9B%E4%BA%86%E7%BE%8E%E6%9C%AF%E7%A7%91%E5%95%8A%EF%BC%81%EF%BC%9F ; https://www.wikidata.org/wiki/Q30926397（P31=Q21198342，P580 返回中最早年=2016，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q30926397"
+    ]
+  },
+  {
+    "id": "comic062",
+    "kind": "漫画",
+    "group": "长尾",
+    "query": "约饭",
+    "target": "约饭 · 2015 · 漫画 · 約飯",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%B4%84%E9%A3%AF ; https://www.wikidata.org/wiki/Q18991340（P31=Q21198342，P580 返回中最早年=2015，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q18991340"
+    ]
+  },
+  {
+    "id": "comic063",
+    "kind": "漫画",
+    "group": "长尾",
+    "query": "山与食欲与我",
+    "target": "山与食欲与我 · 2015 · 漫画 · 山與食欲與我",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%B1%B1%E8%88%87%E9%A3%9F%E6%AC%B2%E8%88%87%E6%88%91 ; https://www.wikidata.org/wiki/Q28068121（P31=Q21198342，P580 返回中最早年=2015，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q28068121"
+    ]
+  },
+  {
+    "id": "comic064",
+    "kind": "漫画",
+    "group": "长尾",
+    "query": "非正式时光",
+    "target": "非正式时光 · 2015 · 漫画 · 非正式時光",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%9D%9E%E6%AD%A3%E5%BC%8F%E6%99%82%E5%85%89 ; https://www.wikidata.org/wiki/Q28410827（P31=Q21198342，P580 返回中最早年=2015，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q28410827"
+    ]
+  },
+  {
+    "id": "comic065",
+    "kind": "漫画",
+    "group": "长尾",
+    "query": "不让小孩子知道",
+    "target": "不让小孩子知道 · 2014 · 漫画 · 不讓小孩子知道",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%B8%8D%E8%AE%93%E5%B0%8F%E5%AD%A9%E5%AD%90%E7%9F%A5%E9%81%93 ; https://www.wikidata.org/wiki/Q18336936（P31=Q21198342，P580 返回中最早年=2014，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q18336936"
+    ]
+  },
+  {
+    "id": "comic066",
+    "kind": "漫画",
+    "group": "长尾",
+    "query": "学园×封锁",
+    "target": "学园×封锁 · 2014 · 漫画 · 學園×封鎖",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%AD%B8%E5%9C%92%C3%97%E5%B0%81%E9%8E%96 ; https://www.wikidata.org/wiki/Q24875194（P31=Q21198342，P580 返回中最早年=2014，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q24875194"
+    ]
+  },
+  {
+    "id": "comic067",
+    "kind": "漫画",
+    "group": "长尾",
+    "query": "怨恨与恋恨",
+    "target": "怨恨与恋恨 · 2014 · 漫画 · 怨恨與戀恨",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%80%A8%E6%81%A8%E8%88%87%E6%88%80%E6%81%A8 ; https://www.wikidata.org/wiki/Q30933618（P31=Q21198342，P580 返回中最早年=2014，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q30933618"
+    ]
+  },
+  {
+    "id": "comic068",
+    "kind": "漫画",
+    "group": "长尾",
+    "query": "富士山同学正值思春期",
+    "target": "富士山同学正值思春期 · 2012 · 漫画 · 富士山同學正值思春期",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%AF%8C%E5%A3%AB%E5%B1%B1%E5%90%8C%E5%AD%B8%E6%AD%A3%E5%80%BC%E6%80%9D%E6%98%A5%E6%9C%9F ; https://www.wikidata.org/wiki/Q17212124（P31=Q21198342，P580 返回中最早年=2012，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q17212124"
+    ]
+  },
+  {
+    "id": "comic069",
+    "kind": "漫画",
+    "group": "长尾",
+    "query": "天使的水果糖",
+    "target": "天使的水果糖 · 2011 · 漫画 · 天使的水果糖",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%A4%A9%E4%BD%BF%E7%9A%84%E6%B0%B4%E6%9E%9C%E7%B3%96 ; https://www.wikidata.org/wiki/Q11442260（P31=Q21198342，P580 返回中最早年=2011，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q11442260"
+    ]
+  },
+  {
+    "id": "comic070",
+    "kind": "漫画",
+    "group": "长尾",
+    "query": "机动战士GUNDAMU.C.HARD GRAPH 铁之悍马",
+    "target": "机动战士GUNDAMU.C.HARD GRAPH 铁之悍马 · 2011 · 漫画 · 机动战士GUNDAMU.C.HARD GRAPH 铁之悍马",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%9C%BA%E5%8A%A8%E6%88%98%E5%A3%ABGUNDAMU.C.HARD_GRAPH_%E9%93%81%E4%B9%8B%E6%82%8D%E9%A9%AC ; https://www.wikidata.org/wiki/Q11544406（P31=Q21198342，P580 返回中最早年=2011，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q11544406"
+    ]
+  },
+  {
+    "id": "comic071",
+    "kind": "漫画",
+    "group": "别名",
+    "query": "進擊的巨人",
+    "target": "进击的巨人 · 2009 · 漫画 · 進擊的巨人",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%80%B2%E6%93%8A%E7%9A%84%E5%B7%A8%E4%BA%BA ; https://www.wikidata.org/wiki/Q586025（P31=Q21198342，P580 返回中最早年=2009，站点链接数=88；待独立复核）",
+    "expected": [
+      "wikidata:item:Q586025"
+    ]
+  },
+  {
+    "id": "comic072",
+    "kind": "漫画",
+    "group": "别名",
+    "query": "鬼滅之刃",
+    "target": "鬼灭之刃 · 2016 · 漫画 · 鬼滅之刃",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%AC%BC%E6%BB%85%E4%B9%8B%E5%88%83 ; https://www.wikidata.org/wiki/Q24862683（P31=Q21198342，P580 返回中最早年=2016，站点链接数=65；待独立复核）",
+    "expected": [
+      "wikidata:item:Q24862683"
+    ]
+  },
+  {
+    "id": "comic073",
+    "kind": "漫画",
+    "group": "别名",
+    "query": "鋼之鍊金術師",
+    "target": "钢之炼金术师 · 2001 · 漫画 · 鋼之鍊金術師",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%8B%BC%E4%B9%8B%E9%8D%8A%E9%87%91%E8%A1%93%E5%B8%AB ; https://www.wikidata.org/wiki/Q189562（P31=Q21198342，P580 返回中最早年=2001，站点链接数=57；待独立复核）",
+    "expected": [
+      "wikidata:item:Q189562"
+    ]
+  },
+  {
+    "id": "comic074",
+    "kind": "漫画",
+    "group": "别名",
+    "query": "名偵探柯南",
+    "target": "名侦探柯南 · 1994 · 漫画 · 名偵探柯南",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%90%8D%E5%81%B5%E6%8E%A2%E6%9F%AF%E5%8D%97 ; https://www.wikidata.org/wiki/Q3853685（P31=Q21198342，P580 返回中最早年=1994，站点链接数=53；待独立复核）",
+    "expected": [
+      "wikidata:item:Q3853685"
+    ]
+  },
+  {
+    "id": "comic075",
+    "kind": "漫画",
+    "group": "别名",
+    "query": "我的英雄學院",
+    "target": "我的英雄学院 · 2014 · 漫画 · 我的英雄學院",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%88%91%E7%9A%84%E8%8B%B1%E9%9B%84%E5%AD%B8%E9%99%A2 ; https://www.wikidata.org/wiki/Q18047903（P31=Q21198342，P580 返回中最早年=2014，站点链接数=49；待独立复核）",
+    "expected": [
+      "wikidata:item:Q18047903"
+    ]
+  },
+  {
+    "id": "comic076",
+    "kind": "漫画",
+    "group": "别名",
+    "query": "東京喰種",
+    "target": "东京喰种 · 2011 · 漫画 · 東京喰種",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%9D%B1%E4%BA%AC%E5%96%B0%E7%A8%AE ; https://www.wikidata.org/wiki/Q11102941（P31=Q21198342，P580 返回中最早年=2011，站点链接数=47；待独立复核）",
+    "expected": [
+      "wikidata:item:Q11102941"
+    ]
+  },
+  {
+    "id": "comic077",
+    "kind": "漫画",
+    "group": "别名",
+    "query": "亂馬½",
+    "target": "乱马½ · 1987 · 漫画 · 亂馬½",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%BA%82%E9%A6%AC%C2%BD ; https://www.wikidata.org/wiki/Q272015（P31=Q21198342，P580 返回中最早年=1987，站点链接数=46；待独立复核）",
+    "expected": [
+      "wikidata:item:Q272015"
+    ]
+  },
+  {
+    "id": "comic078",
+    "kind": "漫画",
+    "group": "别名",
+    "query": "通靈王",
+    "target": "通灵王 · 1998 · 漫画 · 通靈王",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%80%9A%E9%9D%88%E7%8E%8B ; https://www.wikidata.org/wiki/Q219610（P31=Q21198342，P580 返回中最早年=1998，站点链接数=45；待独立复核）",
+    "expected": [
+      "wikidata:item:Q219610"
+    ]
+  },
+  {
+    "id": "comic079",
+    "kind": "漫画",
+    "group": "别名",
+    "query": "咒術迴戰",
+    "target": "咒术回战 · 2018 · 漫画 · 咒術迴戰",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%92%92%E8%A1%93%E8%BF%B4%E6%88%B0 ; https://www.wikidata.org/wiki/Q55522899（P31=Q21198342，P580 返回中最早年=2018，站点链接数=45；待独立复核）",
+    "expected": [
+      "wikidata:item:Q55522899"
+    ]
+  },
+  {
+    "id": "comic080",
+    "kind": "漫画",
+    "group": "别名",
+    "query": "聖鬥士星矢",
+    "target": "圣斗士星矢 · 1986 · 漫画 · 聖鬥士星矢",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%81%96%E9%AC%A5%E5%A3%AB%E6%98%9F%E7%9F%A2 ; https://www.wikidata.org/wiki/Q275956（P31=Q21198342，P580 返回中最早年=1986，站点链接数=42；待独立复核）",
+    "expected": [
+      "wikidata:item:Q275956"
+    ]
+  },
+  {
+    "id": "comic081",
+    "kind": "漫画",
+    "group": "别名",
+    "query": "魔法水果籃",
+    "target": "魔法水果篮 · 1998 · 漫画 · 魔法水果籃",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%AD%94%E6%B3%95%E6%B0%B4%E6%9E%9C%E7%B1%83 ; https://www.wikidata.org/wiki/Q216204（P31=Q21198342，P580 返回中最早年=1998，站点链接数=41；待独立复核）",
+    "expected": [
+      "wikidata:item:Q216204"
+    ]
+  },
+  {
+    "id": "comic082",
+    "kind": "漫画",
+    "group": "别名",
+    "query": "麻辣教師GTO",
+    "target": "麻辣教师GTO · 1997 · 漫画 · 麻辣教師GTO",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%BA%BB%E8%BE%A3%E6%95%99%E5%B8%ABGTO ; https://www.wikidata.org/wiki/Q457981（P31=Q21198342，P580 返回中最早年=1997，站点链接数=41；待独立复核）",
+    "expected": [
+      "wikidata:item:Q457981"
+    ]
+  },
+  {
+    "id": "comic083",
+    "kind": "漫画",
+    "group": "别名",
+    "query": "笑園漫畫大王",
+    "target": "笑园漫画大王 · 1999 · 漫画 · 笑園漫畫大王",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%AC%91%E5%9C%92%E6%BC%AB%E7%95%AB%E5%A4%A7%E7%8E%8B ; https://www.wikidata.org/wiki/Q80873（P31=Q21198342，P580 返回中最早年=1999，站点链接数=41；待独立复核）",
+    "expected": [
+      "wikidata:item:Q80873"
+    ]
+  },
+  {
+    "id": "comic084",
+    "kind": "漫画",
+    "group": "别名",
+    "query": "足球小將",
+    "target": "足球小将 · 1981 · 漫画 · 足球小將",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%B6%B3%E7%90%83%E5%B0%8F%E5%B0%87 ; https://www.wikidata.org/wiki/Q647486（P31=Q21198342，P580 返回中最早年=1981，站点链接数=40；待独立复核）",
+    "expected": [
+      "wikidata:item:Q647486"
+    ]
+  },
+  {
+    "id": "comic085",
+    "kind": "漫画",
+    "group": "别名",
+    "query": "鏈鋸人",
+    "target": "链锯人 · 2018 · 漫画 · 鏈鋸人",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%8F%88%E9%8B%B8%E4%BA%BA ; https://www.wikidata.org/wiki/Q65240543（P31=Q21198342，P580 返回中最早年=2018，站点链接数=40；待独立复核）",
+    "expected": [
+      "wikidata:item:Q65240543"
+    ]
+  },
+  {
+    "id": "comic086",
+    "kind": "漫画",
+    "group": "版本",
+    "query": "MONSTER 1994",
+    "target": "MONSTER · 1994 · 漫画 · MONSTER (漫畫)",
+    "evidence": "https://zh.wikipedia.org/wiki/MONSTER_(%E6%BC%AB%E7%95%AB) ; https://www.wikidata.org/wiki/Q858384（P31=Q21198342，P580 返回中最早年=1994，站点链接数=39；待独立复核）",
+    "expected": [
+      "wikidata:item:Q858384"
+    ]
+  },
+  {
+    "id": "comic087",
+    "kind": "漫画",
+    "group": "版本",
+    "query": "波斯波利斯 2000",
+    "target": "波斯波利斯 · 2000 · 漫画 · 波斯波利斯 (漫畫)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%B3%A2%E6%96%AF%E6%B3%A2%E5%88%A9%E6%96%AF_(%E6%BC%AB%E7%95%AB) ; https://www.wikidata.org/wiki/Q756604（P31=Q725377，P580 返回中最早年=2000，站点链接数=38；待独立复核）",
+    "expected": [
+      "wikidata:item:Q756604"
+    ]
+  },
+  {
+    "id": "comic088",
+    "kind": "漫画",
+    "group": "版本",
+    "query": "七大罪 2012",
+    "target": "七大罪 · 2012 · 漫画 · 七大罪 (漫畫)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%B8%83%E5%A4%A7%E7%BD%AA_(%E6%BC%AB%E7%95%AB) ; https://www.wikidata.org/wiki/Q9048543（P31=Q21198342，P580 返回中最早年=2012，站点链接数=33；待独立复核）",
+    "expected": [
+      "wikidata:item:Q9048543"
+    ]
+  },
+  {
+    "id": "comic089",
+    "kind": "漫画",
+    "group": "版本",
+    "query": "X 1992",
+    "target": "X · 1992 · 漫画 · X (漫畫)",
+    "evidence": "https://zh.wikipedia.org/wiki/X_(%E6%BC%AB%E7%95%AB) ; https://www.wikidata.org/wiki/Q730229（P31=Q21198342，P580 返回中最早年=1992，站点链接数=23；待独立复核）",
+    "expected": [
+      "wikidata:item:Q730229"
+    ]
+  },
+  {
+    "id": "comic090",
+    "kind": "漫画",
+    "group": "版本",
+    "query": "亚人 2012",
+    "target": "亚人 · 2012 · 漫画 · 亞人 (漫畫)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%BA%9E%E4%BA%BA_(%E6%BC%AB%E7%95%AB) ; https://www.wikidata.org/wiki/Q15732099（P31=Q21198342，P580 返回中最早年=2012，站点链接数=22；待独立复核）",
+    "expected": [
+      "wikidata:item:Q15732099"
+    ]
+  },
+  {
+    "id": "comic091",
+    "kind": "漫画",
+    "group": "版本",
+    "query": "300 1998",
+    "target": "300 · 1998 · 漫画 · 300 (漫畫)",
+    "evidence": "https://zh.wikipedia.org/wiki/300_(%E6%BC%AB%E7%95%AB) ; https://www.wikidata.org/wiki/Q29233（P31=Q725377，P580 返回中最早年=1998，站点链接数=22；待独立复核）",
+    "expected": [
+      "wikidata:item:Q29233"
+    ]
+  },
+  {
+    "id": "comic092",
+    "kind": "漫画",
+    "group": "版本",
+    "query": "LOVELESS 2001",
+    "target": "LOVELESS · 2001 · 漫画 · LOVELESS (漫畫)",
+    "evidence": "https://zh.wikipedia.org/wiki/LOVELESS_(%E6%BC%AB%E7%95%AB) ; https://www.wikidata.org/wiki/Q520175（P31=Q21198342，P580 返回中最早年=2001，站点链接数=21；待独立复核）",
+    "expected": [
+      "wikidata:item:Q520175"
+    ]
+  },
+  {
+    "id": "comic093",
+    "kind": "漫画",
+    "group": "版本",
+    "query": "万有引力 1996",
+    "target": "万有引力 · 1996 · 漫画 · 萬有引力 (漫畫)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%90%AC%E6%9C%89%E5%BC%95%E5%8A%9B_(%E6%BC%AB%E7%95%AB) ; https://www.wikidata.org/wiki/Q696532（P31=Q21198342，P580 返回中最早年=1996，站点链接数=21；待独立复核）",
+    "expected": [
+      "wikidata:item:Q696532"
+    ]
+  },
+  {
+    "id": "comic094",
+    "kind": "漫画",
+    "group": "版本",
+    "query": "蓝色时期 2017",
+    "target": "蓝色时期 · 2017 · 漫画 · 藍色時期 (漫畫)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%97%8D%E8%89%B2%E6%99%82%E6%9C%9F_(%E6%BC%AB%E7%95%AB) ; https://www.wikidata.org/wiki/Q74458180（P31=Q21198342，P580 返回中最早年=2017，站点链接数=21；待独立复核）",
+    "expected": [
+      "wikidata:item:Q74458180"
+    ]
+  },
+  {
+    "id": "comic095",
+    "kind": "漫画",
+    "group": "版本",
+    "query": "BECK 1999",
+    "target": "BECK · 1999 · 漫画 · BECK (漫画)",
+    "evidence": "https://zh.wikipedia.org/wiki/BECK_(%E6%BC%AB%E7%94%BB) ; https://www.wikidata.org/wiki/Q339394（P31=Q21198342，P580 返回中最早年=1999，站点链接数=20；待独立复核）",
+    "expected": [
+      "wikidata:item:Q339394"
+    ]
+  },
+  {
+    "id": "comic096",
+    "kind": "漫画",
+    "group": "版本",
+    "query": "黑猫 2000",
+    "target": "黑猫 · 2000 · 漫画 · 黑貓 (日本漫畫)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%BB%91%E8%B2%93_(%E6%97%A5%E6%9C%AC%E6%BC%AB%E7%95%AB) ; https://www.wikidata.org/wiki/Q880172（P31=Q21198342，P580 返回中最早年=2000，站点链接数=20；待独立复核）",
+    "expected": [
+      "wikidata:item:Q880172"
+    ]
+  },
+  {
+    "id": "comic097",
+    "kind": "漫画",
+    "group": "版本",
+    "query": "艾玛 2002",
+    "target": "艾玛 · 2002 · 漫画 · 艾瑪 (漫畫)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%89%BE%E7%91%AA_(%E6%BC%AB%E7%95%AB) ; https://www.wikidata.org/wiki/Q1137447（P31=Q21198342，P580 返回中最早年=2002，站点链接数=18；待独立复核）",
+    "expected": [
+      "wikidata:item:Q1137447"
+    ]
+  },
+  {
+    "id": "comic098",
+    "kind": "漫画",
+    "group": "版本",
+    "query": "罗马浴场 2008",
+    "target": "罗马浴场 · 2008 · 漫画 · 羅馬浴場 (漫畫)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%BE%85%E9%A6%AC%E6%B5%B4%E5%A0%B4_(%E6%BC%AB%E7%95%AB) ; https://www.wikidata.org/wiki/Q970006（P31=Q21198342，P580 返回中最早年=2008，站点链接数=18；待独立复核）",
+    "expected": [
+      "wikidata:item:Q970006"
+    ]
+  },
+  {
+    "id": "comic099",
+    "kind": "漫画",
+    "group": "版本",
+    "query": "青出于蓝 1998",
+    "target": "青出于蓝 · 1998 · 漫画 · 青出於藍 (漫畫)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%9D%92%E5%87%BA%E6%96%BC%E8%97%8D_(%E6%BC%AB%E7%95%AB) ; https://www.wikidata.org/wiki/Q280619（P31=Q21198342，P580 返回中最早年=1998，站点链接数=17；待独立复核）",
+    "expected": [
+      "wikidata:item:Q280619"
+    ]
+  },
+  {
+    "id": "comic100",
+    "kind": "漫画",
+    "group": "版本",
+    "query": "H2 1992",
+    "target": "H2 · 1992 · 漫画 · H2 (漫画)",
+    "evidence": "https://zh.wikipedia.org/wiki/H2_(%E6%BC%AB%E7%94%BB) ; https://www.wikidata.org/wiki/Q652892（P31=Q21198342，P580 返回中最早年=1992，站点链接数=16；待独立复核）",
+    "expected": [
+      "wikidata:item:Q652892"
+    ]
+  }
+]

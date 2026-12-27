@@ -1,239 +1,176 @@
 /**
- * 一键启动：本机服务 + Cloudflare 隧道，都挂在这一个进程底下。
- *
- * 四条不变量（别再改错）：
- *
- *   0. 每次启动都是一次干净重启。先收掉上一次遗留的后台（旧的启动器、
- *      5273 上的服务、tunnel-run、残留的 cloudflared），再起全新的进程。
- *      不再复用「已经在跑」的旧服务：旧服务可能只监听 127.0.0.1、跑的是旧代码、
- *      隧道可能是上一个 cloudflared 留下的——复用它们正是「手机打不开 / 地址
- *      连着连着 502」的来源。清理逻辑在 scripts/reclaim-previous.ps1。
- *
- *   1. 隧道连不上 ≠ 服务该停。隧道失败时保留本机服务，局域网继续可用，
- *      否则「局域网地址同样能用」就是一句谎话——手机扫码必然打不开。
- *
- *   2. 手机要连，服务必须监听 0.0.0.0。只监听 127.0.0.1 的服务，本机浏览器
- *      能开、手机连不上。
- *
- *   3. 隧道只能有一个主人。这里只起 tunnel-run.mjs 做「显示 + 二维码」，
- *      cloudflared 由服务端的 peer-tunnel 统一管理。以前两边各起一条，
- *      抢 Cloudflare 的免费配额，换来 429 Too Many Requests。
- *
- * 没有用批处理的 start 去起"独立窗口"，因为那种子进程属于发起它的作业对象：
- * 脚本一退出，服务和隧道可能一起被回收，表现是"明明打印了地址，过一会儿就 502"。
- * 这里两个都是本进程的子进程，窗口在就一直在，关窗口时整棵进程树一起收掉。
+ * 桌面启动器的网页入口。无参数进入菜单，不因旧脚本误开公网。
+ * 不再按端口、进程名清场：另一个窗口、独立安装版和其他 Node 工具可能都在工作。
+ * 仅 --tunnel 让服务端管理 cloudflared；地址显示器退出不应中断本机服务。
  */
-import { execSync, spawn, spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
 import fs from 'node:fs'
-import http from 'node:http'
-import os from 'node:os'
+import net from 'node:net'
 import path from 'node:path'
+import { setTimeout as sleep } from 'node:timers/promises'
 
-const APP = 'F:\\anime-log'
+const APP = path.resolve(import.meta.dirname, '..')
 const PORT = 5273
-
-const children = []
+const origin = `http://127.0.0.1:${PORT}`
+const instance = randomUUID()
+const children = new Set()
 let stopping = false
-let serverAlive = false
+// 旧「停止全部」仅通知这套启动器。不要通过端口或进程名猜测服务的所有者。
+const control = String.raw`\\.\pipe\anime-log-r7-web-${PORT}`
+function stopWeb() {
+  const socket = net.connect(control, () => socket.end('stop'))
+  socket.setTimeout(2500, () => socket.destroy(new Error('停止请求超时')))
+  socket.on('data', () => console.log('  已通知本次启动器停止网页服务。'))
+  socket.on('error', error => {
+    console.log(error.code === 'ENOENT' ? '  没有由 R7 启动器管理的网页。独立窗口请直接关闭。' : error.message)
+    if (error.code !== 'ENOENT') process.exitCode = 1
+  })
+}
+function bindControl() {
+  const pipe = net.createServer(socket => {
+    socket.setTimeout(1500, () => socket.destroy())
+    socket.on('error', () => socket.destroy())
+    socket.once('data', data => {
+      if (data.toString() !== 'stop') return socket.destroy()
+      socket.end('ok', () => shutdown())
+    })
+  })
+  pipe.on('error', () => console.warn('  无法启用停止快捷方式，请在本窗口按 Ctrl+C 停止。'))
+  pipe.listen(control)
+}
 
-function track(proc) {
-  children.push(proc)
+function start(args, env = process.env) {
+  const proc = spawn(process.execPath, args, { cwd: APP, env, stdio: 'inherit', windowsHide: true })
+  children.add(proc)
+  proc.once('exit', () => children.delete(proc))
+  proc.once('error', err => {
+    if (!proc.pid) children.delete(proc)
+    console.error(`  [失败] ${args[0]}：${err.message}`)
+  })
   return proc
 }
 
-/** 结束一个子进程及其全部后代（Windows 下 p.kill() 只杀直接子进程，会漏掉 cloudflared） */
-function killTree(pid) {
-  if (!pid) return
-  if (process.platform === 'win32') {
-    try {
-      spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true, timeout: 10000 })
-    } catch { /* 已经退了就算了 */ }
-  } else {
-    try { process.kill(pid, 'SIGTERM') } catch { /* ignore */ }
-  }
-}
-
 function killAll() {
-  const list = children.splice(0)
-  for (const p of list) killTree(p.pid)
+  for (const proc of children) {
+    if (!proc.pid || proc.exitCode !== null || proc.signalCode !== null) continue
+    if (process.platform === 'win32') {
+      spawnSync('taskkill', ['/PID', String(proc.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true, timeout: 10000 })
+    } else {
+      proc.kill()
+    }
+  }
+  children.clear()
 }
 
 function shutdown(code = 0) {
   stopping = true
-  killAll()
   process.exit(code)
 }
 
-process.on('SIGINT', () => shutdown(0))
-process.on('SIGTERM', () => shutdown(0))
-process.on('SIGHUP', () => shutdown(0))
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => shutdown())
 process.on('exit', killAll)
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
-
-function probe(host = '127.0.0.1') {
-  return new Promise((resolve) => {
-    const req = http.get({ host, port: PORT, path: '/', timeout: 1200 }, (res) => {
-      res.resume()
-      resolve(res.statusCode === 200)
-    })
-    req.on('error', () => resolve(false))
-    req.on('timeout', () => { req.destroy(); resolve(false) })
-  })
-}
-
-function lanUrls() {
-  return Object.values(os.networkInterfaces())
-    .flat()
-    .filter((x) => x && x.family === 'IPv4' && !x.internal)
-    .filter((x) => !/^172\.(1[6-9]|2\d|3[01])\./.test(x.address))
-    .filter((x) => !/^169\.254\./.test(x.address))
-    .map((x) => `http://${x.address}:${PORT}`)
-}
-
-function showLanFallback() {
-  const urls = lanUrls()
-  if (urls.length) for (const u of urls) console.log('    ' + u)
-  else console.log('    （没找到局域网地址，检查一下网络连接）')
-}
-
-const KILL_REASON = {
-  PORT: `占用端口 ${PORT}`,
-  SCRIPT: '旧启动器 / 隧道显示脚本',
-  TUNNEL: '旧隧道（cloudflared）',
-  CHILD: '旧进程的子进程',
-}
-
-/** 收掉上一次运行遗留的后台进程；返回被结束的进程描述 */
-function reclaimPrevious() {
-  const script = path.join(APP, 'scripts', 'reclaim-previous.ps1')
-  if (!fs.existsSync(script)) return []
-  const keep = [process.pid, process.ppid].filter((n) => Number.isInteger(n) && n > 0).join(',')
-  const r = spawnSync('powershell.exe', [
-    '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass',
-    '-File', script, '-Port', String(PORT), '-Keep', keep,
-  ], { encoding: 'utf8', windowsHide: true, timeout: 25000 })
-  const killed = []
-  for (const line of (r.stdout || '').split(/\r?\n/)) {
-    const m = /^KILLED\|(\d+)\|([^|]*)\|([A-Z]+)\s*$/.exec(line.trim())
-    if (!m) continue
-    killed.push({ pid: m[1], name: m[2], reason: KILL_REASON[m[3]] || m[3] })
+function checkBuild() {
+  if (Number(process.versions.node.split('.')[0]) < 24) throw Error('请使用 Node.js 24。')
+  for (const dependency of ['undici', 'qrcode', 'opencc-js', 'pinyin-pro']) {
+    try { import.meta.resolve(dependency) } catch { throw Error(`缺少 ${dependency}，请先在项目目录运行 npm ci。`) }
   }
-  return killed
+  const dist = path.join(APP, 'dist')
+  const html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
+  const entry = /<script[^>]+src="\/(assets\/[\w.-]+\.js)"/.exec(html)?.[1]
+  const assets = /<meta name="anime-log-offline" content="([^"]+)"/.exec(html)?.[1].split(' ') ?? []
+  if (!entry || !assets.includes(entry) || !assets.some(file => file.endsWith('.css')) ||
+    assets.some(file => !/^assets\/[\w.-]+\.(js|css)$/.test(file) || !fs.statSync(path.join(dist, file), { throwIfNoEntry: false })?.isFile())) {
+    throw Error('入口或离线分包缺失，不启动不完整的网页。')
+  }
+  if (!fs.readFileSync(path.join(dist, entry), 'utf8').includes('r7-destinations')) {
+    throw Error('检测到旧版网页，请先重新构建 R7。')
+  }
+  console.log(`  网页构建：${entry}，${assets.length} 个脚本和样式。`)
 }
 
-/** 等旧服务真正让出端口；超时返回 false */
-async function waitPortFree(ms = 8000) {
-  const until = Date.now() + ms
-  do {
-    if (!(await probe())) return true
-    await sleep(300)
-  } while (Date.now() < until)
-  return !(await probe())
-}
-
-function startServer() {
-  const server = track(spawn(process.execPath, ['server/index.mjs', '--resident'], {
-    cwd: APP,
-    env: { ...process.env, HOST: '0.0.0.0', PORT: String(PORT) },
-    stdio: 'inherit',
-    windowsHide: true,
-  }))
-  serverAlive = true
-  server.on('exit', (code) => {
-    serverAlive = false
-    if (stopping) return
-    if (code) {
-      console.log(`  [失败] 服务退出（code ${code}），请看上面最后几行。`)
-      shutdown(1)
-    }
+// 先检查实际监听地址；不向占用端口的其他程序发送探测请求。
+async function checkPort(host) {
+  const socket = net.createServer()
+  await new Promise((resolve, reject) => {
+    socket.once('error', reject)
+    socket.listen(PORT, host, () => socket.close(resolve))
   })
-  return server
 }
 
 async function waitServerReady() {
-  for (let i = 0; i < 40; i += 1) {
-    if (await probe()) return true
-    await sleep(500)
+  const until = Date.now() + 20_000
+  while (Date.now() < until) {
+    try {
+      const response = await fetch(`${origin}/api/health`, { redirect: 'error', signal: AbortSignal.timeout(1200) })
+      const body = await response.json()
+      if (response.ok && body.ok && body.desktopInstance === instance) return
+    } catch { /* 服务还没完成监听 */ }
+    await sleep(300)
   }
-  return false
-}
-
-function banner() {
-  console.log('')
-  console.log('  ============================================================')
-  console.log('   番账 · 一键启动')
-  console.log('  ============================================================')
-  console.log('')
+  throw Error('20 秒内未能确认本次服务，已取消启动。')
 }
 
 async function main() {
-  banner()
-
-  // 0. 干净重启：旧的不去，新的不来
-  const killed = reclaimPrevious()
-  if (killed.length) {
-    console.log(`  发现上一次遗留的后台进程，正在关闭（${killed.length} 个）：`)
-    for (const k of killed) console.log(`    - ${k.name} (PID ${k.pid})：${k.reason}`)
-  } else {
-    console.log('  没有发现遗留的后台进程。')
+  let mode = process.argv[2] ?? '--menu'
+  if (process.argv.length > 3) throw Error('启动参数过多。')
+  if (mode === '--stop-web' && process.platform === 'win32') return stopWeb()
+  if (mode === '--menu' || mode === '--check') {
+    const { checkMenu, chooseMode, openLegacy } = await import('./launch-menu.mjs')
+    if (mode === '--check') checkMenu()
+    else {
+      mode = chooseMode()
+      if (!mode) return
+      if (mode === '--legacy') return openLegacy()
+    }
   }
-
-  if (!(await waitPortFree())) {
-    console.log(`  [失败] 端口 ${PORT} 仍被占用，旧进程没能关掉，无法启动新服务。`)
-    console.log('         请手动结束占用该端口的程序后再试。')
-    process.exit(1)
+  if (!['--trial', '--check', '--local', '--lan', '--tunnel'].includes(mode)) {
+    throw Error('请选择 --trial、--check、--local、--lan 或 --tunnel。')
   }
-
-  // 旧隧道地址属于已经被关掉的 cloudflared，删掉以免把失效地址当现成的
-  try { fs.rmSync(path.join(APP, 'logs', 'tunnel-url.txt'), { force: true }) } catch { /* ignore */ }
-
-  console.log('  正在启动新的本机服务……')
-  startServer()
-  if (!(await waitServerReady())) {
-    console.log('  [失败] 20 秒内服务没起来，看上面服务打印的报错。')
-    shutdown(1)
+  try { checkBuild() } catch (error) {
+    throw Error(`${error.message}\n  检查依赖后，在 ${APP} 运行 npm run build。`)
   }
-  console.log('  服务已就绪。局域网地址：')
-  showLanFallback()
-
-  console.log('')
-  console.log('  接着连 Cloudflare……')
-  console.log('')
-
-  const tunnel = track(spawn(process.execPath, [path.join('scripts', 'tunnel-run.mjs'), '--managed'], {
-    cwd: APP,
-    stdio: 'inherit',
-    windowsHide: true,
-  }))
-
-  tunnel.on('exit', async (code) => {
+  if (mode === '--trial') {
+    const { openTrial } = await import('./launch-menu.mjs')
+    return openTrial()
+  }
+  if (mode === '--check') {
+    console.log('  [OK] 网页资源检查完成，未启动服务或公网隧道。')
+    return
+  }
+  if (process.env.ANIME_LOG_PUBLIC_TRIAL === '1') throw Error('当前环境为受限演示模式，请使用独立试用入口。')
+  const host = mode === '--local' ? '127.0.0.1' : '0.0.0.0'
+  await checkPort(host)
+  const tunnel = mode === '--tunnel' && process.env.ANIME_LOG_PUBLIC_SYNC !== '0'
+  const server = start(['server/index.mjs', ...(tunnel ? ['--resident'] : [])], {
+    ...process.env, HOST: host, PORT: String(PORT), ANIME_LOG_DESKTOP_INSTANCE: instance,
+    ANIME_LOG_PUBLIC_SYNC: tunnel ? '1' : '0', ANIME_LOG_ENABLE_DUMP: '0',
+  })
+  server.once('error', () => shutdown(1))
+  server.once('exit', code => {
     if (stopping) return
-    console.log('')
-    if (!code) {
-      console.log('  [结束] 隧道已停止。')
-      shutdown(0)
-      return
-    }
-
-    console.log('  [结束] 隧道没连上，原因见上面。')
-
-    // 关键：隧道失败不等于服务该停。服务还在就留着，局域网继续可用。
-    if (serverAlive) {
-      console.log('')
-      console.log('  本机服务还在跑，局域网仍然可用：')
-      showLanFallback()
-      console.log('')
-      console.log('  这个窗口关掉，服务才会停；想重试隧道就重开一次启动器（会自动清掉旧进程）。')
-      return
-    }
-
-    console.log('  本机服务也已经退出了，没有可用的地址。')
-    process.exit(1)
+    if (code !== 0) console.error('  [失败] 服务已退出，请检查上方错误。')
+    shutdown(code ?? 1)
+  })
+  await waitServerReady()
+  if (process.platform === 'win32') bindControl()
+  console.log(`\n  服务已就绪。在电脑浏览器打开 ${origin}/`)
+  console.log('  请保持这个窗口打开；按 Ctrl+C 停止本次服务。')
+  if (!tunnel) {
+    console.log(mode === '--local' ? '  仅本机访问，未启用局域网和公网。' : '  仅本机和局域网可用，未启用公网。')
+    return
+  }
+  console.log('  等待公网入口。手机配对请用「设置 → 数据 → 同步 → 发起」中的新二维码。')
+  const display = start(['scripts/tunnel-run.mjs', '--managed'])
+  display.once('close', () => {
+    if (!stopping) console.log('  地址显示器已退出，本机与局域网服务仍在运行。请到「设备同步」查看连接状态。')
   })
 }
 
-main().catch((e) => {
-  console.log('  [失败] ' + (e?.message || e))
+main().catch(error => {
+  console.error('  [失败] ' + (error.code === 'EADDRINUSE'
+    ? `端口 ${PORT} 已被占用。请使用已打开的番账窗口，或先关闭原服务再试。未结束任何已有进程。`
+    : error.message))
   shutdown(1)
 })

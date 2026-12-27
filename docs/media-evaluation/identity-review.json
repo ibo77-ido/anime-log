@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-25",
+  "purpose": "仅用于复查候选的媒介身份。不是已冻结标注、独立盲测、搜索命中或直达成绩。",
+  "source": "Wikidata wbgetentities，保留有效 P31/P136、简短描述和中文站点标志；不能还原原始声明。",
+  "pools": [
+    {
+      "kind": "电影",
+      "file": "film.draft.json",
+      "digest": "5c062c862ab7af4e60f173b12039a9d100f88f33e3ce72423e72051219957717",
+      "passed": 100
+    },
+    {
+      "kind": "电视剧",
+      "file": "series.candidate.json",
+      "digest": "07bc222b10f28e6ba3d5b7e8923a048ad3a551ca58694c55070accce2b08c387",
+      "passed": 96
+    },
+    {
+      "kind": "综艺",
+      "file": "variety.candidate.json",
+      "digest": "54ed3a181fe0b0909ce465bf6bd0ee7bc67cdbf4b04381d00692653567a1fa21",
+      "passed": 91
+    },
+    {
+      "kind": "纪录片",
+      "file": "documentary.candidate.json",
+      "digest": "328f3373199192e5abec28ac3360658fa02d69be693ecdff8428ea5abbf9788b",
+      "passed": 100
+    },
+    {
+      "kind": "小说",
+      "file": "novel.candidate.json",
+      "digest": "ba66d008a5fcdab141eb3c4bd956eed9596cddea9e2c44e2dcfc02b9404e7737",
+      "passed": 99
+    },
+    {
+      "kind": "漫画",
+      "file": "comic.candidate.json",
+      "digest": "97f469ddd113cc49fb84a28ce81795e09074f813d32fe42b4403f0a9d2e70ed6",
+      "passed": 100
+    }
+  ],
+  "supplements": [
+    {
+      "id": "ser011",
+      "qid": "Q109258103",
+      "title": "紧急公关",
+      "basis": "央视网电视剧档案",
+      "url": "https://tv.cctv.com/2021/01/17/VIDAxsdl81KmEr5ZaSrCrPTd210117.shtml"
+    },
+    {
+      "id": "ser018",
+      "qid": "Q18652362",
+      "title": "大清盐商",
+      "basis": "央视网电视剧档案",
+      "url": "https://tv.cctv.com/2014/12/22/VIDA1419231460505218.shtml"
+    },
+    {
+      "id": "ser020",
+      "qid": "Q85882357",
+      "title": "父母爱情",
+      "basis": "央视网电视剧档案",
+      "url": "https://tv.cctv.com/2014/01/07/VIDA1389081608990301.shtml"
+    },
+    {
+      "id": "ser021",
+      "qid": "Q16690228",
+      "title": "正阳门下",
+      "basis": "央视网电视剧档案",
+      "url": "https://tv.cctv.com/2013/08/08/VIDA1375952583254184.shtml"
+    },
+    {
+      "id": "var001",
+      "qid": "Q16078184",
+      "title": "非常6+1",
+      "basis": "央视网综艺栏目，2003-10-28 首播，选秀",
+      "url": "https://ent.cctv.com/2012/12/10/VIDA1355154444173753.shtml"
+    },
+    {
+      "id": "var008",
+      "qid": "Q15900510",
+      "title": "超級夜總會",
+      "basis": "2014 金钟奖综艺节目奖入围名单",
+      "url": "https://gba.tavis.tw/52nd/list_tv_103.html"
+    },
+    {
+      "id": "var011",
+      "qid": "Q15896289",
+      "title": "金頭腦",
+      "basis": "2013 金钟奖综艺节目奖入围名单",
+      "url": "https://gba.tavis.tw/52nd/list_tv_102.html"
+    },
+    {
+      "id": "var013",
+      "qid": "Q15927335",
+      "title": "最強大國民",
+      "basis": "2014 金钟奖综艺节目奖入围名单",
+      "url": "https://gba.tavis.tw/52nd/list_tv_103.html"
+    },
+    {
+      "id": "var017",
+      "qid": "Q55697615",
+      "title": "一呼百應",
+      "basis": "2019 金钟奖益智及实境节目奖入围名单",
+      "url": "https://gba.tavis.tw/55th/list/108/"
+    },
+    {
+      "id": "var019",
+      "qid": "Q65047052",
+      "title": "全民星攻略",
+      "basis": "2019 金钟奖益智及实境节目奖入围名单",
+      "url": "https://gba.tavis.tw/55th/list/108/"
+    },
+    {
+      "id": "var020",
+      "qid": "Q65047944",
+      "title": "阮三个",
+      "basis": "2019 金钟奖益智及实境节目奖入围名单",
+      "url": "https://gba.tavis.tw/55th/list/108/"
+    },
+    {
+      "id": "var022",
+      "qid": "Q97171087",
+      "title": "36題愛上你",
+      "basis": "2021 金钟奖综艺节目奖名单，finalistID 35",
+      "url": "https://attach.setn.com/data/dynamic/list_tv_110.json"
+    },
+    {
+      "id": "var023",
+      "qid": "Q97158663",
+      "title": "菱格世代DD52",
+      "basis": "2021 金钟奖综艺节目奖名单，finalistID 39",
+      "url": "https://attach.setn.com/data/dynamic/list_tv_110.json"
+    },
+    {
+      "id": "nov018",
+      "qid": "Q24837018",
+      "title": "生命册",
+      "basis": "中国作家网茅盾文学奖提名公告，李佩甫，作家出版社，2012 年 3 月",
+      "url": "https://www.chinawriter.com.cn/n1/2016/0707/c403963-28533609.html"
+    }
+  ]
+}

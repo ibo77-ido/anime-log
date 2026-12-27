@@ -15,6 +15,7 @@ beforeEach(async () => {
   await db.seasons.clear()
   await db.logs.clear()
   await db.graves.clear()
+  await db.mediaShelf.clear()
 })
 
 function emptySnap(): Snapshot {

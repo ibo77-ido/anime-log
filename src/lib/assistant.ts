@@ -12,12 +12,19 @@ import { epCeiling, seasonProgressType } from '@/lib/runstate'
 import { setAiringWeekday } from '@/lib/seasonSchedule'
 import { displayLabel, seasonNoOf } from '@/lib/series'
 import { primarySourceKey } from '@/lib/source'
-import { calendarProgress, WEEKDAY_NAMES } from '@/lib/weeklyCalendar'
+import { WEEKDAY_NAMES } from '@/lib/weeklyCalendar'
 import type { SeasonRow, Weekday } from '@/types'
 
 export const days = '一二三四五六日'
 const numbers = ['零','一','二','三','四','五','六','七','八','九','十']
-export const asNumber = (value: string) => value === '两' ? 2 : numbers.includes(value) ? numbers.indexOf(value) : Number(value)
+export const asNumber = (value: string) => {
+  if (value === '两') return 2
+  if (/^\d+$/.test(value)) return Number(value)
+  if (numbers.includes(value)) return numbers.indexOf(value)
+  const match = /^([一二两三四五六七八九]?)(?:十)([一二两三四五六七八九]?)$/.exec(value)
+  if (match) return (match[1] ? numbers.indexOf(match[1]) : 1) * 10 + (match[2] ? numbers.indexOf(match[2]) : 0)
+  return NaN
+}
 export const unsupportedChange = /不要|别(?:给|把|改|加|减)|不(?:要|用|能|想)|能否|能不能|\?|？|如果|假如|假设|例如|举例|引用|(?:然后|顺便|再帮|以及|并且|同时)|[；;。\n]/
 
 function splitTitle(value: string) {
@@ -44,7 +51,7 @@ export function parseLocalCommand(text: string): ActionCandidate | null {
   const arrangement = arrangementFromText(input)
   if (arrangement) return { kind: 'watchArrangement', args: arrangement }
   if (/排期|更新|放送/.test(input) && !/改|设|调|恢复|打开/.test(input)) {
-    const simple = input.match(/^(今天|明天|本[周週]|(?:星期|周)[一二三四五六日天])(?:我追的番|我的|哪些番|平台|有哪些|有什么|的|我看|都)*(?:排期|更新|放送)(?:了什么|什么|了吗|有哪些|都有哪些)?[？?！!。]?$/)
+    const simple = input.match(/^(今天|明天|本[周週]|(?:星期|周)[一二三四五六日天])(?:我追的番|我的|哪些番|平台|有哪些番?|有什么番?|的|我看|都)*(?:排期|更新|放送)(?:了什么|什么|了吗|有哪些|都有哪些)?[？?！!。]?$/)
     if (simple) {
       const date = simple[1]
       const weekday = days.indexOf(date.replace(/^(周|星期)/, '').replace('天', '日')) + 1
@@ -53,7 +60,7 @@ export function parseLocalCommand(text: string): ActionCandidate | null {
     }
   }
   if (unsupportedChange.test(input)) return null
-  const progress = input.match(/^(?:请|帮我)?\s*(?:给|把)?\s*(.+?)\s*(?:帮我|已经|又)?\s*(加看|多看|加|\+|＋|退回|退|少记|减|[-−])\s*([一二三四五六七八九十两\d]{1,2})\s*(?:集|话)?$/)
+  const progress = input.match(/^(?:请|帮我)?\s*(?:给|把)?\s*(.+?)\s*(?:帮我|已经|又)?\s*(加看了?|多看了?|加|\+|＋|退回|退|少记|减|[-−])\s*([一二三四五六七八九十两\d]{1,2})\s*(?:集|话)?$/)
   if (progress && !/更新到|看到|我记得/.test(progress[1])) {
     const value = asNumber(progress[3]) * (/^(加|多|[+＋])/.test(progress[2]) ? 1 : -1)
     return { kind: 'progress', args: { ...splitTitle(progress[1]), delta: value } }
@@ -185,8 +192,7 @@ export async function executeProgressPlan(plan: ReturnType<typeof makeProgressPl
 }
 
 export function watchBrief(rows: SeasonRow[]) {
-  return rows.filter(row => row.season.status === 'watching')
-    .map(row => ({ row, pending: calendarProgress(row).pending }))
-    .filter((item): item is { row: SeasonRow; pending: number } => (item.pending ?? 0) > 0)
-    .sort((a, b) => b.pending - a.pending)
+  return rows.filter(({ season }) => season.resume || (season.watchedEps > 0 && season.lastWatchedAt != null))
+    .map(row => ({ row, at: (row.season.resume ? row.season.resumeAt : row.season.lastWatchedAt) ?? 0 }))
+    .sort((a, b) => Number(!!b.row.season.resume) - Number(!!a.row.season.resume) || b.at - a.at)
 }

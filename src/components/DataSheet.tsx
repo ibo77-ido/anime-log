@@ -1,3 +1,4 @@
+import AskAssistant from '@/components/AskAssistant'
 import { useEffect, useRef, useState } from 'react'
 import { db } from '@/db'
 import { backfillRegion, type RegionSuggestion } from '@/lib/backfillRegion'
@@ -372,7 +373,7 @@ export default function DataSheet({ onClose, onToast, onOpenDoctor, onOpenMove, 
     try {
       const { merge } = await syncNow()
       const changed = merge
-        ? merge.addedWorks + merge.updatedWorks + merge.addedSeasons + merge.updatedSeasons
+        ? merge.addedWorks + merge.updatedWorks + merge.addedSeasons + merge.updatedSeasons + merge.addedLogs + (merge.addedMediaShelf ?? 0) + (merge.updatedMediaShelf ?? 0)
         : 0
       onToast(merge?.identityConflicts?.length
         ? `已同步 · ${merge.identityConflicts.length} 个来源对应多条记录，已保留，请核对`
@@ -656,7 +657,7 @@ export default function DataSheet({ onClose, onToast, onOpenDoctor, onOpenMove, 
          * 以前两个并排的「同步」标题，只会让人站在那儿不知道该点哪个。
          */}
         <div className="data-sec" ref={syncSection} tabIndex={-1} aria-label="同步">
-          <div className="data-sec-title">同步</div>
+          <div className="data-sec-title">同步 <AskAssistant modal scope={{kind:'native',label:'数据与同步',ids:[]}} /></div>
           <PeerSync onToast={onToast} requested={operation === 'pair_join' ? 'join' : operation === 'pair_create' ? 'create' : undefined} />
 
           {!trial && (

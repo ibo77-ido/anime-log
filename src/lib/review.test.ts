@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { buildReview } from '@/lib/review'
+import { buildReview, reviewMonth, reviewSource, reviewWindow } from '@/lib/review'
 import type { ProgressLog, Season, Work } from '@/types'
 
-const NOW = new Date('2026-11-29T12:00:00+08:00')
+const NOW = new Date(2026, 10, 29, 12)
 
 let seq = 0
 /** 操作时间要递增：补记过去的日期时，at 是「现在」，watchedAt 才是那一天 */
@@ -17,7 +17,7 @@ function makeLog(seasonId: string, from: number, to: number, day: string): Progr
     fromEp: from,
     toEp: to,
     at: OP_BASE + opSeq * 1000,
-    watchedAt: new Date(day).getTime(),
+    watchedAt: new Date(`${day}T12:00:00`).getTime(),
     datePrecision: 'day',
     updatedAt: OP_BASE + opSeq * 1000,
     source: 'tap',
@@ -59,7 +59,7 @@ function makeWork(id: string, title: string, createdAt: string): Work {
     pinned: false,
     deletedAt: null,
     yearSeason: null,
-    createdAt: new Date(createdAt).getTime(),
+    createdAt: new Date(`${createdAt}T12:00:00`).getTime(),
     updatedAt: 1,
   } as Work
 }
@@ -68,10 +68,10 @@ describe('回顾统计', () => {
   const w1 = makeWork('w1', '鬼灭之刃', '2026-11-26')      // 本周新增
   const w2 = makeWork('w2', '迷宫饭', '2026-01-05')        // 年初新增
   const s1 = makeSeason('s1', 'w1')
-  const s2 = makeSeason('s2', 'w2', new Date('2026-11-28').getTime()) // 本周看完
+  const s2 = makeSeason('s2', 'w2', new Date(2026, 10, 28, 12).getTime()) // 本周看完
 
   const logs: ProgressLog[] = [
-    // 本周：周一到周三各 3 集
+    // 本周：周二到周四各 3 集
     makeLog('s1', 0, 3, '2026-11-24'),
     makeLog('s1', 3, 6, '2026-11-25'),
     makeLog('s1', 6, 9, '2026-11-26'),
@@ -79,11 +79,11 @@ describe('回顾统计', () => {
     makeLog('s2', 0, 5, '2026-11-21'),
     // 弃番的 reset 不算
     { ...makeLog('s2', 5, 0, '2026-11-27'), source: 'reset' },
-    // 十月的一笔（本月内、不在本周）
+    // 十一月的一笔（本月内、不在本周）
     makeLog('s2', 5, 9, '2026-11-10'),
   ]
 
-  it('周报：只算本周一之后的正增量', () => {
+  it('周报：从周一开始按季求净值', () => {
     const [week] = buildReview(logs, [s1, s2], [w1, w2], NOW)
     expect(week.label).toBe('本周')
     expect(week.episodes).toBe(9)
@@ -93,7 +93,7 @@ describe('回顾统计', () => {
     expect(week.top).toEqual([{ title: '鬼灭之刃', episodes: 9 }])
   })
 
-  it('月报：包含十月到现在的全部', () => {
+  it('月报：包含十一月的全部', () => {
     const [, month] = buildReview(logs, [s1, s2], [w1, w2], NOW)
     expect(month.episodes).toBe(18) // 9 + 5（11-21）+ 4（11-10），reset 不算
     expect(month.sub).toBe('11 月')
@@ -153,5 +153,57 @@ describe('回顾统计', () => {
     const deleted = { ...makeWork('w3', '弃番的番', '2026-11-27'), deletedAt: Date.now() }
     const [, month] = buildReview(logs, [s1, s2], [w1, w2, deleted], NOW)
     expect(month.added).toBe(1)
+  })
+})
+
+describe('T06 原生回顾与助手统计边界', () => {
+  const la = 'America/Los_Angeles'
+  const sh = 'Asia/Shanghai'
+  const event = (time: string, n = 1): ProgressLog => ({ id: time, seasonId: 's', at: Date.parse(time), fromEp: n - 1, toEp: n, source: 'input' })
+  it('用观看日期优先，旧日志用操作时间；月末、跨年、指定时区与设备本地一致', () => {
+    const first = event('2026-12-01T00:30:00+08:00')
+    const second = { ...event('2027-01-02T12:00:00+08:00', 2), watchedAt: Date.parse('2027-01-01T00:01:00+08:00') }
+    const logs = [first, second]
+    const now = new Date('2026-12-15T12:00:00Z')
+    expect(buildReview(logs, [], [], now, la).map(x => x.episodes)).toEqual([0, 1, 2])
+    expect(buildReview(logs, [], [], now, sh).map(x => x.episodes)).toEqual([0, 1, 1])
+    expect(buildReview([first], [], [], now, la)[1].episodes).toBe(0)
+    expect(buildReview([first], [], [], new Date('2026-11-15T12:00:00Z'), la)[1].episodes).toBe(1)
+    expect(reviewMonth(logs, null, now).total).toBe(buildReview(logs, [], [], now)[1].episodes)
+    expect(() => reviewMonth(logs, '2026-13')).toThrow(RangeError)
+  })
+
+  it.each([
+    ['2026-03-08', '2026-03-09T06:59:59Z', '2026-03-09T07:00:00Z', '3.2 – 3.8'],
+    ['2026-11-01', '2026-11-02T07:59:59Z', '2026-11-02T08:00:00Z', '10.26 – 11.1'],
+  ])('洛杉矶夏令时周 %s 的周日完整、周一不越界', (today, inside, outside, sub) => {
+    const logs = [event(inside), event(outside, 2)]
+    const [week] = buildReview(logs, [], [], new Date(`${today}T12:00:00Z`), la)
+    expect(week).toMatchObject({ episodes: 1, activeDays: 1, sub })
+  })
+
+  it('月、年补记不占据 1 日，也不混入仅部分覆盖的周或月份', () => {
+    const logs: ProgressLog[] = [
+      { ...makeLog('s', 0, 5, '2026-11-01'), datePrecision: 'month' },
+      { ...makeLog('b', 0, 7, '2026-01-01'), datePrecision: 'year' },
+    ]
+    const blocks = buildReview(logs, [], [], new Date(2026, 10, 1))
+    expect(blocks.map(x => [x.episodes, x.activeDays])).toEqual([[0, 0], [5, 0], [12, 0]])
+    expect(reviewMonth(logs, '2026-01').total).toBe(0)
+    expect(reviewMonth(logs, '2026-11').total).toBe(5)
+    expect(reviewWindow(reviewSource(logs, [], []), { from: '2026-10-30', to: '2026-11-04' }).coverage.partial).toBe(2)
+  })
+
+  it('先减后补回期初进度，恢复旧进度的日子不算新观看日', () => {
+    const logs = [makeLog('b', 10, 6, '2026-11-23'), makeLog('b', 6, 8, '2026-11-24'), makeLog('b', 8, 11, '2026-11-25')]
+    expect(buildReview(logs, [], [], NOW)[0]).toMatchObject({ episodes: 1, activeDays: 1 })
+  })
+
+  it('撤销、重置、修复、纯减集和被抵消的天数不增加观看量', () => {
+    const logs: ProgressLog[] = [makeLog('s', 0, 2, '2026-11-23'), makeLog('s', 2, 3, '2026-11-24'), makeLog('s', 3, 2, '2026-11-25'),
+      { ...makeLog('s', 2, 12, '2026-11-26'), source: 'fix' }, { ...makeLog('s', 12, 0, '2026-11-27'), source: 'reset' },
+      makeLog('b', 1, 3, '2026-11-24'), { ...makeLog('b', 3, 1, '2026-11-25'), source: 'undo' },
+      { ...makeLog('c', 0, 3, '2026-11-28'), source: 'undo' }, makeLog('d', 7, 6, '2026-11-29')]
+    expect(buildReview(logs, [], [], NOW)[0]).toMatchObject({ episodes: 2, activeDays: 1 })
   })
 })

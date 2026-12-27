@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import AskAssistant from '@/components/AskAssistant'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import type { BiliItem, SeasonRow } from '@/types'
+import { popularAsItem } from '@/lib/watchPlanner'
+import { bangumiIndex, queryIssue, type Version } from '@/lib/discovery'
+import { currentPreview, previewBangumi } from '@/lib/discoverySearch'
+import type { LocalKey } from '@/lib/r7'
+import '@/components/discovery.css'
 import type { CSSProperties } from 'react'
 import { ArrowLeft, ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, Clapperboard, Compass, Flame, House, Library, Search, Star, Tv, X } from 'lucide-react'
 import { coverFallbackSrc, coverSrc, hueOf, initialOf } from '@/lib/cover'
@@ -71,7 +79,7 @@ function HeroArt({ card }: { card: BgmCard }) {
   )
 }
 
-function BgmHero({ cards, label, onOpen }: { cards: BgmCard[]; label: string; onOpen: (id: number) => void }) {
+function BgmHero({ cards, label, onOpen }: { cards: BgmCard[]; label: string; onOpen: (card: BgmCard) => void }) {
   const [picked, setPicked] = useState<number | null>(null)
   const card = cards.find((item) => item.id === picked) ?? cards[0]
   return (
@@ -86,7 +94,7 @@ function BgmHero({ cards, label, onOpen }: { cards: BgmCard[]; label: string; on
             {[posterMeta(card), ...card.tags.slice(0, 2)].filter(Boolean).join(' · ')}
           </p>
           {card.summary && <p className="bgm-hero-summary">{card.summary}</p>}
-          <button type="button" className="bgm-primary" onClick={() => onOpen(card.id)}>查看条目 <ArrowUpRight size={16} aria-hidden="true" /></button>
+          <button type="button" className="bgm-primary" onClick={() => onOpen(card)}>查看条目 <ArrowUpRight size={16} aria-hidden="true" /></button>
         </div>
         {cards.length > 1 && <div className="bgm-featured" aria-label="切换精选条目">
           {cards.map((item) => <button key={item.id} type="button" title={item.title} aria-label={`精选：${item.title}`} aria-pressed={item.id === card.id} onClick={() => setPicked(item.id)}>
@@ -99,19 +107,86 @@ function BgmHero({ cards, label, onOpen }: { cards: BgmCard[]; label: string; on
   )
 }
 
-export default function BangumiPage({ onBack }: { onBack: () => void }) {
-  const [view, setView] = useState<View>('home')
-  const [days, setDays] = useState<BgmCalendarDay[]>([])
-  const [dayId, setDayId] = useState(() => new Date().getDay() || 7)
-  const [calendarLoading, setCalendarLoading] = useState(true)
+interface BangumiProps {
+  onBack: () => void
+  rows?: SeasonRow[]
+  onOpen?: (id: LocalKey) => void
+  onCollect?: (item: BiliItem) => void
+}
+
+type ChannelHero = { tag: string; genre: string | null; items: BgmCard[] }
+type Resume = {
+  view: View; dayId: number; genre: string | null; offset: number; query: string; keyword: string
+  results: Results | null; days: BgmCalendarDay[]; channelHero: ChannelHero | null; top: number
+}
+let resume: Resume | undefined
+
+// 复用原抽屉的 dialog；不再叠一层遮罩或再请求条目资料。
+function SubjectActions({ card, versions, onClose, onChoose }: {
+  card: BgmCard; versions: Version[]; onClose: () => void; onChoose?: (version?: Version) => void
+}) {
+  const host = useRef<HTMLDivElement>(null)
+  const [target, setTarget] = useState<HTMLElement | null>(null)
+  useLayoutEffect(() => {
+    const previous = document.activeElement
+    const sheet = host.current?.querySelector<HTMLElement>('[role="dialog"]')
+    if (sheet) {
+      setTarget(sheet)
+      sheet.querySelector('button')?.focus({ preventScroll: true })
+    }
+    return () => { if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true }) }
+  }, [])
+  return <div ref={host}>
+    <BangumiSubjectSheet id={card.id} onClose={onClose}/>
+    {target && onChoose && createPortal(<div className="dc-bgm-actions">
+      {versions.length ? <>
+        <strong>{versions.length > 1 ? '同一编号对应多条记录，请选择版本' : '已在库'} · #{card.id}</strong>
+        {versions.map(v => <button type="button" key={v.id} onClick={() => onChoose(v)}>
+          打开记录 · {[v.title, v.range, v.detail].filter(Boolean).join(' · ')}<ChevronRight size={16}/>
+        </button>)}
+      </> : <button type="button" className="dc-primary" onClick={() => onChoose()}>核对并收藏 · #{card.id}</button>}
+    </div>, target)}
+  </div>
+}
+
+export default function BangumiPage({ onBack, rows = [], onOpen, onCollect }: BangumiProps) {
+  const [preview, setPreview] = useState(currentPreview)
+  const [initial] = useState(() => preview ? undefined : resume)
+  const [view, setView] = useState<View>(initial?.view ?? 'home')
+  const [days, setDays] = useState<BgmCalendarDay[]>(initial?.days ?? [])
+  const [dayId, setDayId] = useState(() => initial?.dayId ?? (new Date().getDay() || 7))
+  const [calendarLoading, setCalendarLoading] = useState(!initial?.days.length && !preview)
   const [calendarError, setCalendarError] = useState<string | null>(null)
-  const [genre, setGenre] = useState<string | null>(null)
-  const [offset, setOffset] = useState(0)
-  const [query, setQuery] = useState('')
-  const [keyword, setKeyword] = useState('')
-  const [results, setResults] = useState<Results | null>(null)
-  const [channelHero, setChannelHero] = useState<{ tag: string; genre: string | null; items: BgmCard[] } | null>(null)
-  const [subjectId, setSubjectId] = useState<number | null>(null)
+  const [genre, setGenre] = useState<string | null>(initial?.genre ?? null)
+  const [offset, setOffset] = useState(initial?.offset ?? 0)
+  const [query, setQuery] = useState(initial?.query ?? '')
+  const [keyword, setKeyword] = useState(initial?.keyword ?? '')
+  const [results, setResults] = useState<Results | null>(initial?.results ?? null)
+  const [channelHero, setChannelHero] = useState<ChannelHero | null>(initial?.channelHero ?? null)
+  const [subject, setSubject] = useState<BgmCard | null>(preview ?? null)
+  const library = useMemo(() => bangumiIndex(rows), [rows])
+  const [issue, setIssue] = useState('')
+  const checking = useRef(false)
+  useLayoutEffect(() => {
+    previewBangumi()
+    resume = undefined
+    if (initial) window.scrollTo({ top: initial.top, behavior: 'instant' })
+  }, [initial])
+  const versionsFor = (card: BgmCard) => library.get(card.id) ?? []
+  function choose(card: BgmCard, version?: Version) {
+    if (checking.current || !Number.isSafeInteger(card.id) || card.id <= 0) return
+    const matches = versionsFor(card)
+    if (version ? !matches.some(v => v.id === version.id) : matches.length > 0) {
+      setSubject(card)
+      return
+    }
+    checking.current = true
+    if (!preview) resume = { view, dayId, genre, offset, query, keyword, results, days, channelHero, top: window.scrollY }
+    setSubject(null)
+    if (version) onOpen?.(version.id)
+    else onCollect?.({ ...popularAsItem(card), yearSeason: card.date?.slice(0, 4) ?? null, tags: card.tags })
+    window.setTimeout(() => { checking.current = false }, 400)
+  }
   const calendarAbort = useRef<AbortController | null>(null)
   const browseAbort = useRef<AbortController | null>(null)
   const nav = NAV.find((entry) => entry.id === view)
@@ -170,27 +245,31 @@ export default function BangumiPage({ onBack }: { onBack: () => void }) {
   }, [browseKey, genre, keyword, offset, tag])
 
   useEffect(() => {
+    if (!calendarView || preview || initial?.days.length) return
     void loadCalendar()
     return () => calendarAbort.current?.abort()
-  }, [loadCalendar])
+  }, [loadCalendar, calendarView, preview, initial])
 
   useEffect(() => {
+    if (initial?.results?.key === browseKey && results?.key === browseKey) return
     void loadBrowse()
     return () => browseAbort.current?.abort()
-  }, [loadBrowse])
+  }, [loadBrowse, initial, browseKey])
 
   const popular = useMemo(() => [...new Map(days.flatMap(day => day.items.map(card => [card.id, card] as const))).values()]
     .sort((a, b) => (b.collection ?? 0) - (a.collection ?? 0)).slice(0, PAGE_SIZE), [days])
   const selectedDay = days.find(day => day.id === dayId) ?? days[0]
   const page = results?.key === browseKey ? results : null
-  const items = view === 'home' ? popular : view === 'season' ? selectedDay?.items ?? [] : page?.items ?? []
+  const items = preview ? [preview] : view === 'home' ? popular : view === 'season' ? selectedDay?.items ?? [] : page?.items ?? []
   const loading = calendarView ? calendarLoading : !page
   const error = calendarView ? calendarError : page?.error
   const currentHero = channelHero?.tag === tag && channelHero?.genre === genre ? channelHero : null
   const featured = view === 'home' ? popular.filter(card => card.cover).slice(0, 4) : currentHero?.items ?? []
-  const title = view === 'home' ? '热门推荐' : view === 'search' ? `「${keyword}」的搜索结果` : channel && genre ? `${channel.label} · ${genre}` : nav?.label
+  const title = preview ? '来自发现' : view === 'home' ? '热门推荐' : view === 'search' ? `「${keyword}」的搜索结果` : channel && genre ? `${channel.label} · ${genre}` : nav?.label
   const goTop = () => window.scrollTo({ top: 0, behavior: 'instant' })
   const changeView = (next: View) => {
+    setIssue('')
+    setPreview(undefined)
     setView(next)
     setGenre(null)
     setOffset(0)
@@ -207,27 +286,30 @@ export default function BangumiPage({ onBack }: { onBack: () => void }) {
       <div className="bgm-page">
         <header className="bgm-top">
           <div className="bgm-brand">
-            <button type="button" className="bgm-icon" onClick={() => { goTop(); onBack() }} aria-label="返回番账" title="返回番账"><ArrowLeft size={20} /></button>
-            <h1>Bangumi</h1>
+            <button type="button" className="bgm-icon" onClick={() => { resume = undefined; onBack() }} aria-label="返回番账" title="返回番账"><ArrowLeft size={20} /></button>
+            <h1>Bangumi</h1><AskAssistant primary scope={{kind:'public',label:`Bangumi · ${title ?? '发现'} · 已加载 ${items.length} 条`,ids:[],candidates:items.map(({id,title}) => ({id,title}))}} />
           </div>
           <form className="bgm-search" role="search" onSubmit={(event) => {
             event.preventDefault()
-            if (query.trim()) { setKeyword(query.trim()); changeView('search') }
+            const message = queryIssue(query.trim())
+            if (message) setIssue(message)
+            else { setKeyword(query.trim()); changeView('search') }
           }}>
             <button type="submit" className="bgm-icon" aria-label="搜索" title="搜索"><Search size={19} /></button>
-            <input type="search" aria-label="搜索番名" placeholder="搜索番名" value={query} onChange={(event) => setQuery(event.target.value)} />
+            <input type="search" maxLength={100} aria-label="搜索番名" placeholder="搜索番名" value={query} onChange={(event) => setQuery(event.target.value)} />
             {query && <button type="button" className="bgm-icon" aria-label="清除搜索" title="清除搜索" onClick={() => view === 'search' ? changeView('home') : setQuery('')}><X size={16} /></button>}
           </form>
           <a className="bgm-external bgm-icon" href={bangumiHomeUrl()} target="_blank" rel="noopener noreferrer" title="打开 Bangumi 外站" aria-label="打开 Bangumi 外站"><ArrowUpRight size={21} /></a>
         </header>
 
+        {issue && <p className="bgm-error" role="alert">{issue}</p>}
         <nav className="bgm-switch" aria-label="Bangumi 分类">
           {NAV.map(({ id, icon: Icon, label }) => <button key={id} type="button" onClick={() => changeView(id)} aria-current={view === id ? 'page' : undefined}>
             <Icon size={18} aria-hidden="true" /> <span>{label}</span>
           </button>)}
         </nav>
 
-        {featured.length > 0 && <BgmHero key={`${view}:${currentHero?.genre ?? ''}`} cards={featured} label={view === 'home' ? '本季热门' : [channel?.label, currentHero?.genre, '热门'].filter(Boolean).join(' · ')} onOpen={setSubjectId} />}
+        {featured.length > 0 && <BgmHero key={`${view}:${currentHero?.genre ?? ''}`} cards={featured} label={view === 'home' ? '本季热门' : [channel?.label, currentHero?.genre, '热门'].filter(Boolean).join(' · ')} onOpen={setSubject} />}
 
         <section className="bgm-results" id="bgm-results" aria-label={title} aria-busy={loading}>
           {channel && channel.genres.length > 0 && <div className="bgm-channel-filter" role="group" aria-label={`${channel.label}题材`}>
@@ -248,14 +330,23 @@ export default function BangumiPage({ onBack }: { onBack: () => void }) {
           {error && <div className="bgm-error" role="alert"><b>Bangumi 暂时没读到</b><span>{error}</span><button type="button" onClick={() => calendarView ? void loadCalendar() : void loadBrowse()}>重试</button></div>}
           <div className="bgm-grid">
             {loading && !items.length && Array.from({ length: 5 }, (_, i) => <div className="bgm-card skeleton" key={i} aria-hidden="true"><span className="bgm-cover" /><i /><i /></div>)}
-            {items.map((card, index) => <button className="bgm-card" type="button" key={card.id} title={card.title} onClick={() => setSubjectId(card.id)}>
-              <span className="bgm-poster">
-                <Cover key={card.cover} card={card} eager={index < 5} />
-                {card.score != null && <span className="bgm-score"><Star size={12} aria-hidden="true" /> {card.score.toFixed(1)}</span>}
-              </span>
-              <span className="bgm-title">{card.title}</span>
-              {posterMeta(card) && <span className="bgm-meta">{posterMeta(card)}</span>}
-            </button>)}
+            {items.map((card, index) => {
+              const versions = versionsFor(card)
+              const unique = versions.length === 1 && !versions[0].range ? versions[0] : undefined
+              return <div className="dc-bgm-card" key={card.id}>
+                <button className="bgm-card" type="button" title={card.title} onClick={() => setSubject(card)}>
+                  <span className="bgm-poster">
+                    <Cover key={card.cover} card={card} eager={index < 5} />
+                    {card.score != null && <span className="bgm-score"><Star size={12} aria-hidden="true" /> {card.score.toFixed(1)}</span>}
+                  </span>
+                  <span className="bgm-title">{card.title}</span>
+                  {posterMeta(card) && <span className="bgm-meta">{posterMeta(card)}</span>}
+                </button>
+                {versions.length ? onOpen && <button className="dc-bgm-action" type="button" onClick={() => unique ? choose(card, unique) : setSubject(card)}>
+                  {unique ? '已在库 · 打开记录' : versions.length > 1 ? '核对 ' + versions.length + ' 条收藏' : versions[0].range}
+                </button> : onCollect && <button className="dc-bgm-action" type="button" onClick={() => choose(card)}>核对并收藏</button>}
+              </div>
+            })}
           </div>
           {!loading && !items.length && !error && <p className="bgm-empty">{view === 'search' ? '没有找到匹配的作品。' : '这一栏暂时没有作品。'}</p>}
           {channel && page && (offset > 0 || page.total > CHANNEL_PAGE_SIZE) && <div className="bgm-pagination">
@@ -265,7 +356,9 @@ export default function BangumiPage({ onBack }: { onBack: () => void }) {
           </div>}
         </section>
       </div>
-      {subjectId != null && <BangumiSubjectSheet id={subjectId} onClose={() => setSubjectId(null)} />}
+      {subject && <SubjectActions key={subject.id} card={subject} versions={versionsFor(subject)}
+        onChoose={(versionsFor(subject).length ? onOpen : onCollect) ? version => choose(subject, version) : undefined}
+        onClose={() => { setSubject(null); if (preview) onBack() }}/>}
     </main>
   )
 }

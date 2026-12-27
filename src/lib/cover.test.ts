@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { coverFallbackSrc, coverSrc } from '@/lib/cover'
+import { coverFallbackSrc, coverSrc, initialOf } from '@/lib/cover'
+
+it('封面首字保留非基本平面的汉字，跳过书名号', () => {
+  expect(initialOf('《𠮷日》')).toBe('𠮷')
+  expect(initialOf('  【')).toBe('?')
+})
 
 describe('封面地址', () => {
   it('B 站图直连 CDN，并要缩略图', () => {

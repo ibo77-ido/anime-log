@@ -1,3 +1,4 @@
+import type { ShelfRecord } from '@/lib/mediaShelf'
 import Dexie, { type Table } from 'dexie'
 import type { EpisodeMeta, Grave, ProgressLog, Region, Season, SeasonTrash, Work } from '@/types'
 import { primarySourceKey } from '@/lib/source'
@@ -5,8 +6,10 @@ import type { MonthPlanEntry } from '@/lib/monthPlan'
 import type { AssistantReceipt } from '@/lib/assistantReceipt'
 import type { AssistantConversation } from '@/lib/assistantHistory'
 import type { ImportDraftEntry } from '@/lib/importDraft'
+import type { RecordEvent, RecordState, PersonalPlan, Edge } from '@/lib/r7'
 
 export class AnimeDB extends Dexie {
+  mediaShelf!: Table<ShelfRecord, string>
   works!: Table<Work, string>
   seasons!: Table<Season, string>
   logs!: Table<ProgressLog, string>
@@ -20,6 +23,10 @@ export class AnimeDB extends Dexie {
   assistantConversations!: Table<AssistantConversation, string>
   monthPlans!: Table<MonthPlanEntry, [string, string]>
   localMigrations!: Table<{ id: string; completedAt: number }, string>
+  recordEvents!: Table<RecordEvent, string>
+  recordStates!: Table<RecordState, string>
+  personalPlans!: Table<PersonalPlan, string>
+  relations!: Table<Edge, string>
 
   constructor(name = 'anime-log') {
     super(name)
@@ -40,6 +47,8 @@ export class AnimeDB extends Dexie {
     this.version(5).stores({ assistantReceipts: 'id, savedAt, pendingAt' })
     this.version(6).stores({ monthPlans: '[month+seasonId], month', localMigrations: 'id' })
     this.version(7).stores({ assistantConversations: 'id, updatedAt' })
+    this.version(8).stores({ mediaShelf: 'id, kind, sourceRef' })
+    this.version(9).stores({ recordEvents: 'id, recordId, occurredAt, updatedAt, deletedAt', recordStates: 'id, intent, release, updatedAt', personalPlans: 'id, target, day, updatedAt, deletedAt', relations: 'id, from, to, kind, status, updatedAt, deletedAt' })
   }
 }
 
@@ -65,6 +74,7 @@ export function uid(prefix = ''): string {
 
 /** 新建一部作品 + 它的第一季 */
 export async function createWork(input: {
+  skipAutoLookup?: boolean
   title: string
   titleOriginal?: string | null
   aliases?: string[]
@@ -96,6 +106,7 @@ export async function createWork(input: {
     type: input.type ?? 'tv',
     coverUrl: input.coverUrl ?? null,
     coverSeed: input.title.trim(),
+    ...(input.skipAutoLookup && { skipAutoLookup: true }),
     biliSeasonId: input.biliSeasonId ?? null,
     bgmId: null,
     pinned: false,
@@ -285,6 +296,7 @@ export async function detachSeason(seasonId: string): Promise<{
     yearSeason: work.yearSeason,
     origin: work.origin ?? null,
     originManual: work.originManual,
+    ...(work.skipAutoLookup && { skipAutoLookup: true }),
     originAt: work.originAt,
     createdAt: now,
     updatedAt: now,
@@ -370,10 +382,24 @@ export async function restoreSeason(seasonId: string): Promise<{ ok: boolean; re
   return { ok: true }
 }
 
+// 软删除仅隐藏；彻底清理时保留同 ID 的解除时间，防止旧设备推回关联与计划。
+async function retireTargets(workIds: string[], seasonIds: string[]) {
+  const keys = new Set([...workIds.map(id => 'work:' + id), ...seasonIds.map(id => 'season:' + id)])
+  if (!keys.size) return
+  const now = Date.now()
+  const retire = (row: Edge | PersonalPlan) => {
+    row.updatedAt = row.deletedAt = Math.max(now, row.updatedAt + 1)
+    if ('evidence' in row) { row.evidence = ''; delete row.scope }
+  }
+  await db.relations.filter(e => !e.deletedAt && (keys.has(e.from) || keys.has(e.to))).modify(retire)
+  await db.personalPlans.where('target').anyOf([...keys]).filter(p => !p.deletedAt).modify(retire)
+}
+
 /** 从回收站彻底删掉一季：快照没了，墓碑补上，别的设备不会把它推回来 */
 export async function purgeSeason(seasonId: string): Promise<void> {
-  await db.transaction('rw', db.seasonTrash, db.graves, async () => {
+  await db.transaction('rw', [db.seasonTrash, db.graves, db.relations, db.personalPlans], async () => {
     const row = await db.seasonTrash.get(seasonId)
+    if (row) await retireTargets([], [seasonId])
     await db.seasonTrash.delete(seasonId)
     await db.graves.put({ id: seasonId, at: row?.deletedAt ?? Date.now(), kind: 'season' })
   })
@@ -402,11 +428,12 @@ export async function softDeleteWork(workId: string): Promise<void> {
  * 另一台设备一次全量推送就能把它送回来。
  */
 export async function purgeWork(workId: string): Promise<void> {
-  await db.transaction('rw', db.works, db.seasons, db.logs, db.graves, db.seasonTrash, async () => {
+  await db.transaction('rw', [db.works, db.seasons, db.logs, db.graves, db.seasonTrash, db.relations, db.personalPlans], async () => {
     const work = await db.works.get(workId)
     const at = work?.deletedAt ?? Date.now()
     const seasons = await db.seasons.where('workId').equals(workId).toArray()
     const ids = seasons.map((s) => s.id)
+    await retireTargets([workId], ids.concat(await db.seasonTrash.where('workId').equals(workId).primaryKeys()))
     if (ids.length) await db.logs.where('seasonId').anyOf(ids).delete()
     await db.seasons.where('workId').equals(workId).delete()
     // 作品都没了，它那几季的回收站快照也没有恢复的去处
@@ -427,30 +454,22 @@ export async function restoreWork(workId: string): Promise<void> {
 }
 
 export async function purgeExpiredTrash(days = 7): Promise<number> {
-  const now = Date.now()
-  const cutoff = now - days * 86400_000
-  const expired = await db.works.filter((w) => !!w.deletedAt && w.deletedAt < cutoff).toArray()
-
-  // 单季的回收站按同一条时限清：过了 7 天就不留了
-  const expiredSeasons = await db.seasonTrash.filter((s) => s.deletedAt < cutoff).toArray()
-
-  // 回收站快照按时限清理，墓碑永久保留，用来阻止长期离线设备的旧副本复活
-
-  if (expiredSeasons.length) {
-    await db.seasonTrash.bulkDelete(expiredSeasons.map((s) => s.id))
-  }
-  if (!expired.length) return expiredSeasons.length
-
-  const ids = expired.map((w) => w.id)
-  await db.transaction('rw', db.works, db.seasons, db.logs, db.graves, db.seasonTrash, async () => {
-    const seasons = await db.seasons.where('workId').anyOf(ids).toArray()
-    await db.logs.where('seasonId').anyOf(seasons.map((s) => s.id)).delete()
-    await db.seasons.where('workId').anyOf(ids).delete()
-    await db.seasonTrash.where('workId').anyOf(ids).delete()
+  const cutoff = Date.now() - days * 86400_000
+  // 在同一写事务内判断过期，避免与另一窗口的恢复交错。
+  return db.transaction('rw', [db.works, db.seasons, db.logs, db.graves, db.seasonTrash, db.relations, db.personalPlans], async () => {
+    const expired = await db.works.filter(w => !!w.deletedAt && w.deletedAt < cutoff).toArray()
+    const ids = expired.map(w => w.id)
+    const trash = await db.seasonTrash.filter(s => s.deletedAt < cutoff || ids.includes(s.workId)).toArray()
+    if (!ids.length && !trash.length) return 0
+    const seasonIds = ids.length ? await db.seasons.where('workId').anyOf(ids).primaryKeys() : []
+    await retireTargets(ids, seasonIds.concat(trash.map(s => s.id)))
+    if (seasonIds.length) await db.logs.where('seasonId').anyOf(seasonIds).delete()
+    await db.seasons.bulkDelete(seasonIds)
+    await db.seasonTrash.bulkDelete(trash.map(s => s.id))
     await db.works.bulkDelete(ids)
-    await db.graves.bulkPut(expired.map((w) => ({ id: w.id, at: w.deletedAt ?? cutoff })))
+    await db.graves.bulkPut(expired.map(w => ({ id: w.id, at: w.deletedAt ?? cutoff })))
+    return ids.length + trash.filter(s => s.deletedAt < cutoff).length
   })
-  return ids.length + expiredSeasons.length
 }
 
 /**

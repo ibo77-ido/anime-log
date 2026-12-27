@@ -25,11 +25,15 @@ import { bangumiScriptAliasMatches, bangumiScriptQuery, enrichBangumiMatches, me
 import { mediaTypeOf } from './media-type.mjs'
 import { biliSeasonMetadata, isStandalone } from './media-classification.mjs'
 import { biliSearchAliases, searchBiliCatalog } from './bili-search.mjs'
-import { parseYoukuShow, youkuVideoId } from './youku.mjs'
+import { readBiliEpisodes } from './bili-episodes.mjs'
+import { completeYoukuShow, parseYoukuShow, youkuVideoId } from './youku.mjs'
 import { iqiyiSearch, iqiyiShow, tencentSearch, tencentShow } from './external.mjs'
 import { catalogAliasMatches, readCatalogAliases, titleMatchGrade } from '../shared/search-title.mjs'
 import { handlePeer } from './peer.mjs'
 import { createPeerTunnel } from './peer-tunnel.mjs'
+import { mergeJournal, validJournalVersion } from '../shared/journal.mjs'
+import { projectShelf } from '../shared/media-shelf.mjs'
+import { sliceSince, validMediaShelf } from './sync-snapshot.mjs'
 
 /** 直连通道：代理不可用时的退路 */
 const directAgent = new Agent()
@@ -640,42 +644,6 @@ async function biliSeasonDetail(seasonId) {
 
   const r = j.result || {}
   if (r.season_id != null && Number(r.season_id) !== Number(seasonId)) throw new Error('B 站返回了不同的季度')
-  const list = Array.isArray(r.episodes) ? r.episodes : []
-
-  /*
-   * B 站的分集数组里同一集号可能重复出现（分段/花絮共用集号），
-   * 直接摊开会出现「20 21 22」各来两遍。按集号去重，顺便用发布时间算「播到第几集」。
-   */
-  const now = Date.now()
-  const seen = new Set()
-  const eps = []
-  let airedEps = 0
-  for (let i = 0; i < list.length; i += 1) {
-    const e = list[i]
-    const no = Number(e.title ?? e.index ?? i + 1)
-    if (!Number.isFinite(no) || no <= 0 || seen.has(no)) continue
-    seen.add(no)
-    const publishedAt = Number(e.pub_time) * 1000
-    if ((publishedAt || 0) <= now) airedEps += 1
-    eps.push({ no, title: String(e.long_title || e.share_copy || '').slice(0, 40),
-      ...(Number.isSafeInteger(publishedAt) && publishedAt > 0 && { publishedAt }) })
-  }
-  eps.sort((a, b) => a.no - b.no)
-
-  /*
-   * B 站对连载番的 total 完全不可靠：凡人修仙传直接返回 0，
-   * 分集数组还有 321 条（混着预告、花絮），长度也不是集数。
-   * 唯一可信的是 publish.is_finish。
-   * - 标了完结：total 或去重后的分集数就是终点
-   * - 没标完结：只有 total 明显大于已播数时，才当作「计划集数」用；否则终点未知
-   */
-  const finished = Number(r.publish?.is_finish) === 1
-  const announced = Number(r.total) || null
-  const totalEps = finished
-    ? announced || eps.length || null
-    : announced != null && airedEps > 0 && announced > airedEps
-      ? announced
-      : null
 
   return {
     /*
@@ -685,20 +653,26 @@ async function biliSeasonDetail(seasonId) {
      */
     title: String(r.season_title || r.title || ''),
     seasonId: Number(seasonId),
-    totalEps,
-    airedEps: airedEps || null,
-    /** 明确告诉前端「这部有没有播完」，用来判断库里的总集数是不是旧的误判 */
-    finished,
+    ...readBiliEpisodes(r),
     region: regionOfArea(r.areas),
     cover: withThumb(r.cover),
-    episodes: eps,
   }
 }
 
 /** Bangumi 条目详情：搜索不返回分集，得单独查一次 */
 async function bangumiSubject(id, signal) {
   const local = bgmCatalog?.get(id)
-  if (local) return normalizeBangumiSubject(local)
+  try {
+    const live = await fetchBangumiSubject(id, signal)
+    // 在线元数据能返回，但没有分集时，仍可用归档兜底。
+    return local?.eps?.length && !live.episodes.length ? normalizeBangumiSubject(local) : live
+  } catch (error) {
+    if (!local || signal?.aborted) throw error
+    return normalizeBangumiSubject(local)
+  }
+}
+
+async function fetchBangumiSubject(id, signal) {
   const route = `/subject/${encodeURIComponent(id)}?responseGroup=large`
   const [primary, backup] = BGM_SOURCES
   const budget = within(16500, signal)
@@ -783,46 +757,31 @@ function bgmEpisodes(rows, id) {
 const bgmAirDate = (e) => /^\d{4}-\d{2}-\d{2}$/.test(e.airdate) && !e.airdate.startsWith('0000-')
 const bgmAirKnown = (e) => e.status === 'Air' || bgmAirDate(e)
 
+const bgmDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' })
+
 function normalizeBangumiSubject(j) {
-  /*
-   * 分集里带 airdate 和 status（Bangumi 用 status:'Air' 标已播）。
-   * 这两个字段原来被丢掉了，于是 Bangumi 条目进来后「已播集数」永远是空：
-   * 详情页不显示「更新到第几集 / 落后几集」，连载完结的也永远标不成「看完」。
-   * 现在按「已播出」的条数算 airedEps —— 拿不到就留 null，别瞎猜。
-   */
   const rawEps = bgmEpisodes(j.eps, j.id)
-  const today = new Date()
-  const ymd =
-    `${today.getFullYear()}-` +
-    `${String(today.getMonth() + 1).padStart(2, '0')}-` +
-    `${String(today.getDate()).padStart(2, '0')}`
-  const airedCount = rawEps.filter((e) => e.status === 'Air' || (bgmAirDate(e) && e.airdate <= ymd)).length
-
-  /*
-   * 分集号要归一到「季内第几集」。
-   *
-   * Bangumi 的 sort 是**整个系列的累计编号**：《沧元图 第二季》从 31 开始，
-   * 第三季从 70 开始。原样存进来，详情页就会写「第 31 集」而用户以为在看第 1 集，
-   * 进度、追平、看完判定全都跟着错。
-   * 减掉首集的偏移量即可；第一季本来就从头开始，offset=0，行为不变。
-   */
+  const today = bgmDay.format(Date.now())
+  // Bangumi 的 sort 可能是跨季累计集号；保留季内编号，只用正片的已播证据推进。
   const offset = bangumiEpisodeOffset(rawEps) ?? 0
-
-  const eps = rawEps
-    .map((e) => {
-      const raw = Number(e.sort ?? e.ep ?? 0)
-      const no = raw - offset
-      if (!Number.isFinite(no) || no <= 0) return null
-      return { no, title: String(e.name_cn || e.name || '').slice(0, 40),
-        ...(bgmAirDate(e) && { airDate: e.airdate }) }
-    })
-    .filter(Boolean)
-
+  const episodes = new Map()
+  const confirmed = new Set()
+  let firstScheduled = false
+  for (const e of rawEps) {
+    const no = Number(e.sort ?? e.ep) - offset
+    if (!Number.isFinite(no) || no <= 0) continue
+    const airDate = bgmAirDate(e) ? e.airdate : null
+    const title = String(e.name_cn || e.name || '').slice(0, 40)
+    if (!episodes.get(no)?.title) episodes.set(no, { no, title, ...(airDate && { airDate }) })
+    if (airDate ? airDate <= today : e.status === 'Air') confirmed.add(no)
+    if (no === 1 && airDate && airDate > today) firstScheduled = true
+  }
+  const eps = [...episodes.values()].sort((a, b) => a.no - b.no)
   const totalEps = bgmCount(j.eps_count)
-  // 已播不能超过总集数：数据源偶尔会多算一集（预告/总集篇）
-  const airedEps =
-    rawEps.length === 0 || (totalEps ?? 0) > eps.length || rawEps.some((e) => !bgmAirKnown(e))
-      ? null : Math.min(airedCount, totalEps ?? airedCount)
+  // 未来分集资料不齐也不抹掉已确认的正片；遇到缺号或缺播出证据就停。
+  let prefix = 0
+  while ((totalEps == null || prefix < totalEps) && confirmed.has(prefix + 1)) prefix += 1
+  const airedEps = prefix || (firstScheduled ? 0 : null)
 
   const sourceTypeLabel = j.platform?.trim() || null
   const title = j.name_cn || j.name || ''
@@ -1035,19 +994,8 @@ async function youkuShow(id, identityOnly = false) {
   }
   const main = await load(id, 9000)
   if (!main) return hit?.data ?? null
-  const { showId, alternateVideos, ...out } = main
-  if (identityOnly) return { showId }
-  if (out.airedEps > out.episodes.length && alternateVideos.length) {
-    const episodes = new Map(out.episodes.map((ep) => [ep.no, ep]))
-    for (const page of await Promise.all(alternateVideos.map((vid) => load(vid, 3000)))) {
-      if (page?.showId !== showId) continue
-      for (const ep of page.episodes) {
-        if (ep.no <= out.airedEps && !episodes.get(ep.no)?.title) episodes.set(ep.no, ep)
-      }
-    }
-    out.episodes = [...episodes.values()].sort((a, b) => a.no - b.no)
-  }
-  const result = { ...out, showId }
+  if (identityOnly) return { showId: main.showId }
+  const result = await completeYoukuShow(main, (vid) => load(vid, 3000))
   rememberCached(youkuCache, id, { at: Date.now(), data: result }, 256)
   return result
 }
@@ -1146,7 +1094,8 @@ async function readSyncFile(file) {
     const data = JSON.parse(await fs.readFile(file, 'utf8'))
     if (!data || data.app !== 'anime-log' || !Array.isArray(data.works) ||
         !Array.isArray(data.seasons) || !Array.isArray(data.logs) ||
-        (data.graves != null && !Array.isArray(data.graves))) throw new Error('快照格式不对')
+        (data.graves != null && !Array.isArray(data.graves)) ||
+        !validJournalVersion(data) || (data.mediaShelf !== undefined && !validMediaShelf(data.mediaShelf))) throw new Error('快照格式不对')
     return data
   } catch (e) {
     if (e?.code === 'ENOENT') return null
@@ -1202,29 +1151,6 @@ function noteSyncFail(req) {
 
 function clearSyncFail(req) {
   syncFails.delete(req.socket?.remoteAddress || 'unknown')
-}
-
-/** 一条记录的时间轴：作品/季/日志看 updatedAt，墓碑看 at */
-function recordAt(x) {
-  return Math.max(Number(x?.updatedAt ?? x?.at ?? 0) || 0, Number(x?.originAt) || 0, Number(x?.resumeAt) || 0, Number(x?.airingWeekdayAt) || 0)
-}
-
-/**
- * 只留 since 之后动过的记录。
- *
- * 注意这里**只做过滤，不做对账删除**：没被提到的记录保持原样。
- * 增量同步最容易犯的错就是把「这份快照里没有」当成「对方那边删了」，
- * 那样一次半截响应就能把云端清空。
- */
-function sliceSince(data, since) {
-  const keep = (arr) => (Array.isArray(arr) ? arr.filter((x) => recordAt(x) > since) : [])
-  return {
-    ...data,
-    works: keep(data?.works),
-    seasons: keep(data?.seasons),
-    logs: keep(data?.logs),
-    graves: keep(data?.graves),
-  }
 }
 
 /** 把增量按 id 并进云端已有的快照：同 id 用新的替换，别的一律不动 */
@@ -1375,6 +1301,28 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { ok: true, at: Date.now(), ...(process.env.ANIME_LOG_DESKTOP_INSTANCE ? { desktopInstance: process.env.ANIME_LOG_DESKTOP_INSTANCE } : {}) })
     }
 
+    if (url.pathname === '/api/media/search') {
+      if (req.method !== 'GET') return send(res, 405, { state: 'invalid', items: [] })
+      const kind = url.searchParams.get('kind'), source = url.searchParams.get('source')
+      const q = url.searchParams.get('q') || ''
+      const { requestMedia } = await import('../shared/media-discovery.mjs')
+      const stopped = new AbortController()
+      res.once('close', () => stopped.abort())
+      const signal = AbortSignal.any([stopped.signal, AbortSignal.timeout(4650)])
+      const personal = source === 'weread' || source === 'wereadNovel'
+      if (personal && (trial || !isLocalAssistantRequest(req) || req.headers['x-anime-log-source'] !== 'weread')) {
+        return send(res, 403, { state:'blocked',items:[] })
+      }
+      const result = personal
+        ? await (await import('./media-weread.mjs')).requestWeread(kind, q, signal, process.env, fetch, source)
+        : await requestMedia(kind, q, source, signal, fetch,
+          'ibo77-ido/anime-log/0.4.0-rc.1 (https://github.com/ibo77-ido/anime-log)')
+      if (!res.destroyed) {
+        res.setHeader('Cache-Control', 'no-store')
+        send(res, 200, result)
+      }
+      return
+    }
     if (url.pathname === '/api/bili/search') {
       const kw = (url.searchParams.get('kw') || '').trim()
       if (!kw) return send(res, 400, { ok: false, error: '缺少关键词 kw' })
@@ -1774,7 +1722,7 @@ const server = http.createServer(async (req, res) => {
           if (!data) continue
           const rev = Number(data?.rev) || 0
           // 备份只用于取回记录，不冒充当前版本；强制返回全量。
-          if (src !== file) return send(res, 200, { ok: true, data, at: data.savedAt ?? null, rev })
+          if (src !== file) return send(res, 200, { ok: true, snapshotVersion: 2, data, at: data.savedAt ?? null, rev })
           /*
            * 版本号和客户端手上的一样：这一版它已经有了，不用再传一遍。
            * 十万条日志时整份快照接近 10 MB，而这里每 45 秒问一次——
@@ -1782,7 +1730,7 @@ const server = http.createServer(async (req, res) => {
            */
           if (knownRev != null && knownRev === rev) {
             return send(res, 200, {
-              ok: true,
+              ok: true, snapshotVersion: 2,
               data: null,
               unchanged: true,
               at: data?.savedAt ?? null,
@@ -1796,7 +1744,7 @@ const server = http.createServer(async (req, res) => {
            */
           if (since > 0) {
             return send(res, 200, {
-              ok: true,
+              ok: true, snapshotVersion: 2,
               data: sliceSince(data, since),
               partial: true,
               at: data?.savedAt ?? null,
@@ -1804,7 +1752,7 @@ const server = http.createServer(async (req, res) => {
             })
           }
           return send(res, 200, {
-            ok: true,
+            ok: true, snapshotVersion: 2,
             data,
             at: data?.savedAt ?? null,
             // 老文件没有 rev：当成第 0 版，下一次推会升到 1
@@ -1814,7 +1762,7 @@ const server = http.createServer(async (req, res) => {
           failed = true
         }
       }
-      if (!failed) return send(res, 200, { ok: true, data: null, at: null, rev: 0 })
+      if (!failed) return send(res, 200, { ok: true, snapshotVersion: 2, data: null, at: null, rev: 0 })
       return send(res, 502, {
         ok: false,
         error: '云端那份读不出来（文件损坏）。先别推，去 data/sync/ 看看那两个文件',
@@ -1839,7 +1787,8 @@ const server = http.createServer(async (req, res) => {
       const data = body.data
       if (!data || data.app !== 'anime-log' || !Array.isArray(data.works) ||
           !Array.isArray(data.seasons) || !Array.isArray(data.logs) ||
-          (data.graves != null && !Array.isArray(data.graves))) {
+          (data.graves != null && !Array.isArray(data.graves)) ||
+          !validJournalVersion(data) || (data.mediaShelf !== undefined && !validMediaShelf(data.mediaShelf))) {
         return send(res, 400, { ok: false, error: '快照格式不对' })
       }
       await fs.mkdir(SYNC_DIR, { recursive: true })
@@ -1871,6 +1820,20 @@ const server = http.createServer(async (req, res) => {
         }
 
         const merged = current && Number(body.since) > 0 ? mergeInto(current, data) : data
+        // 旧版全量推送不含书架。删除/恢复由记录时间戳表示，不能用缺席或过时行覆盖。
+        if (current?.mediaShelf || data.mediaShelf) {
+          try { merged.mediaShelf = projectShelf(current?.mediaShelf ?? [], data.mediaShelf ?? []) }
+          catch { return send(res, 400, { ok: false, error: '书架作品身份冲突，请核对本机记录' }) }
+        }
+        if (current?.journal && !data.journal) {
+          return send(res, 400, { ok: false, error: '远端已使用新版个人记录，请先升级客户端并同步' })
+        }
+        if (data.journal) {
+          try {
+            merged.journal = mergeJournal(current?.journal, data.journal)
+            merged.version = 2
+          } catch { return send(res, 400, { ok: false, error: '个人记录存在冲突，已停止写入' }) }
+        }
         const payload = { ...merged, savedAt: Date.now(), rev: curRev + 1 }
         // 留一份上一次的：写坏了还有的退（copyFile 不产生空窗，rename 才是原子替换）
         if (current) await fs.copyFile(file, file + '.bak')

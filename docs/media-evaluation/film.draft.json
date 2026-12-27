@@ -1,0 +1,1102 @@
+[
+  {
+    "id": "film001",
+    "kind": "电影",
+    "group": "热门",
+    "query": "你好，李焕英",
+    "target": "你好，李焕英 · 2021 · 贾玲 · 电影",
+    "expected": [
+      "wikidata:item:Q105221616"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2022/hi-mom/?IDLYT=15535 （远东电影节：Hi, Mom / JIA Ling，Year 2021） ; https://www.wikidata.org/wiki/Q105221616 （中文站点：你好，李焕英；P31=Q11424，P57=Q20062520，最早 P577 年=2021）"
+  },
+  {
+    "id": "film002",
+    "kind": "电影",
+    "group": "热门",
+    "query": "无间道",
+    "target": "无间道 · 2002 · 刘伟强、麦兆辉 · 电影首部",
+    "expected": [
+      "wikidata:item:Q714057"
+    ],
+    "evidence": "https://www.mediaasia.com/Zh-hans/Movies/Info/86/ （寰亚电影：无间道 / 刘伟强、麦兆辉，页面上映年 2002） ; https://www.wikidata.org/wiki/Q714057 （中文站点：無間道；P31=Q11424，P57=Q715330+Q4707232，最早 P577 年=2002）"
+  },
+  {
+    "id": "film003",
+    "kind": "电影",
+    "group": "热门",
+    "query": "满江红",
+    "target": "满江红 · 2023 · 张艺谋 · 电影",
+    "expected": [
+      "wikidata:item:Q115921533"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2023/full-river-red/?IDLYT=15535 （远东电影节：Full River Red / ZHANG Yimou，Year 2023） ; https://www.wikidata.org/wiki/Q115921533 （中文站点：满江红 (2023年电影)；P31=Q11424，P57=Q55430，最早 P577 年=2023）"
+  },
+  {
+    "id": "film004",
+    "kind": "电影",
+    "group": "热门",
+    "query": "八佰",
+    "target": "八佰 · 2020 · 管虎 · 电影",
+    "expected": [
+      "wikidata:item:Q64854696"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2021/the-eight-hundred/?IDLYT=15535 （远东电影节：The Eight Hundred / GUAN Hu，Year 2020） ; https://www.wikidata.org/wiki/Q64854696 （中文站点：八佰；P31=Q11424，P57=Q5613510，最早 P577 年=2020） 维基简述有 2019；影展片年、P577 和中文条目公映年均为 2020。 ; https://zh.wikipedia.org/wiki/八佰 （补查上映年份）"
+  },
+  {
+    "id": "film005",
+    "kind": "电影",
+    "group": "热门",
+    "query": "唐山大地震",
+    "target": "唐山大地震 · 2010 · 冯小刚 · 电影",
+    "expected": [
+      "wikidata:item:Q389303"
+    ],
+    "evidence": "https://www.mediaasia.com/Zh-hans/Movies/Info/49/ （寰亚电影：唐山大地震 / 冯小刚，页面上映年 2010） ; https://www.wikidata.org/wiki/Q389303 （中文站点：唐山大地震 (电影)；P31=Q11424，P57=Q716114，最早 P577 年=2010）"
+  },
+  {
+    "id": "film006",
+    "kind": "电影",
+    "group": "热门",
+    "query": "抓娃娃",
+    "target": "抓娃娃 · 2024 · 闫非、彭大魔 · 电影",
+    "expected": [
+      "wikidata:item:Q126942991"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2025/successor/?IDLYT=15535 （远东电影节：Successor / PENG Damo, YAN Fei，Year 2024） ; https://www.wikidata.org/wiki/Q126942991 （中文站点：抓娃娃 (电影)；P31=Q11424，P57=Q106282265+Q106282264，最早 P577 年=2024）"
+  },
+  {
+    "id": "film007",
+    "kind": "电影",
+    "group": "热门",
+    "query": "热辣滚烫",
+    "target": "热辣滚烫 · 2024 · 贾玲 · 电影",
+    "expected": [
+      "wikidata:item:Q124487214"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2024/yolo-you-only-live-once/?IDLYT=15535 （远东电影节：YOLO: You Only Live Once / JIA Ling，Year 2024） ; https://www.wikidata.org/wiki/Q124487214 （中文站点：热辣滚烫；P31=Q11424，P57=Q20062520，最早 P577 年=2024）"
+  },
+  {
+    "id": "film008",
+    "kind": "电影",
+    "group": "热门",
+    "query": "天下无贼",
+    "target": "天下无贼 · 2004 · 冯小刚 · 电影",
+    "expected": [
+      "wikidata:item:Q300622"
+    ],
+    "evidence": "https://www.mediaasia.com/Zh-hans/Movies/Info/77/ （寰亚电影：天下无贼 / 冯小刚，页面上映年 2004） ; https://www.wikidata.org/wiki/Q300622 （中文站点：天下无贼；P31=Q11424，P57=Q716114，最早 P577 年=2004）"
+  },
+  {
+    "id": "film009",
+    "kind": "电影",
+    "group": "热门",
+    "query": "这个杀手不太冷静",
+    "target": "这个杀手不太冷静 · 2022 · 邢文雄 · 电影",
+    "expected": [
+      "wikidata:item:Q110868131"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2022/too-cool-to-kill/?IDLYT=15535 （远东电影节：Too Cool to Kill / XING Wenxiong，Year 2022） ; https://www.wikidata.org/wiki/Q110868131 （中文站点：这个杀手不太冷静；P31=Q11424，P57=Q110872504，最早 P577 年=2022）"
+  },
+  {
+    "id": "film010",
+    "kind": "电影",
+    "group": "热门",
+    "query": "投名状",
+    "target": "投名状 · 2007 · 陈可辛 · 电影",
+    "expected": [
+      "wikidata:item:Q699559"
+    ],
+    "evidence": "https://www.mediaasia.com/Zh-hans/Movies/Info/63/ （寰亚电影：投名状 / 陈可辛，页面上映年 2007） ; https://www.wikidata.org/wiki/Q699559 （中文站点：投名狀 (電影)；P31=Q11424，P57=Q716064，最早 P577 年=2007）"
+  },
+  {
+    "id": "film011",
+    "kind": "电影",
+    "group": "热门",
+    "query": "奇迹·笨小孩",
+    "target": "奇迹·笨小孩 · 2022 · 文牧野 · 电影",
+    "expected": [
+      "wikidata:item:Q110599102"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2022/nice-view/?IDLYT=15535 （远东电影节：Nice View / WEN Muye，Year 2022） ; https://www.wikidata.org/wiki/Q110599102 （中文站点：奇迹·笨小孩；P31=Q11424，P57=Q60991474，最早 P577 年=2022）"
+  },
+  {
+    "id": "film012",
+    "kind": "电影",
+    "group": "热门",
+    "query": "好东西",
+    "target": "好东西 · 2024 · 邵艺辉 · 电影",
+    "expected": [
+      "wikidata:item:Q131300512"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2025/her-story/?IDLYT=15535 （远东电影节：Her Story / SHAO Yihui，Year 2024） ; https://www.wikidata.org/wiki/Q131300512 （中文站点：好东西；P31=Q11424，P57=Q120784564，最早 P577 年=2024）"
+  },
+  {
+    "id": "film013",
+    "kind": "电影",
+    "group": "热门",
+    "query": "南京！南京！",
+    "target": "南京！南京！ · 2009 · 陆川 · 电影",
+    "expected": [
+      "wikidata:item:Q700037"
+    ],
+    "evidence": "https://www.mediaasia.com/Zh-hans/Movies/Info/55/ （寰亚电影：南京！南京！ / 陆川，页面上映年 2009） ; https://www.wikidata.org/wiki/Q700037 （中文站点：南京！南京！；P31=Q11424，P57=Q1856626，最早 P577 年=2009）"
+  },
+  {
+    "id": "film014",
+    "kind": "电影",
+    "group": "热门",
+    "query": "雄狮少年",
+    "target": "雄狮少年 · 2021 · 孙海鹏 · 动画电影首部",
+    "expected": [
+      "wikidata:item:Q110813337"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2022/i-am-what-i-am/?IDLYT=15535 （远东电影节：I Am What I Am / SUN Haipeng，Year 2021） ; https://www.wikidata.org/wiki/Q110813337 （中文站点：雄狮少年；P31=Q202866，P57=Q117862408，最早 P577 年=2021）"
+  },
+  {
+    "id": "film015",
+    "kind": "电影",
+    "group": "热门",
+    "query": "大红灯笼高高挂",
+    "target": "大红灯笼高高挂 · 1991 · 张艺谋 · 电影",
+    "expected": [
+      "wikidata:item:Q665146"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2024/raise-the-red-lantern/?IDLYT=15535 （远东电影节：Raise the Red Lantern / ZHANG Yimou，Year 1991） ; https://www.wikidata.org/wiki/Q665146 （中文站点：大红灯笼高高挂；P31=Q11424，P57=Q55430，最早 P577 年=1991）"
+  },
+  {
+    "id": "film016",
+    "kind": "电影",
+    "group": "热门",
+    "query": "坚如磐石",
+    "target": "坚如磐石 · 2023 · 张艺谋 · 电影",
+    "expected": [
+      "wikidata:item:Q97178048"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2024/under-the-light/?IDLYT=15535 （远东电影节：Under the Light / ZHANG Yimou，Year 2023） ; https://www.wikidata.org/wiki/Q97178048 （中文站点：坚如磐石；P31=Q11424，P57=Q55430，最早 P577 年=2023）"
+  },
+  {
+    "id": "film017",
+    "kind": "电影",
+    "group": "热门",
+    "query": "志明与春娇",
+    "target": "志明与春娇 · 2010 · 彭浩翔 · 电影",
+    "expected": [
+      "wikidata:item:Q1082977"
+    ],
+    "evidence": "https://www.mediaasia.com/Zh-hans/Movies/Info/52/ （寰亚电影：志明与春娇 / 彭浩翔，页面上映年 2010） ; https://www.wikidata.org/wiki/Q1082977 （中文站点：志明與春嬌 (電影)；P31=Q11424，P57=Q4707732，最早 P577 年=2010）"
+  },
+  {
+    "id": "film018",
+    "kind": "电影",
+    "group": "热门",
+    "query": "刺客聂隐娘",
+    "target": "刺客聂隐娘 · 2015 · 侯孝贤 · 电影",
+    "expected": [
+      "wikidata:item:Q15831713"
+    ],
+    "evidence": "https://www.festival-cannes.com/en/f/nie-yinniang/ （戛纳电影节：NIE YINNIANG (THE ASSASSIN) / HOU Hsiao-Hsien，制作年 2015） ; https://www.wikidata.org/wiki/Q15831713 （中文站点：刺客聶隱娘；P31=Q11424，P57=Q435626，最早 P577 年=2015）"
+  },
+  {
+    "id": "film019",
+    "kind": "电影",
+    "group": "热门",
+    "query": "活着",
+    "target": "活着 · 1994 · 张艺谋 · 电影",
+    "expected": [
+      "wikidata:item:Q151784"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2024/to-live/?IDLYT=15535 （远东电影节：To Live / ZHANG Yimou，Year 1994） ; https://www.wikidata.org/wiki/Q151784 （中文站点：活着 (電影)；P31=Q11424，P57=Q55430，最早 P577 年=1994）"
+  },
+  {
+    "id": "film020",
+    "kind": "电影",
+    "group": "热门",
+    "query": "一一",
+    "target": "一一 · 2000 · 杨德昌 · 电影",
+    "expected": [
+      "wikidata:item:Q704513"
+    ],
+    "evidence": "https://www.festival-cannes.com/en/f/yi-yi/ （戛纳电影节：YI YI (YI YI - A ONE AND A TWO) / Edward YANG，制作年 2000） ; https://www.wikidata.org/wiki/Q704513 （中文站点：一一；P31=Q11424，P57=Q716700，最早 P577 年=2000） 本页为 2025 年修复重映，取原片制作年，非修复年份。"
+  },
+  {
+    "id": "film021",
+    "kind": "电影",
+    "group": "热门",
+    "query": "咒",
+    "target": "咒 · 2022 · 柯孟融 · 电影",
+    "expected": [
+      "wikidata:item:Q112274158"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2022/incantation/?IDLYT=15535 （远东电影节：Incantation / Kevin KO，Year 2022） ; https://www.wikidata.org/wiki/Q112274158 （中文站点：咒 (電影)；P31=Q11424，P57=Q15911993，最早 P577 年=2022）"
+  },
+  {
+    "id": "film022",
+    "kind": "电影",
+    "group": "热门",
+    "query": "年少日记",
+    "target": "年少日记 · 2023 · 卓亦谦 · 电影",
+    "expected": [
+      "wikidata:item:Q117209239"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2024/time-still-turns-the-pages/?IDLYT=15535 （远东电影节：Time Still Turns the Pages / Nick CHEUK，Year 2023） ; https://www.wikidata.org/wiki/Q117209239 （中文站点：年少日記；P31=Q11424，P57=Q47665302，最早 P577 年=2023）"
+  },
+  {
+    "id": "film023",
+    "kind": "电影",
+    "group": "热门",
+    "query": "破·地狱",
+    "target": "破·地狱 · 2024 · 陈茂贤 · 电影原版，非加长版",
+    "expected": [
+      "wikidata:item:Q124196410"
+    ],
+    "evidence": "https://www.emp.hk/cs/production/recent-hits/the-last-dance （英皇电影：破·地狱 / 陈茂贤，片库年 2024） ; https://www.emp.hk/cs/production/films （英皇制作片库） ; https://www.wikidata.org/wiki/Q124196410 （中文站点：破·地獄；P31=Q11424，P57=Q15951603，最早 P577 年=2024） 英皇详情含加场版预告；只取片库所列 2024 原电影。"
+  },
+  {
+    "id": "film024",
+    "kind": "电影",
+    "group": "热门",
+    "query": "树大招风",
+    "target": "树大招风 · 2016 · 许学文、欧文杰、黄伟杰 · 电影",
+    "expected": [
+      "wikidata:item:Q19854354"
+    ],
+    "evidence": "https://www.mediaasia.com/Zh-hans/Movies/Info/17/ （寰亚电影：树大招风 / 许学文、欧文杰、黄伟杰，页面上映年 2016） ; https://www.wikidata.org/wiki/Q19854354 （中文站点：樹大招風；P31=Q11424，P57=Q28416606+Q24061106+Q64856260，最早 P577 年=2016）"
+  },
+  {
+    "id": "film025",
+    "kind": "电影",
+    "group": "热门",
+    "query": "建军大业",
+    "target": "建军大业 · 2017 · 刘伟强 · 电影",
+    "expected": [
+      "wikidata:item:Q28410427"
+    ],
+    "evidence": "https://www.mediaasia.com/Zh-hans/Movies/Info/12/ （寰亚电影：建军大业 / 刘伟强，页面上映年 2017） ; https://www.wikidata.org/wiki/Q28410427 （中文站点：建军大业；P31=Q11424，P57=Q715330，最早 P577 年=2017）"
+  },
+  {
+    "id": "film026",
+    "kind": "电影",
+    "group": "近期",
+    "query": "哪吒之魔童闹海",
+    "target": "哪吒之魔童闹海 · 2025 · 饺子 · 动画电影续集",
+    "expected": [
+      "wikidata:item:Q131937861"
+    ],
+    "evidence": "https://a24films.com/films/ne-zha-2 （A24：Ne Zha II / Jiao Zi，发行年 2025） ; https://www.wikidata.org/wiki/Q131937861 （中文站点：哪吒之魔童闹海；P31=Q202866，P57=Q66470849，最早 P577 年=2025） A24 对应海外发行；不把配音另立为影片，也不据此确定中国首映日。"
+  },
+  {
+    "id": "film027",
+    "kind": "电影",
+    "group": "近期",
+    "query": "夜王",
+    "target": "夜王 · 2026 · 吴炜伦 · 电影",
+    "expected": [
+      "wikidata:item:Q137711426"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2026/night-king/?IDLYT=15535 （远东电影节：Night King / Jack NG，Year 2026） ; https://www.wikidata.org/wiki/Q137711426 （中文站点：夜王 (電影)；P31=Q11424，P57=Q116369886，最早 P577 年=2026）"
+  },
+  {
+    "id": "film028",
+    "kind": "电影",
+    "group": "近期",
+    "query": "大濛",
+    "target": "大濛 · 2025 · 陈玉勋 · 电影",
+    "expected": [
+      "wikidata:item:Q135265466"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2026/a-foggy-tale/?IDLYT=15535 （远东电影节：A Foggy Tale / CHEN Yu-hsun，Year 2025） ; https://www.wikidata.org/wiki/Q135265466 （中文站点：大濛；P31=Q11424，P57=Q9369407，最早 P577 年=2025）"
+  },
+  {
+    "id": "film029",
+    "kind": "电影",
+    "group": "近期",
+    "query": "给阿嬷的情书",
+    "target": "给阿嬷的情书 · 2026 · 蓝鸿春 · 电影",
+    "expected": [
+      "wikidata:item:Q139679997"
+    ],
+    "evidence": "https://wellgousa.com/films/dear-you （Well Go USA：Dear You / Lan Hongchun，发行年 2026） ; https://www.wikidata.org/wiki/Q139679997 （中文站点：给阿嬷的情书；P31=Q11424，P57=Q139818759，最早 P577 年=2026） 北美发行日非中国首映日。"
+  },
+  {
+    "id": "film030",
+    "kind": "电影",
+    "group": "近期",
+    "query": "狂野时代",
+    "target": "狂野时代 · 2025 · 毕赣 · 电影",
+    "expected": [
+      "wikidata:item:Q122329458"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2026/resurrection/?IDLYT=15535 （远东电影节：Resurrection / BI Gan，Year 2025） ; https://www.festival-cannes.com/en/f/kuang-ye-shi-dai/ （戛纳电影节：制作年 2025） ; https://www.wikidata.org/wiki/Q122329458 （中文站点：狂野時代；P31=Q11424，P57=Q24833063，最早 P577 年=2025）"
+  },
+  {
+    "id": "film031",
+    "kind": "电影",
+    "group": "近期",
+    "query": "阳光女子合唱团",
+    "target": "阳光女子合唱团 · 2025 · 林孝谦 · 电影",
+    "expected": [
+      "wikidata:item:Q138190178"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2026/sunshine-women-s-choir/?IDLYT=15535 （远东电影节：Sunshine Women's Choir / Gavin LIN，Year 2025） ; https://www.wikidata.org/wiki/Q138190178 （中文站点：陽光女子合唱團；P31=Q11424，P57=Q22774202，最早 P577 年=2025）"
+  },
+  {
+    "id": "film032",
+    "kind": "电影",
+    "group": "近期",
+    "query": "捕风追影",
+    "target": "捕风追影 · 2025 · 杨子 · 电影",
+    "expected": [
+      "wikidata:item:Q135919148"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2026/the-shadow-s-edge/?IDLYT=15535 （远东电影节：The Shadow's Edge / Larry YANG，Year 2025） ; https://www.wikidata.org/wiki/Q135919148 （中文站点：捕風追影；P31=Q11424，P57=Q127428040，最早 P577 年=2025）"
+  },
+  {
+    "id": "film033",
+    "kind": "电影",
+    "group": "近期",
+    "query": "我们不是陌生人",
+    "target": "我们不是陌生人 · 2026 · 陈哲艺 · 电影",
+    "expected": [
+      "wikidata:item:Q137883355"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2026/we-are-all-strangers/?IDLYT=15535 （远东电影节：We Are All Strangers / Anthony CHEN，Year 2026） ; https://www.wikidata.org/wiki/Q137883355 （中文站点：我们不是陌生人；P31=Q11424，P57=Q14593421，最早 P577 年=2026）"
+  },
+  {
+    "id": "film034",
+    "kind": "电影",
+    "group": "近期",
+    "query": "射雕英雄传：侠之大者",
+    "target": "射雕英雄传：侠之大者 · 2025 · 徐克 · 电影",
+    "expected": [
+      "wikidata:item:Q130494024"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2025/legends-of-the-condor-heroes-the-gallants/?IDLYT=15535 （远东电影节：Legends of the Condor Heroes: The Gallants / TSUI Hark，Year 2025） ; https://www.wikidata.org/wiki/Q130494024 （中文站点：射雕英雄传：侠之大者；P31=Q11424，P57=Q317814，最早 P577 年=2025）"
+  },
+  {
+    "id": "film035",
+    "kind": "电影",
+    "group": "近期",
+    "query": "功夫 2026",
+    "target": "功夫 · 2026 · 九把刀 · 电影，非周星驰版",
+    "expected": [
+      "wikidata:item:Q142281139"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2026/kung-fu/?IDLYT=15535 （远东电影节：Kung Fu / Giddens KO，Year 2026） ; https://www.wikidata.org/wiki/Q142281139 （中文站点：功夫 (2026年電影)；P31=Q11424，P57=Q5559504，最早 P577 年=2026）"
+  },
+  {
+    "id": "film036",
+    "kind": "电影",
+    "group": "近期",
+    "query": "刺杀小说家2",
+    "target": "刺杀小说家2 · 2025 · 路阳 · 电影续集",
+    "expected": [
+      "wikidata:item:Q136449619"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2026/a-writer-s-odyssey-2/?IDLYT=15535 （远东电影节：A Writer's Odyssey 2 / LU Yang，Year 2025） ; https://www.wikidata.org/wiki/Q136449619 （中文站点：刺杀小说家2；P31=Q11424，P57=Q17582350，最早 P577 年=2025）"
+  },
+  {
+    "id": "film037",
+    "kind": "电影",
+    "group": "近期",
+    "query": "我们不是什么",
+    "target": "我们不是什么 · 2026 · 邱礼涛 · 电影",
+    "expected": [
+      "wikidata:item:Q139382684"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2026/we-re-nothing-at-all/?IDLYT=15535 （远东电影节：We're Nothing At All / Herman YAU，Year 2026） ; https://www.wikidata.org/wiki/Q139382684 （中文站点：我們不是什麼；P31=Q11424，P57=Q3134110，最早 P577 年=2026）"
+  },
+  {
+    "id": "film038",
+    "kind": "电影",
+    "group": "近期",
+    "query": "我家的事",
+    "target": "我家的事 · 2025 · 潘客印 · 电影",
+    "expected": [
+      "wikidata:item:Q136691854"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2025/family-matters/?IDLYT=15535 （远东电影节：Family Matters / PAN Ke-yin，Year 2025） ; https://www.wikidata.org/wiki/Q136691854 （中文站点：我家的事；P31=Q11424，P57=Q137878824，最早 P577 年=2025）"
+  },
+  {
+    "id": "film039",
+    "kind": "电影",
+    "group": "近期",
+    "query": "地母",
+    "target": "地母 · 2025 · 张吉安 · 电影",
+    "expected": [
+      "wikidata:item:Q136229965"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2026/mother-bhumi/?IDLYT=15535 （远东电影节：Mother Bhumi / CHONG Keat Aun，Year 2025） ; https://www.wikidata.org/wiki/Q136229965 （中文站点：地母 (電影)；P31=Q11424，P57=Q102234501，最早 P577 年=2025）"
+  },
+  {
+    "id": "film040",
+    "kind": "电影",
+    "group": "近期",
+    "query": "731 电影",
+    "target": "731 · 2025 · 赵林山 · 电影",
+    "expected": [
+      "wikidata:item:Q135654787"
+    ],
+    "evidence": "https://wellgousa.com/films/731 （Well Go USA：731 / Linshan Zhao，发行年 2025） ; https://www.wikidata.org/wiki/Q135654787 （中文站点：731 (电影)；P31=Q11424，P57=Q114774885，最早 P577 年=2025） 北美发行日非中国首映日。"
+  },
+  {
+    "id": "film041",
+    "kind": "电影",
+    "group": "近期",
+    "query": "日挂中天",
+    "target": "日挂中天 · 2025 · 蔡尚君 · 电影",
+    "expected": [
+      "wikidata:item:Q135494150"
+    ],
+    "evidence": "https://www.labiennale.org/en/cinema/2025/venezia-82-competition/ri-gua-zhong-tian-sun-rises-us-all （威尼斯电影节：Ri gua zhong tian (The sun rises on us all) / Cai Shangjun，竞赛届年 2025） ; https://www.labiennale.org/en/cinema/2025/venezia-82-competition （同届竞赛目录） ; https://www.wikidata.org/wiki/Q135494150 （中文站点：日掛中天；P31=Q11424，P57=Q2933176，最早 P577 年=2025） 届次仅证参展；年份另核 P577。"
+  },
+  {
+    "id": "film042",
+    "kind": "电影",
+    "group": "近期",
+    "query": "金多宝",
+    "target": "金多宝 · 2026 · 翁子光 · 电影",
+    "expected": [
+      "wikidata:item:Q137711453"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2026/the-snowball-on-a-sunny-day/?IDLYT=15535 （远东电影节：The Snowball On A Sunny Day / Philip YUNG，Year 2026） ; https://www.wikidata.org/wiki/Q137711453 （中文站点：金多寶 (電影)；P31=Q11424，P57=Q22101425，最早 P577 年=2026）"
+  },
+  {
+    "id": "film043",
+    "kind": "电影",
+    "group": "近期",
+    "query": "舒淇 女孩",
+    "target": "女孩 · 2025 · 舒淇 · 电影",
+    "expected": [
+      "wikidata:item:Q135495258"
+    ],
+    "evidence": "https://www.labiennale.org/en/cinema/2025/venezia-82-competition/n%C3%BChai-girl （威尼斯电影节：Nühai (Girl) / Shu Qi，竞赛届年 2025） ; https://www.labiennale.org/en/cinema/2025/venezia-82-competition （同届竞赛目录） ; https://www.wikidata.org/wiki/Q135495258 （中文站点：女孩 (2025年电影)；P31=Q11424，P57=Q233859，最早 P577 年=2025） 届次仅证参展；年份另核 P577。"
+  },
+  {
+    "id": "film044",
+    "kind": "电影",
+    "group": "近期",
+    "query": "器子",
+    "target": "器子 · 2025 · 简学彬 · 电影",
+    "expected": [
+      "wikidata:item:Q136193383"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2025/organ-child/?IDLYT=15535 （远东电影节：Organ Child / CHIEH Shueh Bin，Year 2025） ; https://www.wikidata.org/wiki/Q136193383 （中文站点：器子；P31=Q11424，P57=Q139469503，最早 P577 年=2025）"
+  },
+  {
+    "id": "film045",
+    "kind": "电影",
+    "group": "近期",
+    "query": "内幕 2025",
+    "target": "内幕 · 2025 · 麦兆辉 · 电影",
+    "expected": [
+      "wikidata:item:Q112252242"
+    ],
+    "evidence": "https://www.emp.hk/cs/production/recent-hits/under-current （英皇电影：內幕 / 麦兆辉，片库年 2025） ; https://www.emp.hk/cs/production/films （英皇制作片库） ; https://www.wikidata.org/wiki/Q112252242 （中文站点：內幕 (電影)；P31=Q11424，P57=Q4707232，最早 P577 年=2025） 部分维基简述用 2023；英皇片库、P577 及中文条目上映年均为 2025，不认定具体日期。 ; https://zh.wikipedia.org/wiki/內幕_(電影) （补查上映年份）"
+  },
+  {
+    "id": "film046",
+    "kind": "电影",
+    "group": "长尾",
+    "query": "秋决",
+    "target": "秋决 · 1972 · 李行 · 电影",
+    "expected": [
+      "wikidata:item:Q5419776"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2021/execution-in-autumn/?IDLYT=15535 （远东电影节：Execution in Autumn / LEE Hsing，Year 1972） ; https://www.wikidata.org/wiki/Q5419776 （中文站点：秋決 (電影)；P31=Q11424，P57=Q4260716，最早 P577 年=1972）"
+  },
+  {
+    "id": "film047",
+    "kind": "电影",
+    "group": "长尾",
+    "query": "烈火青春",
+    "target": "烈火青春 · 1982 · 谭家明 · 电影",
+    "expected": [
+      "wikidata:item:Q3342964"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2023/nomad-6540/?IDLYT=15535 （远东电影节：Nomad / Patrick TAM，Year 1982） ; https://www.wikidata.org/wiki/Q3342964 （中文站点：烈火青春 (1982年電影)；P31=Q11424，P57=Q3369886，最早 P577 年=1982）"
+  },
+  {
+    "id": "film048",
+    "kind": "电影",
+    "group": "长尾",
+    "query": "上海之夜",
+    "target": "上海之夜 · 1984 · 徐克 · 电影",
+    "expected": [
+      "wikidata:item:Q3481393"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2025/shanghai-blues/?IDLYT=15535 （远东电影节：Shanghai Blues / TSUI Hark，Year 1984） ; https://www.wikidata.org/wiki/Q3481393 （中文站点：上海之夜；P31=Q11424，P57=Q317814，最早 P577 年=1984）"
+  },
+  {
+    "id": "film049",
+    "kind": "电影",
+    "group": "长尾",
+    "query": "恋恋风尘",
+    "target": "恋恋风尘 · 1986 · 侯孝贤 · 电影",
+    "expected": [
+      "wikidata:item:Q700474"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2023/dust-in-the-wind/?IDLYT=15535 （远东电影节：Dust in the Wind / HOU Hsiao-hsien，Year 1986） ; https://www.wikidata.org/wiki/Q700474 （中文站点：戀戀風塵；P31=Q11424，P57=Q435626，最早 P577 年=1986）"
+  },
+  {
+    "id": "film050",
+    "kind": "电影",
+    "group": "长尾",
+    "query": "笼民",
+    "target": "笼民 · 1992 · 张之亮 · 电影",
+    "expected": [
+      "wikidata:item:Q2131091"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2026/cageman/?IDLYT=15535 （远东电影节：Cageman / Jacob CHEUNG，Year 1992） ; https://www.wikidata.org/wiki/Q2131091 （中文站点：籠民；P31=Q11424，P57=Q3157531，最早 P577 年=1992）"
+  },
+  {
+    "id": "film051",
+    "kind": "电影",
+    "group": "长尾",
+    "query": "少年吔，安啦！",
+    "target": "少年吔，安啦！ · 1992 · 徐小明 · 电影",
+    "expected": [
+      "wikidata:item:Q5317017"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2023/dust-of-angels/?IDLYT=15535 （远东电影节：Dust of Angels / HSU Hsiao-ming，Year 1992） ; https://www.wikidata.org/wiki/Q5317017 （中文站点：少年吔，安啦！；P31=Q11424，P57=Q9140795，最早 P577 年=1992）"
+  },
+  {
+    "id": "film052",
+    "kind": "电影",
+    "group": "长尾",
+    "query": "每当变幻时",
+    "target": "每当变幻时 · 2007 · 罗永昌 · 电影",
+    "expected": [
+      "wikidata:item:Q5898018"
+    ],
+    "evidence": "https://www.mediaasia.com/Zh-hans/Movies/Info/65/ （寰亚电影：每当变幻时 / 罗永昌，页面上映年 2007） ; https://www.wikidata.org/wiki/Q5898018 （中文站点：每當變幻時 (電影)；P31=Q11424，P57=Q6503124，最早 P577 年=2007）"
+  },
+  {
+    "id": "film053",
+    "kind": "电影",
+    "group": "长尾",
+    "query": "伊莎贝拉",
+    "target": "伊莎贝拉 · 2006 · 彭浩翔 · 电影",
+    "expected": [
+      "wikidata:item:Q1434730"
+    ],
+    "evidence": "https://www.mediaasia.com/Zh-hans/Movies/Info/69/ （寰亚电影：伊莎贝拉 / 彭浩翔，页面上映年 2006） ; https://www.wikidata.org/wiki/Q1434730 （中文站点：伊莎貝拉 (電影)；P31=Q11424，P57=Q4707732，最早 P577 年=2006）"
+  },
+  {
+    "id": "film054",
+    "kind": "电影",
+    "group": "长尾",
+    "query": "车手",
+    "target": "车手 · 2012 · 郑保瑞 · 电影",
+    "expected": [
+      "wikidata:item:Q4503852"
+    ],
+    "evidence": "https://www.mediaasia.com/Zh-hans/Movies/Info/36/ （寰亚电影：车手 / 郑保瑞，页面上映年 2012） ; https://www.wikidata.org/wiki/Q4503852 （中文站点：車手 (電影)；P31=Q11424，P57=Q74138，最早 P577 年=2012）"
+  },
+  {
+    "id": "film055",
+    "kind": "电影",
+    "group": "长尾",
+    "query": "哪一天我们会飞",
+    "target": "哪一天我们会飞 · 2015 · 黄修平 · 电影",
+    "expected": [
+      "wikidata:item:Q21405491"
+    ],
+    "evidence": "https://www.mediaasia.com/Zh-hans/Movies/Info/18/ （寰亚电影：哪一天我们会飞 / 黄修平，页面上映年 2015） ; https://www.wikidata.org/wiki/Q21405491 （中文站点：哪一天我們會飛；P31=Q11424，P57=Q15920188，最早 P577 年=2015）"
+  },
+  {
+    "id": "film056",
+    "kind": "电影",
+    "group": "长尾",
+    "query": "阿索的故事",
+    "target": "阿索的故事 · 2020 · 叶念琛 · 电影",
+    "expected": [
+      "wikidata:item:Q101181025"
+    ],
+    "evidence": "https://www.mediaasia.com/Zh-hans/Movies/Info/4/ （寰亚电影：阿索的故事 / 叶念琛，页面上映年 2020） ; https://www.wikidata.org/wiki/Q101181025 （中文站点：阿索的故事；P31=Q11424，P57=Q7146964，最早 P577 年=2020）"
+  },
+  {
+    "id": "film057",
+    "kind": "电影",
+    "group": "长尾",
+    "query": "花椒之味",
+    "target": "花椒之味 · 2019 · 麦曦茵 · 电影",
+    "expected": [
+      "wikidata:item:Q55697753"
+    ],
+    "evidence": "https://www.mediaasia.com/Zh-hans/Movies/Info/6/ （寰亚电影：花椒之味 / 麦曦茵，页面上映年 2019） ; https://www.wikidata.org/wiki/Q55697753 （中文站点：花椒之味；P31=Q11424，P57=Q9004127，最早 P577 年=2019）"
+  },
+  {
+    "id": "film058",
+    "kind": "电影",
+    "group": "长尾",
+    "query": "女儿的女儿",
+    "target": "女儿的女儿 · 2024 · 黄熙 · 电影",
+    "expected": [
+      "wikidata:item:Q130304202"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2025/daughter-s-daughter/?IDLYT=15535 （远东电影节：Daughter's Daughter / HUANG Xi，Year 2024） ; https://www.wikidata.org/wiki/Q130304202 （中文站点：女兒的女兒；P31=Q11424，P57=Q131755472，最早 P577 年=2024）"
+  },
+  {
+    "id": "film059",
+    "kind": "电影",
+    "group": "长尾",
+    "query": "但愿人长久",
+    "target": "但愿人长久 · 2023 · 祝紫嫣 · 电影",
+    "expected": [
+      "wikidata:item:Q123569304"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2024/fly-me-to-the-moon/?IDLYT=15535 （远东电影节：Fly Me to the Moon / Sasha CHUK，Year 2023） ; https://www.wikidata.org/wiki/Q123569304 （中文站点：但願人長久 (電影)；P31=Q11424，P57=Q127050070，最早 P577 年=2023） 2023 年影展放映，2024 年港澳公映；维基中文简述用 2024。 ; https://zh.wikipedia.org/wiki/但願人長久_(電影) （补查上映年份）"
+  },
+  {
+    "id": "film060",
+    "kind": "电影",
+    "group": "长尾",
+    "query": "本日公休",
+    "target": "本日公休 · 2023 · 傅天余 · 电影",
+    "expected": [
+      "wikidata:item:Q117286272"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2023/day-off/?IDLYT=15535 （远东电影节：Day Off / FU Tien-yu，Year 2023） ; https://www.wikidata.org/wiki/Q117286272 （中文站点：本日公休；P31=Q11424，P57=Q8956325，最早 P577 年=2023）"
+  },
+  {
+    "id": "film061",
+    "kind": "电影",
+    "group": "长尾",
+    "query": "哈勇家",
+    "target": "哈勇家 · 2022 · 陈洁瑶 · 电影",
+    "expected": [
+      "wikidata:item:Q114350326"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2023/gaga/?IDLYT=15535 （远东电影节：Gaga / Laha MEBOW，Year 2022） ; https://www.wikidata.org/wiki/Q114350326 （中文站点：哈勇家；P31=Q11424，P57=Q28413438，最早 P577 年=2022）"
+  },
+  {
+    "id": "film062",
+    "kind": "电影",
+    "group": "长尾",
+    "query": "流麻沟十五号",
+    "target": "流麻沟十五号 · 2022 · 周美玲 · 电影",
+    "expected": [
+      "wikidata:item:Q113658227"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2023/untold-herstory/?IDLYT=15535 （远东电影节：Untold Herstory / Zero CHOU，Year 2022） ; https://www.wikidata.org/wiki/Q113658227 （中文站点：流麻溝十五號；P31=Q11424，P57=Q191916，最早 P577 年=2022）"
+  },
+  {
+    "id": "film063",
+    "kind": "电影",
+    "group": "长尾",
+    "query": "亲爱的房客",
+    "target": "亲爱的房客 · 2020 · 郑有杰 · 电影",
+    "expected": [
+      "wikidata:item:Q97161350"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2021/dear-tenant/?IDLYT=15535 （远东电影节：Dear Tenant / CHENG Yu-chieh，Year 2020） ; https://www.wikidata.org/wiki/Q97161350 （中文站点：親愛的房客；P31=Q11424，P57=Q9357016，最早 P577 年=2020）"
+  },
+  {
+    "id": "film064",
+    "kind": "电影",
+    "group": "长尾",
+    "query": "浊水漂流",
+    "target": "浊水漂流 · 2021 · 李骏硕 · 电影",
+    "expected": [
+      "wikidata:item:Q106673634"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2021/drifting/?IDLYT=15535 （远东电影节：Drifting / Jun LI，Year 2021） ; https://www.wikidata.org/wiki/Q106673634 （中文站点：濁水漂流；P31=Q11424，P57=Q60993134，最早 P577 年=2021）"
+  },
+  {
+    "id": "film065",
+    "kind": "电影",
+    "group": "长尾",
+    "query": "美国女孩",
+    "target": "美国女孩 · 2021 · 阮凤仪 · 电影",
+    "expected": [
+      "wikidata:item:Q110256578"
+    ],
+    "evidence": "https://www.mediaasia.com/Zh-hans/Movies/Info/96/ （寰亚电影：美国女孩 / 阮凤仪，页面上映年 2021） ; https://www.wikidata.org/wiki/Q110256578 （中文站点：美國女孩；P31=Q11424，P57=Q110148953，最早 P577 年=2021）"
+  },
+  {
+    "id": "film066",
+    "kind": "电影",
+    "group": "长尾",
+    "query": "富都青年",
+    "target": "富都青年 · 2023 · 王礼霖 · 电影",
+    "expected": [
+      "wikidata:item:Q123354213"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2023/abang-adik/?IDLYT=15535 （远东电影节：Abang Adik / Jin ONG，Year 2023） ; https://www.wikidata.org/wiki/Q123354213 （中文站点：富都青年；P31=Q11424，P57=Q110405685，最早 P577 年=2023）"
+  },
+  {
+    "id": "film067",
+    "kind": "电影",
+    "group": "长尾",
+    "query": "燃冬",
+    "target": "燃冬 · 2023 · 陈哲艺 · 电影",
+    "expected": [
+      "wikidata:item:Q118805422"
+    ],
+    "evidence": "https://www.festival-cannes.com/en/f/ran-dong/ （戛纳电影节：THE BREAKING ICE / Anthony CHEN，制作年 2023） ; https://www.wikidata.org/wiki/Q118805422 （中文站点：燃冬；P31=Q11424，P57=Q14593421，最早 P577 年=2023）"
+  },
+  {
+    "id": "film068",
+    "kind": "电影",
+    "group": "长尾",
+    "query": "出走的决心",
+    "target": "出走的决心 · 2024 · 尹丽川 · 电影",
+    "expected": [
+      "wikidata:item:Q137321705"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2025/like-a-rolling-stone/?IDLYT=15535 （远东电影节：Like a Rolling Stone / YIN Lichuan，Year 2024） ; https://www.wikidata.org/wiki/Q137321705 （中文站点：出走的决心；P31=Q11424，P57=Q2107090，最早 P577 年=2024）"
+  },
+  {
+    "id": "film069",
+    "kind": "电影",
+    "group": "长尾",
+    "query": "风流一代",
+    "target": "风流一代 · 2024 · 贾樟柯 · 电影",
+    "expected": [
+      "wikidata:item:Q125422899"
+    ],
+    "evidence": "https://www.festival-cannes.com/en/f/feng-liu-yi-dai/ （戛纳电影节：FENG LIU YI DAI (CAUGHT BY THE TIDES) / JIA Zhang-Ke，制作年 2024） ; https://www.wikidata.org/wiki/Q125422899 （中文站点：風流一代；P31=Q11424，P57=Q461079，最早 P577 年=2024）"
+  },
+  {
+    "id": "film070",
+    "kind": "电影",
+    "group": "长尾",
+    "query": "狗阵",
+    "target": "狗阵 · 2024 · 管虎 · 电影",
+    "expected": [
+      "wikidata:item:Q126074918"
+    ],
+    "evidence": "https://www.festival-cannes.com/en/f/gou-zhen/ （戛纳电影节：GOU ZHEN (BLACK DOG) / GUAN Hu，制作年 2024） ; https://www.wikidata.org/wiki/Q126074918 （中文站点：狗陣；P31=Q11424，P57=Q5613510，最早 P577 年=2024）"
+  },
+  {
+    "id": "film071",
+    "kind": "电影",
+    "group": "别名",
+    "query": "九龙城寨·围城",
+    "target": "九龙城寨之围城 · 2024 · 郑保瑞 · 电影，寰亚页标题",
+    "expected": [
+      "wikidata:item:Q109984826"
+    ],
+    "evidence": "https://www.mediaasia.com/Zh-hans/Movies/Info/100/ （寰亚电影：九龙城寨之围城 / 郑保瑞，页面上映年 2024） ; https://www.wikidata.org/wiki/Q109984826 （中文站点：九龍城寨之圍城；P31=Q11424，P57=Q74138，最早 P577 年=2024） 寰亚页标题用「之」，简介另写《九龙城寨·围城》。"
+  },
+  {
+    "id": "film072",
+    "kind": "电影",
+    "group": "别名",
+    "query": "毒舌律师",
+    "target": "毒舌大状 · 2023 · 吴炜伦 · 电影，香港片名",
+    "expected": [
+      "wikidata:item:Q112889240"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2023/a-guilty-conscience/?IDLYT=15535 （远东电影节：A Guilty Conscience / Jack NG，Year 2023） ; https://www.wikidata.org/wiki/Q112889240 （中文站点：毒舌大狀；P31=Q11424，P57=Q116369886，最早 P577 年=2023） ; https://zh.wikipedia.org/wiki/毒舌大狀 （各地片名：中国大陆《毒舌律师》；地区用名据此，非影展页证明）"
+  },
+  {
+    "id": "film073",
+    "kind": "电影",
+    "group": "别名",
+    "query": "还是觉得你最好",
+    "target": "饭戏攻心 · 2022 · 陈咏燊 · 电影，香港片名",
+    "expected": [
+      "wikidata:item:Q108003049"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2022/table-for-six/?IDLYT=15535 （远东电影节：Table for Six / Sunny CHAN，Year 2022） ; https://www.wikidata.org/wiki/Q108003049 （中文站点：飯戲攻心；P31=Q11424，P57=Q15919819，最早 P577 年=2022） ; https://zh.wikipedia.org/wiki/飯戲攻心 （各地片名：中国大陆《还是觉得你最好》；地区用名据此，非影展页证明）"
+  },
+  {
+    "id": "film074",
+    "kind": "电影",
+    "group": "别名",
+    "query": "PTU 機動部隊",
+    "target": "PTU · 2003 · 杜琪峯 · 电影，香港片名",
+    "expected": [
+      "wikidata:item:Q2132216"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2025/ptu-6902/?IDLYT=15535 （远东电影节：PTU / Johnnie TO，Year 2003） ; https://www.wikidata.org/wiki/Q2132216 （中文站点：PTU (電影)；P31=Q11424，P57=Q470104，最早 P577 年=2003） ; https://zh.wikipedia.org/wiki/PTU_(電影) （各地片名：台湾《PTU 機動部隊》；地区用名据此，非影展页证明）"
+  },
+  {
+    "id": "film075",
+    "kind": "电影",
+    "group": "别名",
+    "query": "追夢人：天若有情",
+    "target": "天若有情 · 1990 · 陈木胜 · 电影，香港片名",
+    "expected": [
+      "wikidata:item:Q2819829"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2023/a-moment-of-romance/?IDLYT=15535 （远东电影节：A Moment of Romance / Benny CHAN，Year 1990） ; https://www.wikidata.org/wiki/Q2819829 （中文站点：天若有情 (1990年電影)；P31=Q11424，P57=Q702326，最早 P577 年=1990） ; https://zh.wikipedia.org/wiki/天若有情_(1990年電影) （各地片名：台湾《追夢人：天若有情》；地区用名据此，非影展页证明）"
+  },
+  {
+    "id": "film076",
+    "kind": "电影",
+    "group": "别名",
+    "query": "暫時停止呼吸",
+    "target": "僵尸先生 · 1985 · 刘观伟 · 电影首部",
+    "expected": [
+      "wikidata:item:Q1185829"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2025/mr-vampire/?IDLYT=15535 （远东电影节：Mr. Vampire / Ricky LAU，Year 1985） ; https://www.wikidata.org/wiki/Q1185829 （中文站点：殭屍先生；P31=Q11424，P57=Q98637329，最早 P577 年=1985） ; https://zh.wikipedia.org/wiki/殭屍先生 （各地片名：台湾《暫時停止呼吸》；地区用名据此，非影展页证明）"
+  },
+  {
+    "id": "film077",
+    "kind": "电影",
+    "group": "别名",
+    "query": "A Touch of Sin",
+    "target": "天注定 · 2013 · 贾樟柯 · 电影",
+    "expected": [
+      "wikidata:item:Q13218237"
+    ],
+    "evidence": "https://www.festival-cannes.com/en/f/tian-zhu-ding/ （戛纳电影节：TIAN ZHU DING (A TOUCH OF SIN) / JIA Zhang-Ke，制作年 2013） ; https://www.wikidata.org/wiki/Q13218237 （中文站点：天注定；P31=Q11424，P57=Q461079，最早 P577 年=2013）"
+  },
+  {
+    "id": "film078",
+    "kind": "电影",
+    "group": "别名",
+    "query": "Ash Is Purest White",
+    "target": "江湖儿女 · 2018 · 贾樟柯 · 电影",
+    "expected": [
+      "wikidata:item:Q51797794"
+    ],
+    "evidence": "https://www.festival-cannes.com/en/f/jiang-hu-er-nv/ （戛纳电影节：JIANG HU ER NV (ASH IS PUREST WHITE) / JIA Zhang-Ke，制作年 2018） ; https://www.wikidata.org/wiki/Q51797794 （中文站点：江湖兒女；P31=Q11424，P57=Q461079，最早 P577 年=2018）"
+  },
+  {
+    "id": "film079",
+    "kind": "电影",
+    "group": "别名",
+    "query": "The Wild Goose Lake",
+    "target": "南方车站的聚会 · 2019 · 刁亦男 · 电影",
+    "expected": [
+      "wikidata:item:Q63213933"
+    ],
+    "evidence": "https://www.festival-cannes.com/en/f/nan-fang-che-zhan-de-ju-hui/ （戛纳电影节：NAN FANG CHE ZHAN DE JU HUI (THE WILD GOOSE LAKE) / DIAO Yinan，制作年 2019） ; https://www.wikidata.org/wiki/Q63213933 （中文站点：南方車站的聚會；P31=Q11424，P57=Q3026306，最早 P577 年=2019）"
+  },
+  {
+    "id": "film080",
+    "kind": "电影",
+    "group": "别名",
+    "query": "Long Day's Journey into Night",
+    "target": "地球最后的夜晚 · 2018 · 毕赣 · 电影",
+    "expected": [
+      "wikidata:item:Q51879925"
+    ],
+    "evidence": "https://www.festival-cannes.com/en/f/di-qiu-zui-hou-de-ye-wan/ （戛纳电影节：DI QIU ZUI HOU DE YE WAN (LONG DAY'S JOURNEY INTO NIGHT) / BI Gan，制作年 2018） ; https://www.wikidata.org/wiki/Q51879925 （中文站点：地球最後的夜晚；P31=Q11424，P57=Q24833063，最早 P577 年=2018）"
+  },
+  {
+    "id": "film081",
+    "kind": "电影",
+    "group": "别名",
+    "query": "Only the River Flows",
+    "target": "河边的错误 · 2023 · 魏书钧 · 电影",
+    "expected": [
+      "wikidata:item:Q118520286"
+    ],
+    "evidence": "https://www.festival-cannes.com/en/f/he-bian-de-cuo-wu/ （戛纳电影节：HE BIAN DE CUO WU (ONLY THE RIVER FLOWS) / WEI Shujun，制作年 2023） ; https://www.wikidata.org/wiki/Q118520286 （中文站点：河边的错误；P31=Q11424，P57=Q116226479，最早 P577 年=2023）"
+  },
+  {
+    "id": "film082",
+    "kind": "电影",
+    "group": "别名",
+    "query": "Return to Dust",
+    "target": "隐入尘烟 · 2022 · 李睿珺 · 电影",
+    "expected": [
+      "wikidata:item:Q110655548"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2022/return-to-dust/?IDLYT=15535 （远东电影节：Return to Dust / LI Ruijun，Year 2022） ; https://www.wikidata.org/wiki/Q110655548 （中文站点：隐入尘烟；P31=Q11424，P57=Q27064360，最早 P577 年=2022）"
+  },
+  {
+    "id": "film083",
+    "kind": "电影",
+    "group": "别名",
+    "query": "Zero to Hero",
+    "target": "妈妈的神奇小子 · 2021 · 尹志文 · 电影",
+    "expected": [
+      "wikidata:item:Q107966501"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2021/zero-to-hero/?IDLYT=15535 （远东电影节：Zero to Hero / Jimmy WAN，Year 2021） ; https://www.wikidata.org/wiki/Q107966501 （中文站点：媽媽的神奇小子；P31=Q11424，P57=Q111677216，最早 P577 年=2021）"
+  },
+  {
+    "id": "film084",
+    "kind": "电影",
+    "group": "别名",
+    "query": "My Missing Valentine",
+    "target": "消失的情人节 · 2020 · 陈玉勋 · 电影",
+    "expected": [
+      "wikidata:item:Q99528797"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2021/my-missing-valentine/?IDLYT=15535 （远东电影节：My Missing Valentine / CHEN Yu-hsun，Year 2020） ; https://www.wikidata.org/wiki/Q99528797 （中文站点：消失的情人節；P31=Q11424，P57=Q9369407，最早 P577 年=2020）"
+  },
+  {
+    "id": "film085",
+    "kind": "电影",
+    "group": "别名",
+    "query": "Old Fox",
+    "target": "老狐狸 · 2023 · 萧雅全 · 电影",
+    "expected": [
+      "wikidata:item:Q123693364"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2024/old-fox/?IDLYT=15535 （远东电影节：Old Fox / HSIAO Ya-chuan，Year 2023） ; https://www.wikidata.org/wiki/Q123693364 （中文站点：老狐狸；P31=Q11424，P57=Q30948750，最早 P577 年=2023）"
+  },
+  {
+    "id": "film086",
+    "kind": "电影",
+    "group": "版本",
+    "query": "使徒行者 电影版",
+    "target": "使徒行者 · 2016 · 文伟鸿 · 电影版，非剧集",
+    "expected": [
+      "wikidata:item:Q22774030"
+    ],
+    "evidence": "https://www.mediaasia.com/Zh-hans/Movies/Info/15/ （寰亚电影：使徒行者 / 文伟鸿，页面上映年 2016） ; https://www.wikidata.org/wiki/Q22774030 （中文站点：使徒行者 (電影)；P31=Q11424，P57=Q11079538，最早 P577 年=2016）"
+  },
+  {
+    "id": "film087",
+    "kind": "电影",
+    "group": "版本",
+    "query": "冲上云霄 电影版",
+    "target": "冲上云霄 · 2015 · 叶伟信、邹凯光 · 电影版，非剧集",
+    "expected": [
+      "wikidata:item:Q17496205"
+    ],
+    "evidence": "https://www.mediaasia.com/Zh-hans/Movies/Info/22/ （寰亚电影：冲上云霄 / 叶伟信、邹凯光，页面上映年 2015） ; https://www.wikidata.org/wiki/Q17496205 （中文站点：衝上雲霄 (電影)；P31=Q11424，P57=Q3089283+Q6788483，最早 P577 年=2015）"
+  },
+  {
+    "id": "film088",
+    "kind": "电影",
+    "group": "版本",
+    "query": "单身男女2",
+    "target": "单身男女2 · 2014 · 杜琪峯 · 电影续集，非首部",
+    "expected": [
+      "wikidata:item:Q18111972"
+    ],
+    "evidence": "https://www.mediaasia.com/Zh-hans/Movies/Info/23/ （寰亚电影：单身男女 II / 杜琪峯，页面上映年 2014） ; https://www.wikidata.org/wiki/Q18111972 （中文站点：单身男女2；P31=Q11424，P57=Q470104，最早 P577 年=2014）"
+  },
+  {
+    "id": "film089",
+    "kind": "电影",
+    "group": "版本",
+    "query": "血滴子 2012",
+    "target": "血滴子 · 2012 · 刘伟强 · 同名电影，按年份区分",
+    "expected": [
+      "wikidata:item:Q7738472"
+    ],
+    "evidence": "https://www.mediaasia.com/Zh-hans/Movies/Info/33/ （寰亚电影：血滴子 / 刘伟强，页面上映年 2012） ; https://www.wikidata.org/wiki/Q7738472 （中文站点：血滴子 (2012年电影)；P31=Q11424，P57=Q715330，最早 P577 年=2012）"
+  },
+  {
+    "id": "film090",
+    "kind": "电影",
+    "group": "版本",
+    "query": "头文字D 真人版",
+    "target": "头文字D · 2005 · 刘伟强、麦兆辉 · 真人电影，非动画",
+    "expected": [
+      "wikidata:item:Q715374"
+    ],
+    "evidence": "https://www.mediaasia.com/Zh-hans/Movies/Info/75/ （寰亚电影：头文字D / 刘伟强、麦兆辉，页面上映年 2005） ; https://www.wikidata.org/wiki/Q715374 （中文站点：頭文字D (電影)；P31=Q11424，P57=Q715330+Q4707232，最早 P577 年=2005）"
+  },
+  {
+    "id": "film091",
+    "kind": "电影",
+    "group": "版本",
+    "query": "非诚勿扰 2008",
+    "target": "非诚勿扰 · 2008 · 冯小刚 · 电影首部，非综艺或续集",
+    "expected": [
+      "wikidata:item:Q2602513"
+    ],
+    "evidence": "https://www.mediaasia.com/Zh-hans/Movies/Info/58/ （寰亚电影：非诚勿扰 / 冯小刚，页面上映年 2008） ; https://www.wikidata.org/wiki/Q2602513 （中文站点：非诚勿扰 (电影)；P31=Q11424，P57=Q716114，最早 P577 年=2008）"
+  },
+  {
+    "id": "film092",
+    "kind": "电影",
+    "group": "版本",
+    "query": "青蛇 1993",
+    "target": "青蛇 · 1993 · 徐克 · 真人电影",
+    "expected": [
+      "wikidata:item:Q1133710"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2025/green-snake/?IDLYT=15535 （远东电影节：Green Snake / TSUI Hark，Year 1993） ; https://www.wikidata.org/wiki/Q1133710 （中文站点：青蛇 (電影)；P31=Q11424，P57=Q317814，最早 P577 年=1993）"
+  },
+  {
+    "id": "film093",
+    "kind": "电影",
+    "group": "版本",
+    "query": "爸爸 2024",
+    "target": "爸爸 · 2024 · 翁子光 · 同名电影，按年份区分",
+    "expected": [
+      "wikidata:item:Q131160726"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2025/papa/?IDLYT=15535 （远东电影节：Papa / Philip YUNG，Year 2024） ; https://www.wikidata.org/wiki/Q131160726 （中文站点：爸爸 (2024年電影)；P31=Q11424，P57=Q22101425，最早 P577 年=2024）"
+  },
+  {
+    "id": "film094",
+    "kind": "电影",
+    "group": "版本",
+    "query": "金手指 2023",
+    "target": "金手指 · 2023 · 庄文强 · 同名电影，按年份区分",
+    "expected": [
+      "wikidata:item:Q105685552"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2024/the-goldfinger-6671/?IDLYT=15535 （远东电影节：The Goldfinger / Felix CHONG，Year 2023） ; https://www.wikidata.org/wiki/Q105685552 （中文站点：金手指 (2023年電影)；P31=Q11424，P57=Q5442170，最早 P577 年=2023）"
+  },
+  {
+    "id": "film095",
+    "kind": "电影",
+    "group": "版本",
+    "query": "忠犬八公 中国版",
+    "target": "忠犬八公 · 2023 · 徐昂 · 中国电影版",
+    "expected": [
+      "wikidata:item:Q124080352"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2023/hachiko/?IDLYT=15535 （远东电影节：Hachiko / XU Ang，Year 2023） ; https://www.wikidata.org/wiki/Q124080352 （中文站点：忠犬八公 (中国电影)；P31=Q11424，P57=Q111433889，最早 P577 年=2023）"
+  },
+  {
+    "id": "film096",
+    "kind": "电影",
+    "group": "版本",
+    "query": "无名 2023",
+    "target": "无名 · 2023 · 程耳 · 同名电影，按年份区分",
+    "expected": [
+      "wikidata:item:Q116042266"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2023/hidden-blade/?IDLYT=15535 （远东电影节：Hidden Blade / CHENG Er，Year 2023） ; https://www.wikidata.org/wiki/Q116042266 （中文站点：无名 (2023年电影)；P31=Q11424，P57=Q60991465，最早 P577 年=2023）"
+  },
+  {
+    "id": "film097",
+    "kind": "电影",
+    "group": "版本",
+    "query": "古董局中局 电影版",
+    "target": "古董局中局 · 2021 · 郭子健 · 电影版，非剧集",
+    "expected": [
+      "wikidata:item:Q91880246"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2022/schemes-in-antiques/?IDLYT=15535 （远东电影节：Schemes in Antiques / Derek KWOK，Year 2021） ; https://www.wikidata.org/wiki/Q91880246 （中文站点：古董局中局 (电影)；P31=Q11424，P57=Q5262121，最早 P577 年=2021）"
+  },
+  {
+    "id": "film098",
+    "kind": "电影",
+    "group": "版本",
+    "query": "当男人恋爱时 台版",
+    "target": "当男人恋爱时 · 2021 · 殷振豪 · 台湾电影版",
+    "expected": [
+      "wikidata:item:Q106020073"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2021/man-in-love/?IDLYT=15535 （远东电影节：Man in Love / YIN Chen-hao，Year 2021） ; https://www.wikidata.org/wiki/Q106020073 （中文站点：當男人戀愛時 (2021年電影)；P31=Q11424，P57=Q97348064，最早 P577 年=2021）"
+  },
+  {
+    "id": "film099",
+    "kind": "电影",
+    "group": "版本",
+    "query": "拆弹专家2",
+    "target": "拆弹专家2 · 2020 · 邱礼涛 · 电影续集，非首部",
+    "expected": [
+      "wikidata:item:Q62597210"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2021/shock-wave-2/?IDLYT=15535 （远东电影节：Shock Wave 2 / Herman YAU，Year 2020） ; https://www.wikidata.org/wiki/Q62597210 （中文站点：拆弹专家2；P31=Q11424，P57=Q3134110，最早 P577 年=2020） 维基英文简述有 2019；影展片年、P577 与中文条目上映年均为 2020。 ; https://zh.wikipedia.org/wiki/拆弹专家2 （补查上映年份）"
+  },
+  {
+    "id": "film100",
+    "kind": "电影",
+    "group": "版本",
+    "query": "智齿 2021",
+    "target": "智齿 · 2021 · 郑保瑞 · 同名电影，按年份区分",
+    "expected": [
+      "wikidata:item:Q43746246"
+    ],
+    "evidence": "https://www.fareastfilm.com/eng/archive/2021/limbo/?IDLYT=15535 （远东电影节：Limbo / Soi CHEANG，Year 2021） ; https://www.wikidata.org/wiki/Q43746246 （中文站点：智齒 (電影)；P31=Q11424，P57=Q74138，最早 P577 年=2021）"
+  }
+]

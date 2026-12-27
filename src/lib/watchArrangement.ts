@@ -1,8 +1,8 @@
 import { assistantTitle } from '@/lib/assistant'
-import { queryAssistantSchedule, scheduleLabel } from '@/lib/assistantSchedule'
+import { queryAssistantSchedule } from '@/lib/assistantSchedule'
 import { beijingDate, dateInWeek, shiftDate } from '@/lib/updateCalendar'
 import { calendarProgress, isWeekday } from '@/lib/weeklyCalendar'
-import { SCHEDULE_NAMES } from '@/lib/domesticSchedule'
+import { broadcastEvents, eventEvidence } from '@/lib/assistantBriefingEvents'
 import { seasonProgressType } from '@/lib/runstate'
 import type { SeasonRow } from '@/types'
 import type { WatchArrangementArgs } from '../../shared/assistant-contracts.mjs'
@@ -51,25 +51,11 @@ export function allocateViewingTime(candidates: ViewingCandidate[], budget: numb
 }
 
 export function followUpBrief(rows: SeasonRow[], schedule: ScheduleResult) {
-  const day = schedule.entries[0]
-  const updates = new Map<string, { title: string; evidence: string }>()
-  for (const row of rows) {
-    const notice = schedule.notices.get(row.season.id)
-    if (row.season.status !== 'watching' || !notice) continue
-    updates.set(row.season.id, { title: assistantTitle(row), evidence: [SCHEDULE_NAMES[notice.source],
-      notice.note || '停更公告', notice.nextDate ? `${notice.nextDate} 计划复播` : '复播日期待公布'].join(' · ') })
-  }
-  for (const entry of day?.entries ?? []) {
-    const row = entry.row
-    if (!row || row.season.status !== 'watching' || entry.provisional || (!entry.notice && !entry.bili?.delayed) || updates.has(row.season.id)) continue
-    updates.set(row.season.id, { title: assistantTitle(row), evidence: `${day.date} · ${scheduleLabel(entry, day.date, schedule.now)}` })
-  }
-  return [
-    ...[...updates].map(([id, value]) => ({ key: `schedule:${id}`, ...value })),
-    ...rows.flatMap(row => {
-      const pending = calendarProgress(row).pending
-      return row.season.status === 'watching' && pending != null && pending >= 3
-        ? [{ key: `pending:${row.season.id}`, title: assistantTitle(row), pending, evidence: `番库已播与观看进度相差 ${pending} 集` }] : []
-    }).sort((a, b) => b.pending - a.pending).slice(0, 4),
-  ].slice(0, 6)
+  const watching = new Map(rows.filter(row => row.season.status === 'watching').map(row => [row.season.id, row]))
+  return broadcastEvents(rows, schedule).flatMap(event => {
+    const row = watching.get(event.target)
+    if (!row || (event.kind !== 'change' && event.kind !== 'pause')) return []
+    return [{ key: `schedule:${event.target}:${event.kind}:${event.version}`, title: assistantTitle(row),
+      evidence: eventEvidence(event), date: event.date }]
+  }).slice(0, 6)
 }

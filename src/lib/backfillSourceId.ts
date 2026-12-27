@@ -38,7 +38,7 @@ export async function backfillSourceId(
   onProgress?: (done: number, total: number) => void,
   signal?: AbortSignal
 ): Promise<BackfillIdResult> {
-  const works = (await db.works.toArray()).filter((w) => !w.deletedAt)
+  const works = (await db.works.toArray()).filter((w) => !w.deletedAt && !w.skipAutoLookup)
   const seasons = await db.seasons.toArray()
 
   const byWork = new Map<string, Season[]>()

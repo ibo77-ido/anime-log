@@ -13,8 +13,11 @@ export interface CheckedBackup {
 
 // 番账也运行在普通 HTTP 的局域网地址。校验意外损坏，避免依赖安全上下文中的 Web Crypto。
 function checksum(data: BackupPayload): string {
-  const { app, version, exportedAt, works, seasons, logs, graves } = data
-  const json = JSON.stringify([app, version, exportedAt, works, seasons, logs, graves])
+  const { app, version, exportedAt, works, seasons, logs, graves, mediaShelf } = data
+  const parts: unknown[] = [app, version, exportedAt, works, seasons, logs, graves]
+  if (mediaShelf !== undefined) parts.push(mediaShelf)
+  if (data.journal !== undefined) parts.push(data.journal)
+  const json = JSON.stringify(parts)
   return `fnv1a32:${hashString(json).toString(16).padStart(8, '0')}`
 }
 
@@ -42,7 +45,7 @@ export function inspectBackup(text: string): CheckedBackup {
   }
   const snapshot = parseSnapshot(raw)
   const data = raw as Partial<BackupPayload> & { checksum?: unknown }
-  if (data.version !== SNAPSHOT_VERSION) throw new Error('备份版本无效，请选择番账导出的 JSON 文件')
+  if (data.version !== 1 && data.version !== SNAPSHOT_VERSION) throw new Error('备份版本无效，请选择番账导出的 JSON 文件')
   if (data.graves !== undefined && (!Array.isArray(data.graves) || data.graves.some(g =>
     !g || typeof g.id !== 'string' || !g.id || !Number.isSafeInteger(g.at) || g.at <= 0 ||
     (g.kind !== undefined && g.kind !== 'work' && g.kind !== 'season' && g.kind !== 'log')))) {
@@ -52,7 +55,7 @@ export function inspectBackup(text: string): CheckedBackup {
     ? data.exportedAt : null
   const verified = data.checksum !== undefined
   if (verified && (exportedAt === null || !Array.isArray(data.graves) ||
-    data.checksum !== checksum({ ...snapshot, exportedAt }))) {
+    data.checksum !== checksum({ ...snapshot, mediaShelf: data.mediaShelf, exportedAt }))) {
     throw new Error('文件校验值不匹配。请重新复制备份，或在旧设备重新导出')
   }
   checkFullSnapshot(snapshot)
@@ -68,7 +71,7 @@ export async function readBackupFile(file: File): Promise<CheckedBackup> {
 
 export function serializeBackup(snapshot: Snapshot): string {
   // 校验值以实际写入 JSON 的内容为准，例如旧字段为 undefined 时会被省略。
-  const data: Snapshot = { ...snapshot, graves: snapshot.graves ?? [] }
+  const data: Snapshot = { ...snapshot, graves: snapshot.graves ?? [], mediaShelf: snapshot.mediaShelf ?? [] }
   return JSON.stringify({ ...data, checksum: checksum(data) }, null, 2)
 }
 

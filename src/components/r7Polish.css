@@ -1,0 +1,158 @@
+/* 仅在新导航挂载时启用；不重置全站元素，也不改变旧版量测滑块的网格。 */
+#root:has(.r7-nav) {
+  --r7-float: 0 12px 36px -12px color-mix(in srgb, var(--text) 24%, transparent);
+  --r7-keyline: color-mix(in srgb, var(--accent) 22%, var(--line));
+
+  /* 非原生弹层在 .app 的层叠上下文内，必须连同底部目的地一起盖住。 */
+  &:has(.sheet-mask, .merge-confirm-mask, .imp-mask, .batch-mask, .cover-viewer) :is(.r7-nav, .r7-category-wrap) {
+    visibility: hidden;
+  }
+
+  .library-scroll .topbar {
+    background: color-mix(in srgb, var(--surface) 95%, var(--accent-soft));
+    backdrop-filter: none;
+    padding-block: 4px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .app:not(.split-layout) .library-scroll :is(.topbar, .db-error) { top: var(--r7-head); }
+  .app:not(.split-layout) .library-pane:has(> .tabbar) { display: flex; flex-direction: column; }
+  .app:not(.split-layout) .library-pane > .tabbar { order: -1; }
+  .library-pane .tabbar {
+    position: static;
+    padding-block: 0;
+    backdrop-filter: none;
+    background: var(--surface);
+  }
+  .library-pane .tabbar-inner { min-height: 46px; height: auto; }
+  .library-pane .tab { min-height: 46px; gap: 0; color: var(--text-2); }
+  .library-pane .tab.on { color: var(--accent); font-weight: 700; }
+  .library-pane .tab-ind::before { width: min(100%, 68px); border-radius: 10px; }
+  .library-pane .tab .num { opacity: 1; }
+  .library-pane .pickbar { bottom: calc(var(--r7-foot) + 8px); }
+  .split-layout .library-pane > .tabbar ~ .pickbar { bottom: 54px; }
+
+  /* 搜索、分类和结果。打开建议时不让长标题撑宽列表，也不截断来源说明。 */
+  .library-pane .searchwrap { min-width: 0; margin-block-start: 2px; }
+  .library-pane .search {
+    height: 44px;
+    padding-inline-end: 46px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+  }
+  .library-pane .search::placeholder { color: var(--text-2); }
+  .library-pane .search:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent);
+  }
+  .library-pane .search-clear { height: 44px; width: 44px; right: 0; font-size: 20px; }
+  .library-pane .suggest {
+    border-color: var(--r7-keyline);
+    box-shadow: var(--r7-float);
+    max-height: clamp(104px, calc(100dvh - var(--r7-head) - var(--r7-foot) - 180px), 400px);
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    overflow-wrap: anywhere;
+  }
+  .suggest .cand-title { white-space: normal; line-height: 1.45; font-weight: 600; }
+  .suggest :is(.cand-meta, .suggest-lib-meta, .suggest-hint) { color: var(--text-2); line-height: 1.65; }
+  .suggest .cand-meta { font-size: 12px; }
+  .suggest .cand-cover { border-radius: 7px; }
+  .library-pane .stats .head-link { font-size: 13px; }
+  .library-pane .stats [aria-pressed='true'] { background: var(--accent-soft); color: var(--accent); font-weight: 650; }
+  .library-pane .listtools { gap: 4px 6px; padding-block: 6px; }
+  .library-pane .lt-view { width: 44px; height: 44px; border-radius: 11px; color: var(--text-2); }
+  .library-pane .lt-sort .lt-chip { min-height: 36px; padding-inline: 7px; }
+  .library-pane .lt-types .lt-chip { min-height: 36px; }
+  .library-pane .lt-sort .lt-chip.on { font-weight: 650; }
+
+  /* 行高随内容增长；保持预期总数、已播和进度为独立信息。 */
+  .library-pane .row { height: auto; min-height: var(--row-h); padding-block: 10px; }
+  .library-pane .row:not(.cursor)::before { right: 0; }
+  .library-pane .multi .row { grid-template-columns: 34px minmax(0, 1fr) 90px; }
+  .library-pane .row .title { white-space: normal; overflow-wrap: anywhere; line-height: 1.4; }
+  .library-pane .row .meta { flex-wrap: wrap; }
+  .library-pane .row .progress, .wall .tile-prog { font-variant-numeric: tabular-nums; }
+  .library-pane .row .track { height: 4px; }
+  .library-pane .row .stepper { min-height: 44px; padding: 0; gap: 2px; border-radius: 13px; }
+  .library-pane .stepper .step-minus { width: 44px; height: 44px; border-radius: 12px; }
+  .library-pane .row .stepper .bump {
+    height: 44px;
+    width: auto;
+    flex: 1 0 44px;
+    transform-origin: right center;
+    padding: 0;
+    border-radius: 12px;
+    font-size: 14px;
+  }
+  .library-pane .stepper .bump:not(:disabled) { background: var(--accent); }
+  /* 原涟漪横向放大 1.45 倍会在记集时撑开滚动区。保留按钮反馈和数字反馈即可。 */
+  .library-pane .step-ripple { display: none; }
+  .library-pane .row[aria-current='true'] { box-shadow: inset 3px 0 var(--accent); }
+  .library-pane .wall { gap: 16px 10px; padding-block: 12px; }
+  .wall .tile-title { font-size: 14px; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; }
+  .wall .tile-cover { border-radius: 11px; box-shadow: 0 3px 8px #0a282017; }
+  .wall .tile-badge { font-variant-numeric: tabular-nums; }
+  .library-pane .empty, .library-pane .sh-start { padding-block: clamp(16px, 6vh, 46px); text-wrap: pretty; }
+  .library-pane .empty p { line-height: 1.75; color: var(--text-2); }
+  .library-pane .sh-start button, .library-pane .db-error button { min-height: 44px; }
+
+  @container library-list (max-width: 370px) {
+    .library-pane .row:has(.tg.expected) .stepper { margin-bottom: 0; }
+    .library-pane .row .tg.expected { top: 8px; }
+    .library-pane .row:has(.tg.expected) .pop-num { display: none; }
+    .library-pane .row .meta { row-gap: 3px; }
+    .library-pane .lt-sort .lt-chip { padding-inline: 4px; }
+  }
+  @container library-list (min-width: 480px) {
+    .library-pane .wall { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 20px 14px; }
+    .library-pane .tab { flex-direction: row; gap: 6px; }
+    .library-pane .tab-ind::before { width: calc(100% - 8px); height: 36px; }
+  }
+
+  /* 只处理已有具体控件，不覆盖关系画布、助手对话或表单的专属布局。 */
+  .sheet :is(.sheet-menu, .relink-panel), .library-pane .sgroup-menu, .settings-sheet, .hist-sheet {
+    border-color: var(--r7-keyline);
+    box-shadow: var(--r7-float);
+  }
+  .sheet .hero-info h2 { overflow-wrap: anywhere; line-height: 1.35; text-wrap: pretty; }
+  .sheet .prog-num { font-variant-numeric: tabular-nums; }
+  .sheet .sheet-menu button, .library-pane .sgroup-menu button,
+  .sheet .step-btn, .settings-sheet .settings-tab, .weekly-page :is(.weekly-pending, .weekly-advance, .weekly-row-action) {
+    min-height: 44px;
+  }
+  .weekly-page .weekly-name { overflow-wrap: anywhere; }
+  .weekly-page .weekly-event:focus-within { border-color: var(--accent); }
+  .assistant-dialog .ai-title h3, .settings-sheet .settings-head h3 { text-wrap: balance; }
+  :is(.library-pane, .sheet, .weekly-page, .settings-sheet, .hist-sheet, .assistant-dialog, .bgm-layout)
+    :is(button, summary, a[href], [role='button']):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    scroll-margin-block: 8px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .suggest :is(.cand, .suggest-lib-row):hover, .sheet .sheet-menu button:hover,
+    .library-pane .sgroup-menu button:hover { background: var(--surface-2); }
+    .library-pane .row:not(.picked):hover::before { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+  }
+  /* 过滤结果即时换位；不把整列和每一行重复滑入。 */
+  .library-pane .rows-anim { animation: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .library-pane .suggest, .sheet .sheet-menu, .library-pane .sgroup-menu { animation: r7-appear .15s ease-out; }
+    .library-pane :is(.step-minus, .bump):enabled:active { transform: scale(.96); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .library-pane .row:hover .cover, .library-pane .stepper .bump:active,
+    .library-pane .tab:active .lbl, .sheet .step-btn:active { transform: none; }
+    .library-pane .cover::before { display: none; }
+    .library-pane .pop-num { display: none; }
+    .bgm-card.skeleton .bgm-cover, .bgm-card.skeleton > i { animation: none; }
+  }
+  @media (forced-colors: active) {
+    .library-pane :is(.tab.on, .lt-chip.on), .weekly-page [aria-pressed='true'],
+    .settings-sheet [aria-selected='true'] { text-decoration: underline; }
+  }
+}
+
+@keyframes r7-appear { from { opacity: .65; } }

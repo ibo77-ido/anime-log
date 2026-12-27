@@ -1,3 +1,4 @@
+import AskAssistant from '@/components/AskAssistant'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, ChevronDown, Clapperboard, Dices, Flame, ListPlus, Plus, RotateCw, Search, Sparkles, X } from 'lucide-react'
 import CandidateCover from '@/components/CandidateCover'
@@ -225,7 +226,7 @@ export default function WatchPlanner({ requestedPanel, loading, onPanelHandled, 
     cover: item.cover, source: item.row ? item.row.season.source : 'bgm' }} />
 
   return (
-    <section className="watch-planner" aria-labelledby="watch-title">
+    <section id="r7-recommendations" className="watch-planner" aria-labelledby="watch-title">
       <header className="watch-header">
         <div><h2 id="watch-title">今天看什么</h2></div>
         <div className="watch-header-actions">
@@ -274,7 +275,7 @@ export default function WatchPlanner({ requestedPanel, loading, onPanelHandled, 
       </div>}
 
       <dialog className="watch-dialog watch-draw" aria-labelledby="draw-title" ref={drawDialog}>
-        <header className="watch-dialog-head"><span className="watch-dialog-icon"><Dices size={22} aria-hidden="true" /></span><div><h2 id="draw-title">今晚抽一张</h2><p>{result ? '已翻开本轮的一张牌' : '勾选想看的季度，混成你的卡池'}</p></div><button type="button" className="watch-icon" aria-label="关闭抽卡" onClick={() => drawDialog.current?.close()}><X size={21} aria-hidden="true" /></button></header>
+        <header className="watch-dialog-head"><span className="watch-dialog-icon"><Dices size={22} aria-hidden="true" /></span><div><h2 id="draw-title">今晚抽一张</h2><AskAssistant modal scope={{kind:'native',label:'抽卡池 · 本轮未抽',ids:remaining.flatMap(item => item.row?.season.id ?? [])}} /><p>{result ? '已翻开本轮的一张牌' : '勾选想看的季度，混成你的卡池'}</p></div><button type="button" className="watch-icon" aria-label="关闭抽卡" onClick={() => drawDialog.current?.close()}><X size={21} aria-hidden="true" /></button></header>
         {result && last ? (
           <div className="watch-reveal" key={last.key}>
             <div className="watch-reveal-card">{cover(last, 'watch-cover watch-reveal-cover')}<div><p><Sparkles size={16} aria-hidden="true" />本轮还剩 {remaining.length} 张</p><h3 ref={revealed} tabIndex={-1}>{last.title}</h3><span>{last.detail}</span></div></div>
@@ -318,7 +319,7 @@ export default function WatchPlanner({ requestedPanel, loading, onPanelHandled, 
       </dialog>
 
       <dialog className="watch-dialog watch-plan-dialog" aria-labelledby="plan-title" ref={planDialog}>
-        <header className="watch-dialog-head"><span className="watch-dialog-icon"><ListPlus size={21} aria-hidden="true" /></span><div><h2 id="plan-title">{monthNumber}月补番计划</h2><p>已完成 {completed} / {planned.length} 季 · 计划保存在当前设备</p></div><button type="button" className="watch-icon" aria-label="关闭本月计划" onClick={() => planDialog.current?.close()}><X size={21} aria-hidden="true" /></button></header>
+        <header className="watch-dialog-head"><span className="watch-dialog-icon"><ListPlus size={21} aria-hidden="true" /></span><div><h2 id="plan-title">{monthNumber}月补番计划</h2><AskAssistant modal scope={{kind:'native',label:`${monthNumber}月计划 · 北京时间`,ids:planned.flatMap(item => item.row?.season.id ?? [])}} /><p>已完成 {completed} / {planned.length} 季 · 计划保存在当前设备</p></div><button type="button" className="watch-icon" aria-label="关闭本月计划" onClick={() => planDialog.current?.close()}><X size={21} aria-hidden="true" /></button></header>
         <div className="watch-plan-content">
           {planError && <p role="alert">{planError} {!planReady && <button type="button" className="watch-link" onClick={() => void loadPlans()}>重试</button>}</p>}
           {!planReady && !planError && <p role="status">正在读取月计划…</p>}

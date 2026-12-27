@@ -1,0 +1,202 @@
+/* 日程随实际可用栏宽收缩；不占用作品库的分类状态。 */
+.r7-week .weekly-header, .r7-week .weekly-section-head, .r7-week .weekly-tools { flex-wrap: wrap; }
+.r7-week .weekly-controls { justify-content: flex-start; gap: 4px 16px; }
+.r7-week .weekly-view button, .r7-week .weekly-pending,
+.r7-week .weekly-week-nav .weekly-icon { min-width: 44px; min-height: 44px; }
+.r7-week .weekly-tools [role='group'] { flex-wrap: wrap; }
+.r7-week-filter, .r7-week-ask {
+  min-height: 44px;
+  border-radius: 10px;
+  padding-inline: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+.r7-week-ask {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--accent);
+  margin-inline-start: auto;
+  font-weight: 600;
+}
+.r7-week-ask:disabled { color: var(--text-2); opacity: .8; cursor: default; }
+.r7-week-nearby { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; }
+.r7-week .r7-week-retry { min-height: 44px; min-width: 44px; }
+.r7-week-note { color: var(--text-2); font-size: 13px; }
+.r7-week .r7-week-item { scroll-margin-block: calc(var(--r7-head, 0px) + 8px) calc(var(--r7-foot, 0px) + 8px); }
+.r7-week-facts { grid-column: span 2; min-width: 0; }
+.r7-week-fact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.r7-week-fact + .r7-week-fact { margin-top: 7px; padding-top: 7px; border-top: 1px dotted var(--line-strong); }
+.r7-week-fact > :is(.weekly-row-action, .weekly-advance) { min-width: 78px; }
+.r7-week-manual { min-width: 0; overflow-wrap: anywhere; }
+.r7-week .weekly-event-meta .r7-week-tag {
+  font-weight: 650;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+.r7-week-evidence, .r7-week-edit {
+  grid-column: 1;
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 36px;
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.r7-week .weekly-name { display: block; overflow: visible; }
+.r7-week .weekly-day-name { overflow-wrap: anywhere; }
+.r7-week .weekly-event-main { min-width: 0; }
+.r7-week .weekly-progress { align-self: center; }
+.r7-week .weekly-event-time { align-items: flex-start; padding-top: 4px; }
+.r7-week .weekly-event-time::after { top: 9px; }
+.r7-week .weekly-event:first-child .weekly-event-time::before { top: 12px; }
+.r7-week .weekly-event:last-child .weekly-event-time::before { bottom: calc(100% - 12px); }
+.r7-week .weekly-cover { align-self: start; }
+.r7-week :is(.r7-week-filter, .r7-week-ask, .r7-week-edit, .r7-week-evidence):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+@container weekly (max-width: 740px) {
+  .r7-week .weekly-controls { gap: 3px 10px; }
+  .r7-week-fact { gap: 8px; }
+  .r7-week-fact > :is(.weekly-row-action, .weekly-advance) { min-width: 52px; padding-inline: 7px; }
+  .r7-week .weekly-view { gap: 12px; }
+}
+@container weekly (max-width: 560px) {
+  .r7-week .weekly-header > div { display: grid; gap: 3px; }
+  .r7-week .weekly-header span { display: block; border: 0; padding: 0; font-size: 11px; }
+  .r7-week .weekly-header h1 { font-size: 18px; }
+  .r7-week .weekly-view { justify-content: space-between; flex: 1 1 auto; }
+  .r7-week-filter { font-size: 13px; padding-inline: 5px; }
+  .r7-week .weekly-empty:has(.r7-week-retry) { flex-flow: row wrap; min-height: 70px; gap: 8px; }
+  .r7-week .weekly-tools:has([aria-label='追更范围']) { flex: 1; }
+  .r7-week-ask { padding-inline: 7px; font-size: 12px; }
+  .r7-week .weekly-controls { gap: 0 9px; }
+  .r7-week .weekly-section-head { gap: 2px 5px; }
+  .r7-week .weekly-week-nav { gap: 0; }
+  .r7-week-fact { gap: 5px; }
+  .r7-week-fact > :is(.weekly-row-action, .weekly-advance) { min-width: 44px; font-size: 12px; padding-inline: 6px; }
+  .r7-week .weekly-event-main, .r7-week-manual { min-width: 0; }
+  .r7-week .weekly-name { line-height: 1.35; }
+}
+/* 窄屏将时间放在封面下，保留完整标题、证据和快记触区。 */
+@container weekly (max-width: 380px) {
+  .r7-week .r7-week-item:not(.weekly-event--untimed) {
+    grid-template-columns: 42px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    row-gap: 2px;
+  }
+  .r7-week .r7-week-item:not(.weekly-event--untimed) .r7-week-facts { grid-area: 1 / 2 / span 2; }
+  .r7-week .r7-week-item:not(.weekly-event--untimed) .weekly-cover { grid-area: 1 / 1; justify-self: center; }
+  .r7-week .r7-week-item .weekly-event-time { grid-area: 2 / 1; justify-content: center; padding: 0; font-size: 11px; }
+  .r7-week .r7-week-item .weekly-event-time::before, .r7-week .r7-week-item .weekly-event-time::after { display: none; }
+}
+/* 与 WatchPlanner 自身的单栏断点保持一致。推荐和动作并排，不隐藏原功能。 */
+@media (max-width: 720px) {
+  .r7-week .watch-header-actions button { min-width: 44px; min-height: 44px; font-size: 11px; }
+  .r7-week .watch-pick-selected:not(.watch-pick-hot):has(.watch-pick-content) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 5px;
+  }
+  .r7-week .watch-pick-selected:not(.watch-pick-hot) .watch-pick-actions { display: grid; gap: 0; justify-items: end; margin: 0; }
+  .r7-week .watch-pick-selected:not(.watch-pick-hot) .watch-pick-content :is(p, small) { display: inline; }
+  .r7-week .watch-pick-selected:not(.watch-pick-hot) .watch-pick-content p { margin-left: 6px; }
+  .r7-week .watch-pick-selected:not(.watch-pick-hot) .watch-pick-content strong { line-height: 1.3; }
+  .r7-week .watch-pick-selected:not(.watch-pick-hot) .watch-pick-content > div { line-height: 1.15; }
+}
+@media (max-width: 720px) and (max-height: 620px) {
+  .app.weekly-app:has(> .r7-week) { padding-top: 1px; }
+  .r7-week .weekly-header { margin-bottom: 2px; }
+  .r7-week .weekly-pending { border: 0; background: transparent; padding-right: 0; }
+  .r7-week .watch-planner { margin-bottom: 2px; padding: 2px 6px 4px; }
+  .r7-week .watch-header { margin-bottom: 0; }
+  .r7-week .watch-pick { padding: 1px 5px; }
+  .r7-week .weekly-controls { margin-bottom: 2px; }
+  .r7-week .weekly-day { min-height: 46px; }
+  .r7-week .weekly-section-head { min-height: 44px; margin-top: 0; }
+  .r7-week .weekly-days { padding: 2px; }
+  .r7-week .r7-week-item { --inset: 4px; }
+}
+@media (hover: hover) {
+  .r7-week-ask:enabled:hover, .r7-week-filter:hover { background: var(--accent-soft); }
+  .r7-week-evidence:hover, .r7-week-edit:hover { text-decoration: underline; }
+}
+@media (forced-colors: active) {
+  .r7-week .weekly-day[aria-pressed='true'] { outline: 2px solid Highlight; }
+}
+
+/* 日程先给日期与安排。窄屏把推荐和次级条件做成就地披露，不再常驻多组标签。 */
+.r7-week-disclosure { display: none; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; gap: 4px; color: var(--text-2); font-size: 13px; border-radius: 10px; }
+.r7-week-disclosure[aria-expanded=true], .r7-week-disclosure[data-limited=true] { color: var(--accent); background: var(--accent-soft); }
+.r7-week-choose { padding-inline: 6px; }
+.r7-week-choose[aria-expanded=true] svg:last-child { transform: rotate(180deg); }
+#r7-week-settings { display: contents; }
+.r7-week .weekly-days { margin-bottom: 6px; }
+@container weekly (max-width: 720px) {
+  .r7-week .weekly-header { margin-bottom: 5px; gap: 5px; }
+  .r7-week .weekly-header > div { margin-right: auto; display: grid; gap: 2px; }
+  .r7-week .weekly-header h1 { font-size: 17px; }
+  .r7-week .weekly-header span { border: 0; padding: 0; font-size: 11px; display: block; }
+  .r7-week-disclosure { display: inline-flex; }
+  .r7-week[data-picks=false] .watch-planner > :not(dialog) { display: none; }
+  .r7-week[data-picks=false] .watch-planner { display: contents; }
+  .r7-week .weekly-pending { gap: 3px; padding: 0 4px; }
+  .r7-week .weekly-controls { gap: 0 4px; margin: 0; border-bottom: 1px solid var(--line); }
+  .r7-week .weekly-view { flex: 1; gap: 6px; justify-content: space-between; margin-right: 6px; }
+  .r7-week .weekly-view button { font-size: 13px; min-height: 44px; }
+  .r7-week .weekly-tools [role='group'] button { min-height: 44px; min-width: 44px; font-size: 13px; }
+  .r7-week .weekly-tools { flex: auto; }
+  .r7-week .r7-week-ask { margin: 0; justify-content: center; min-height: 44px; min-width: 44px; }
+  .r7-week .r7-week-ask svg { width: 17px; height: 17px; }
+  .r7-week-options span { padding-right: 4px; max-width: 5em; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+  #r7-week-settings { order: 4; flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; padding-block: 4px; gap: 6px; }
+  #r7-week-settings[data-open=false] { display: none; }
+  .r7-week .weekly-days { margin: 0; }
+}
+/* 横屏也优先显示当日条目；推荐沿用窄栏入口，不影响弹窗。 */
+@media (max-height: 560px) {
+  .r7-week .weekly-header { margin-bottom: 4px; }
+  .r7-week .weekly-header > div { margin-right: auto; }
+  .r7-week-choose { display: inline-flex; }
+  .r7-week[data-picks=false] .watch-planner > :not(dialog) { display: none; }
+  .r7-week[data-picks=false] .watch-planner { display: contents; }
+  .r7-week .weekly-section-head { min-height: 44px; margin-top: 0; }
+  .r7-week .weekly-controls { margin-bottom: 0; }
+  .r7-week .weekly-day { min-height: 46px; }
+}
+@media (max-height: 440px) {
+  .r7-week { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; }
+  .r7-week > :not(dialog) { flex: 1 1 100%; min-width: 0; }
+  @container weekly (610px <= width <= 720px) {
+    .r7-week .weekly-days { flex-basis: 326px; gap: 2px; padding: 2px; }
+    .r7-week .weekly-controls { flex-basis: 274px; }
+    .r7-week .r7-week-ask span, .r7-week-options[data-limited=true] svg { display: none; }
+    .r7-week-options span { padding: 0 4px; max-width: 4em; font-size: 12px; }
+  }
+}
+@container weekly (max-width: 440px) {
+  .r7-week .r7-week-ask span, .r7-week-choose svg:last-child { display: none; }
+  .r7-week .weekly-pending svg:last-child { display: none; }
+  .r7-week-options[data-limited=true] svg { display: none; }
+  .r7-week-options span { padding: 0 4px; max-width: 4em; font-size: 12px; }
+}
+
+.r7-week-fact:has(> .weekly-advance + .weekly-row-action) { grid-template-columns: minmax(0, 1fr) auto auto; }
+
+.r7-week .weekly-source { font-size: 12px; align-items: flex-start; }
+.r7-source-issues summary { min-height: 44px; padding-block: 12px; cursor: pointer; color: var(--text-2); }
+.r7-source-issues span { display: block; margin-bottom: 5px; }
+.r7-week .weekly-source [role=status] { align-self: center; }

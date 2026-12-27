@@ -19,6 +19,10 @@ it('相同内容不受快照时间或字段顺序影响，内容有改动则产�
   const b = { ...snap, exportedAt: 987, graves: [{ kind: 'work' as const, at: 123, id: 'w1' }] }
   expect(peerFingerprint(a)).toBe(peerFingerprint(b))
   expect(peerFingerprint(a)).not.toBe(peerFingerprint({ ...b, graves: [{ id: 'w1', at: 456 }] }))
+  const media = { id: 'media_test01', kind: 'novel' as const, title: '测试', year: '', author: '', edition: '', region: '', sourceRef: '',
+    position: { unit: '章' as const, number: 2, volume: '', chapter: '', page: 0, part: '', done: false }, progressAt: 12, updatedAt: 12,
+    deletedAt: 0, restoredAt: 0, links: [], linksAt: 0 }
+  expect(peerFingerprint({ ...snap, mediaShelf: [media] })).not.toBe(peerFingerprint(snap))
 })
 
 it('已彻底删除的作品可保留本地回收站副本，但另一端保留的活跃编辑依然是差异', () => {

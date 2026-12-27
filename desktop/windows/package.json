@@ -1,6 +1,6 @@
 {
   "name": "fanzhang-windows",
-  "version": "0.3.0",
+  "version": "0.4.0-rc.1",
   "private": true,
   "description": "番账桌面版；AI 番剧助手、局域网与公网设备互传",
   "main": "main.mjs",

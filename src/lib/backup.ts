@@ -2,24 +2,31 @@ import { db } from '@/db'
 import { primarySourceKey } from '@/lib/source'
 import { clearCompletedResume, validResumePoint } from '@/lib/resume'
 import { isWeekday } from '@/lib/weeklyCalendar'
+import { checkedShelf, mergeShelfRecord, shelfTime, type ShelfRecord } from '@/lib/mediaShelf'
 import { STATUS_LABEL, TYPE_LABEL, type Grave, type ProgressLog, type Season, type Work } from '@/types'
+import type { Journal } from '@/lib/r7'
+import { applyJournal, readJournal, snapshotTables } from './r7Journal'
+import { hasJournal, validJournalVersion, mergeJournal } from '../../shared/journal.mjs'
 
 /**
  * 备份 / 同步共用的快照。
  * 结构极简：三张表原样搬。不压缩、不做增量——200 部也就几百 KB，
  * 换来「出了问题用文本编辑器也能看明白」。
  *
- * graves 是可选字段：加了它之后老版本的快照照样能读（当成没有墓碑），
- * 新版本写出去的老客户端也只是忽略掉——所以 version 不用动。
+ * v1 兼容历史备份；有个人扩展记录时使用 v2，防止旧端丢弃扩展后写回。
  */
 export interface Snapshot {
   app: 'anime-log'
-  version: 1
+  version: 1 | 2
   exportedAt: number
   works: Work[]
   seasons: Season[]
   logs: ProgressLog[]
   graves?: Grave[]
+  /** 跨媒介书架记录；私人链接不进入快照。 */
+  mediaShelf?: ShelfRecord[]
+  /** R7 个人事件、状态、计划和已确认关系；缓存与查询正文不进入快照。 */
+  journal?: Journal
 }
 
 interface IdentityConflict {
@@ -34,6 +41,9 @@ export interface MergeResult {
   addedSeasons: number
   updatedSeasons: number
   addedLogs: number
+  journalChanges?: number
+  addedMediaShelf?: number
+  updatedMediaShelf?: number
   /**
    * 「一边删了、另一边之后又更新过」的条数。
    *
@@ -53,7 +63,7 @@ declare module '@/types' {
   }
 }
 
-export const SNAPSHOT_VERSION = 1
+export const SNAPSHOT_VERSION = 2
 
 /** 增量只筛发生过修改的记录；单改产地不会改作品的最近观看顺序。 */
 function recordAt(x: { updatedAt?: number | null; at?: number | null; originAt?: number; resumeAt?: number; progressAt?: number | null; airingWeekdayAt?: number }): number {
@@ -82,10 +92,11 @@ function mergeWork(incoming: Work, local: Work): Work {
  * 默认 0 = 全量，导出、备份、第一次同步都走这条路。
  */
 export async function buildSnapshot(since = 0): Promise<Snapshot> {
-  const [works, seasons, logs, graves] = await db.transaction('r', db.works, db.seasons, db.logs, db.graves, () =>
-    Promise.all([db.works.toArray(), db.seasons.toArray(), db.logs.toArray(), db.graves.toArray()])
+  const [works, seasons, logs, graves, mediaShelf, journal] = await db.transaction('r', snapshotTables(), () =>
+    Promise.all([db.works.toArray(), db.seasons.toArray(), db.logs.toArray(), db.graves.toArray(), db.mediaShelf.toArray(), readJournal()])
   )
-  return sliceSnapshot({ app: 'anime-log', version: SNAPSHOT_VERSION, exportedAt: Date.now(), works, seasons, logs, graves }, since)
+  return sliceSnapshot({ app: 'anime-log', exportedAt: Date.now(), works, seasons, logs, graves,
+    mediaShelf: checkedShelf(mediaShelf), ...hasJournal(journal) ? { version: 2, journal } : { version: 1 } }, since)
 }
 
 function sliceSnapshot(snapshot: Snapshot, since: number): Snapshot {
@@ -101,6 +112,13 @@ function sliceSnapshot(snapshot: Snapshot, since: number): Snapshot {
       Object.values(s.sourceLinkAt ?? {}).some(at => at > since) || (sourceSwitchOf(s)?.at ?? 0) > since),
     logs: snapshot.logs.filter((l) => recordAt(l) > since || restoredSeasons.has(l.seasonId)),
     graves: snapshot.graves?.filter((g) => recordAt(g) > since),
+    mediaShelf: snapshot.mediaShelf?.filter((r) => shelfTime(r) > since),
+    journal: snapshot.journal && {
+      recordEvents: snapshot.journal.recordEvents.filter(r => Math.max(r.updatedAt, r.deletedAt ?? 0) > since),
+      recordStates: snapshot.journal.recordStates.filter(r => r.updatedAt > since),
+      personalPlans: snapshot.journal.personalPlans.filter(r => Math.max(r.updatedAt, r.deletedAt ?? 0) > since),
+      relations: snapshot.journal.relations.filter(r => Math.max(r.updatedAt, r.deletedAt ?? 0) > since),
+    },
   }
 }
 
@@ -152,6 +170,7 @@ export function parseSnapshot(input: unknown): Snapshot {
   if (Number(s.version) > SNAPSHOT_VERSION) {
     throw new Error('备份来自更新的版本，先升级再恢复')
   }
+  if (!validJournalVersion(s)) throw new Error('备份版本或个人记录无效，无法安全合并')
   const id = (v: unknown) => typeof v === 'string' && v.length > 0
   if (s.works.some((w) => !id(w?.id) || typeof w.title !== 'string' || typeof w.coverSeed !== 'string' ||
       !Object.hasOwn(TYPE_LABEL, w.type) || (w.aliases != null && (!Array.isArray(w.aliases) || w.aliases.some((a) => typeof a !== 'string'))))) {
@@ -175,15 +194,18 @@ export function parseSnapshot(input: unknown): Snapshot {
       !Number.isInteger(l.fromEp) || !Number.isInteger(l.toEp))) {
     throw new Error('备份包含无效的观看记录')
   }
+  const mediaShelf = checkedShelf(s.mediaShelf)
   return {
     app: 'anime-log',
-    version: SNAPSHOT_VERSION,
+    version: s.version ?? 1,
+    ...(s.journal && { journal: s.journal }),
     exportedAt: Number(s.exportedAt) || Date.now(),
     works: s.works as Work[],
     seasons: s.seasons as Season[],
     logs: s.logs as ProgressLog[],
     // 老备份没有这块：当成「没有删除记录」即可，读得下去比严格更重要
     graves: Array.isArray(s.graves) ? (s.graves as Grave[]) : [],
+    mediaShelf,
   }
 }
 
@@ -438,13 +460,14 @@ export function findIdentityConflicts(works: Work[], seasons: Season[]): Identit
  */
 export async function mergeSnapshot(raw: unknown): Promise<MergeResult> {
   const snap = parseSnapshot(raw)
-  return db.transaction('rw', db.works, db.seasons, db.logs, db.graves, () => applySnapshot(snap, {
-    works: db.works,
-    seasons: db.seasons,
-    logs: db.logs,
-    graves: db.graves,
-    deleteSeasonLogs: (ids) => db.logs.where('seasonId').anyOf(ids).delete(),
-  }))
+  return db.transaction('rw', snapshotTables(), async () => {
+    const result = await applySnapshot(snap, {
+      works: db.works, seasons: db.seasons, logs: db.logs, graves: db.graves, mediaShelf: db.mediaShelf,
+      deleteSeasonLogs: (ids) => db.logs.where('seasonId').anyOf(ids).delete(),
+    })
+    if (snap.journal) result.journalChanges = await applyJournal(snap.journal)
+    return result
+  })
 }
 
 interface MergeTable<T> {
@@ -459,6 +482,7 @@ interface MergeTables {
   seasons: MergeTable<Season>
   logs: MergeTable<ProgressLog>
   graves: MergeTable<Grave>
+  mediaShelf: MergeTable<ShelfRecord>
   deleteSeasonLogs(ids: string[]): PromiseLike<unknown>
 }
 
@@ -472,6 +496,8 @@ async function applySnapshot(
     addedSeasons: 0,
     updatedSeasons: 0,
     addedLogs: 0,
+    addedMediaShelf: 0,
+    updatedMediaShelf: 0,
     conflicts: 0,
   }
   const conflict = (kind: NonNullable<Grave['kind']>, id: string) => {
@@ -661,6 +687,21 @@ async function applySnapshot(
   }
   if (putLogs.length) await tables.logs.bulkPut(putLogs)
 
+  if (snap.mediaShelf?.length) {
+    const incomingShelf = checkedShelf(snap.mediaShelf)
+    const oldShelf = new Map((await tables.mediaShelf.bulkGet(incomingShelf.map(r => r.id))).map(r => [r?.id, r]))
+    const putShelf: ShelfRecord[] = []
+    for (const row of incomingShelf) {
+      const old = oldShelf.get(row.id)
+      if (!old) { putShelf.push(row); res.addedMediaShelf = (res.addedMediaShelf ?? 0) + 1 }
+      else {
+        const merged = mergeShelfRecord(old, row)
+        if (JSON.stringify(merged) !== JSON.stringify(old)) { putShelf.push(merged); res.updatedMediaShelf = (res.updatedMediaShelf ?? 0) + 1 }
+      }
+    }
+    if (putShelf.length) await tables.mediaShelf.bulkPut(putShelf)
+  }
+
   const [works, seasons] = await Promise.all([tables.works.toArray(), tables.seasons.toArray()])
   const duplicates = findIdentityConflicts(works, seasons)
   if (duplicates.length) res.identityConflicts = duplicates
@@ -682,26 +723,29 @@ export async function projectSnapshot(incoming: Snapshot, local: Snapshot) {
   const seasons = memoryTable(local.seasons)
   const logs = memoryTable(local.logs)
   const graves = memoryTable(local.graves ?? [])
+  const mediaShelf = memoryTable(local.mediaShelf ?? [])
   const conflicts = new Map<string, { kind: NonNullable<Grave['kind']>; id: string }>()
   const result = await applySnapshot(incoming, {
-    works, seasons, logs, graves,
+    works, seasons, logs, graves, mediaShelf,
     deleteSeasonLogs: async (ids) => {
       const removed = new Set(ids)
       await logs.bulkDelete((await logs.toArray()).filter(log => removed.has(log.seasonId)).map(log => log.id))
     },
   }, (kind, id) => conflicts.set(`${kind}:${id}`, { kind, id }))
-  const [mergedWorks, mergedSeasons, mergedLogs, mergedGraves] = await Promise.all([
-    works.toArray(), seasons.toArray(), logs.toArray(), graves.toArray(),
+  const [mergedWorks, mergedSeasons, mergedLogs, mergedGraves, mergedMediaShelf] = await Promise.all([
+    works.toArray(), seasons.toArray(), logs.toArray(), graves.toArray(), mediaShelf.toArray(),
   ])
   const expected: Snapshot = {
-    ...local, works: mergedWorks, seasons: mergedSeasons, logs: mergedLogs, graves: mergedGraves,
+    ...local, works: mergedWorks, seasons: mergedSeasons, logs: mergedLogs, graves: mergedGraves, mediaShelf: mergedMediaShelf,
+    ...(incoming.journal && { version: 2, journal: mergeJournal(local.journal, incoming.journal) }),
   }
   return { expected, conflicts: [...conflicts.values()], identities: result.identityConflicts ?? [] }
 }
 
 export function mergedEmpty(r: MergeResult): boolean {
   return (
-    !r.addedWorks && !r.updatedWorks && !r.addedSeasons && !r.updatedSeasons && !r.addedLogs
+    !r.addedWorks && !r.updatedWorks && !r.addedSeasons && !r.updatedSeasons && !r.addedLogs &&
+    !r.journalChanges && !(r.addedMediaShelf ?? 0) && !(r.updatedMediaShelf ?? 0)
   )
 }
 

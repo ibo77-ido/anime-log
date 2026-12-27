@@ -1,4 +1,5 @@
 import { db, uid } from '@/db'
+import { progressUndoConflict, receiptInUndoWindow } from '@/lib/assistantReceipt'
 import { epCeiling, finishTarget, seasonProgressType } from '@/lib/runstate'
 import { clearCompletedResume, validResumePoint } from '@/lib/resume'
 import type { DatePrecision, LogSource, ProgressLog, ResumePoint, Season, Status } from '@/types'
@@ -41,6 +42,8 @@ export async function setResumePoint(seasonId: string, point: ResumePoint | null
 export async function applyProgress(params: {
   seasonId: string
   source: LogSource
+  commandId?: string
+  expectedVersion?: number
   /** 补记时传观看日期；不传就是今天 */
   watchedAt?: number | null
   datePrecision?: DatePrecision
@@ -57,13 +60,18 @@ export async function applyProgress(params: {
     ? { ts: params.watchedAt, precision: params.datePrecision ?? 'day' }
     : { ts: watchedNow, precision: 'day' as DatePrecision }
 
-  return db.transaction('rw', db.seasons, db.works, db.logs, async () => {
+  const logId = params.commandId ? 'l_cmd_' + params.commandId : uid('l_')
+  if (params.commandId && !/^[\w.:-]{1,160}$/.test(params.commandId)) throw new Error('无效的记录命令')
+  return db.transaction('rw', [db.seasons, db.works, db.logs, ...(params.commandId ? [db.graves] : [])], async () => {
+    if (params.commandId && (await db.logs.get(logId) || await db.graves.get(logId))) return null
     const season = await db.seasons.get(seasonId)
-    if (!season) return null
+    if (!season || (params.expectedVersion != null && params.expectedVersion !== progressVersion(season))) return null
+    const work = await db.works.get(season.workId)
+    if (work?.deletedAt) return null
 
     const now = nextProgressVersion(season)
     const from = season.watchedEps
-    const isMovie = seasonProgressType((await db.works.get(season.workId))?.type ?? 'tv', season) === 'movie'
+    const isMovie = seasonProgressType(work?.type ?? 'tv', season) === 'movie'
     const total = isMovie ? 1 : season.totalEps
     const aired = isMovie ? null : season.airedEps
     /*
@@ -88,7 +96,6 @@ export async function applyProgress(params: {
       return null
     }
 
-    const logId = uid('l_')
     const log: ProgressLog = {
       id: logId,
       seasonId,
@@ -196,11 +203,12 @@ export async function completeProgress(logId: string, commandId?: string): Promi
 
 /** 仅撤销仍有效的进度，保留同步或另一个入口已经做的后续修改。 */
 export async function undoLog(logId: string, completion?: ProgressCompletion, commandId?: string): Promise<boolean> {
-  const tables = [db.seasons, db.works, db.logs, db.graves, ...(commandId ? [db.assistantReceipts] : [])]
+  const tables = [db.seasons, db.works, db.logs, db.graves, ...(commandId != null ? [db.assistantReceipts] : [])]
   return db.transaction('rw', tables, async () => {
-    const receipt = commandId ? await db.assistantReceipts.get(commandId) : undefined
-    if (commandId && (receipt?.result.progress?.logId !== logId || receipt.undoneAt)) return false
-    const effect = receipt?.completion ?? completion
+    const receipt = commandId != null ? await db.assistantReceipts.get(commandId) : undefined
+    if (commandId != null && (!receipt || receipt.result.progress?.logId !== logId ||
+        !receiptInUndoWindow(receipt) || await progressUndoConflict(receipt))) return false
+    const effect = receipt ? receipt.completion : completion
     const log = await db.logs.get(logId)
     const season = log && await db.seasons.get(log.seasonId)
     const work = season && await db.works.get(season.workId)
@@ -250,7 +258,7 @@ export async function undoLog(logId: string, completion?: ProgressCompletion, co
      * 于是历史里多一条「0 → 1」，而进度已经退回 0，两边对不上。
      */
     await db.graves.put({ id: logId, at: now, kind: 'log' })
-    if (commandId) await db.assistantReceipts.update(commandId, { pendingAt: null, undoneAt: now })
+    if (receipt) await db.assistantReceipts.update(receipt.id, { pendingAt: null, undoneAt: now })
     return true
   })
 }

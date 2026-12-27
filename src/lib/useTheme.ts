@@ -10,12 +10,6 @@ export const THEME_LABEL: Record<ThemeMode, string> = {
   dark: '深色',
 }
 
-export const THEME_ICON: Record<ThemeMode, string> = {
-  auto: '◐',
-  light: '☀',
-  dark: '☾',
-}
-
 function readMode(): ThemeMode {
   try {
     const v = localStorage.getItem(KEY)

@@ -1,7 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowUp, ArrowUpRight, CalendarDays, FileText, History, Paperclip, Pencil, Plus, Settings2, Sparkles, Trash2, X } from 'lucide-react'
+import { readAssistantSwitches, type AssistantSwitches } from '@/lib/assistantBudget'
+import { relativeDate } from '@/lib/watchdate'
+import { currentPlanMonth } from '@/lib/monthPlan'
+import { prepareMonthPlanConfirmation } from '@/lib/assistantMonthPlan'
+import { lazy, Suspense, useMemo, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
+import { ChevronDown, Layers, ArrowUp, ArrowUpRight, CalendarDays, FileText, History, Paperclip, Pencil, Plus, Settings2, Sparkles, Trash2, X } from 'lucide-react'
 import AssistantCollection from '@/components/AssistantCollection'
-import { saveAssistantCollection, undoAssistantCollection } from '@/lib/assistantImport'
+import { saveAssistantCollection } from '@/lib/assistantImport'
 import { isOwned, libraryIndex, readLibrary } from '@/lib/libraryIdentity'
 import { newAssistantCommand } from '@/lib/assistantReceipt'
 import { assistantImageMaxBytes, assistantImageMaxCount, assistantImageTypes } from '../../shared/assistant-image-limits.mjs'
@@ -12,7 +16,25 @@ import type { ActionCandidate } from '../../shared/assistant-catalog.mjs'
 import type { ImportPayload } from '@/lib/importer'
 import AssistantAnswer from '@/components/AssistantAnswer'
 import AssistantTurnMeta, { LookupActivityList } from '@/components/AssistantTurnMeta'
-import AssistantFollowUp from '@/components/AssistantFollowUp'
+import AssistantOverview, { type Workspace, ResumeCard } from './AssistantOverview'
+import { inPublicScope, checkScope, scopeRows, snapshotScope, type AssistantEntry, type PageScope, type ScopeSnapshot } from '@/lib/assistantContext'
+import { explainApp } from '@/lib/assistantDiagnostics'
+import { handleMemoryRequest, getPreferences, clearSessionMemory, rememberFeedback } from '@/lib/assistantMemory'
+import { activeRows, validList } from '@/lib/assistantReferences'
+import { queryInsights, type InsightResult } from '@/lib/assistantInsights'
+import { planMonthTask, planRecordTask, recordHandoff } from '@/lib/assistantTaskPlanner'
+import { isPlannerRequest } from '@/lib/assistantPlanner'
+import { isReviewRequest } from '@/lib/assistantReview'
+import { parseLocalCommand } from '@/lib/assistant'
+import { prepareWorkEdit } from '@/lib/assistantWork'
+import './assistantWorkspace.css'
+const AssistantRelated = lazy(() => import('./AssistantRelated'))
+// 首次本地提问也应能在断网冷启动后直接显示结果，避免首问才加载结果卡。
+import AssistantInsights from './AssistantInsights'
+const AssistantReview = lazy(() => import('./AssistantReview'))
+const AssistantPlanner = lazy(() => import('./AssistantPlanner'))
+const AssistantMemory = lazy(() => import('./AssistantMemory'))
+const AssistantTasks = lazy(() => import('./AssistantTasks'))
 import AssistantArrangement from '@/components/AssistantArrangement'
 import { addModelUsage, emptyTurnUsage, getAssistantStatus, readModelSettings } from '@/lib/assistantModels'
 import { assistantTitle, interpretRequest, watchBrief } from '@/lib/assistant'
@@ -25,7 +47,8 @@ import { latestAssistantReceipt, type AssistantReceipt } from '@/lib/assistantRe
 import type { ActionReply, AssistantDestination, Confirmation } from '@/lib/assistantRegistry'
 import { scheduleStatus } from '@/lib/updateCalendar'
 import { scheduleLabel } from '@/lib/assistantSchedule'
-import { undoLog, type ApplyResult, type ProgressCompletion } from '@/lib/progress'
+import { undoTaskReceipt } from '@/lib/assistantTaskPlannerUndo'
+import type { ApplyResult, ProgressCompletion } from '@/lib/progress'
 import type { SeasonRow } from '@/types'
 import './assistantPanel.css'
 
@@ -57,7 +80,7 @@ function readImage(file: File) {
   })
 }
 
-
+const WORKSPACE_TABS = ['总览', '对话', '任务', '记忆'] as const
 const RULE_EXAMPLES = [
   ['今晚看什么', '推荐点番', '有啥可看'],
   ['今天我的排期', '明天我的排期', '本周我追的番有哪些排期'],
@@ -85,6 +108,14 @@ type Reply = ActionReply | DialogueReply | { kind: 'saved'; message: string; rec
 interface Props {
   onProgressSaved: (progress: ApplyResult, onComplete: (completion: ProgressCompletion) => void, receipt: AssistantReceipt) => void
   rows: SeasonRow[]
+  switches:AssistantSwitches
+  entry: AssistantEntry
+  layout: 'dock'|'triple'|'drawer'|'phone'
+  workCount:number
+  scopes:PageScope[]
+  pageScope:PageScope
+  open:boolean
+  onPick?:()=>void
   onClose: () => void
   onOpenSettings: () => void
   onOpenWork: (row: SeasonRow) => void
@@ -93,8 +124,29 @@ interface Props {
   onOpenDestination: (destination: AssistantDestination) => void
 }
 
-export default function AssistantPanel({ rows, onClose, onOpenSettings, onOpenWork, onSearch, onOpenCalendar, onOpenDestination, onProgressSaved }: Props) {
+export default function AssistantPanel({ switches,rows:library, open, entry, layout, workCount, scopes, pageScope, onPick, onClose, onOpenSettings, onOpenWork, onSearch, onOpenCalendar, onOpenDestination, onProgressSaved }: Props) {
+  const [tab,setTab] = useState<Workspace>(entry.direct ? '对话' : '总览')
+  const [scopeOpen,setScopeOpen] = useState(false)
+  const [fixed,setFixed] = useState<ScopeSnapshot>()
+  const [insight,setInsight] = useState<InsightResult>()
+  const [taskId,setTaskId] = useState<string>()
+  const [taskDate,setTaskDate] = useState('')
+  const [planner,setPlanner] = useState<{text:string;preferences:string[]}>()
+  const [widget,setWidget] = useState<'planner'|'review'|'resume'|'both'|'related'>()
+  const [notice,setNotice] = useState('')
+  const [limit,setLimit] = useState(5)
+  const scope = fixed ?? pageScope
+  const seasonAt = scope.kind === 'season' ? scope.label.lastIndexOf(' · ') : -1
+  const rows = useMemo(()=>scopeRows(scope,library),[scope,library])
+  const scoped = scope.kind !== 'all'
+  const count = scoped ? new Set(rows.map(r=>r.work.id)).size : workCount
+  const changed = fixed ? checkScope(fixed,library) : []
+  const isModal = layout === 'drawer' || layout === 'phone'
   const dialog = useRef<HTMLDialogElement>(null)
+  const returnFocus = useRef<HTMLElement | null>(null)
+  const picking = useRef(false)
+  const scopeButton = useRef<HTMLButtonElement>(null)
+  const historyButton = useRef<HTMLButtonElement>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const [attachments, setAttachments] = useState<Attachment[]>([])
   const [imageMaxCount, setImageMaxCount] = useState<number | null>(null)
@@ -105,6 +157,7 @@ export default function AssistantPanel({ rows, onClose, onOpenSettings, onOpenWo
   const [editAttachmentWarning, setEditAttachmentWarning] = useState(false)
   const composer = useRef<HTMLTextAreaElement>(null)
   const content = useRef<HTMLDivElement>(null)
+  const workspaceContent = useRef<HTMLDivElement>(null)
   const controller = useRef<AbortController | null>(null)
   const attachmentRedactor = useRef<ReturnType<typeof createAttachmentRedactor> | null>(null)
   const processing = useRef(false)
@@ -122,7 +175,7 @@ export default function AssistantPanel({ rows, onClose, onOpenSettings, onOpenWo
   const [reply, setReply] = useState<Reply | null>(null)
   const [details, setDetails] = useState(EMPTY_DETAILS)
   const [receipt, setReceipt] = useState<AssistantReceipt>()
-  const [ruleOnly] = useState(() => readModelSettings().mode === 'off')
+  const ruleOnly = readModelSettings().mode === 'off'
   const [examples, setExamples] = useState(() => sampleExamples(ruleOnly))
   const [sequence, setSequence] = useState<AssistantTurn['sequence']>()
   const collectionCommand = useRef<ReturnType<typeof newAssistantCommand> | undefined>(undefined)
@@ -135,14 +188,83 @@ export default function AssistantPanel({ rows, onClose, onOpenSettings, onOpenWo
   const [writing, setWriting] = useState(false)
   const [error, setError] = useState('')
 
+  function closeScope() {
+    setScopeOpen(false)
+    scopeButton.current?.focus({ preventScroll: true })
+  }
+  function chooseScope(value:PageScope) {
+    setFixed(snapshotScope(value,library)); setInsight(undefined); setNotice('')
+    if (scopeOpen) closeScope()
+    setWidget(undefined); setPlanner(undefined); setError('')
+    if (reply || sequence) {
+      setReply({kind:'text',message:'已切换范围。原有结果保留在历史里，请重新提问后核对。'})
+      setCurrentTurnId(null); setSequence(undefined)
+    }
+  }
+  const activeTab = tab === '待定箱' ? '总览' : tab
+  const workspacePage = showHistory || tab === '对话' ? null : tab
+  // 切页仍从顶部开始，但复用滚动节点，不影响对话的滚动位置和输入选区。
   useLayoutEffect(() => {
+    if (workspacePage && workspaceContent.current) workspaceContent.current.scrollTop = 0
+  }, [workspacePage])
+  const previousEntry = useRef<AssistantEntry | undefined>(undefined)
+  useLayoutEffect(()=>{
+    if (!open || entry === previousEntry.current) return
+    previousEntry.current=entry
+    if (entry.direct && entry.scope) {
+      chooseScope(entry.scope); setTab('对话'); setShowHistory(false)
+    } else if (text || attachments.length) {
+      if (tab !== '总览') setTab('对话')
+      setShowHistory(false)
+    }
+  },[open,entry])
+  useLayoutEffect(() => {
+    if (!open) return
     const el = dialog.current!
-    const target = document.activeElement as HTMLElement | null
-    el.showModal()
-    return () => { historyRequest.current++; controller.current?.abort(); el.close(); target?.focus({ preventScroll: true }) }
-  }, [])
-
+    // 回页面选取会暂时关闭同一个对话框，不能把最终焦点还给已卸载的「完成选择」。
+    if (!picking.current) {
+      const target = document.activeElement
+      returnFocus.current = target instanceof HTMLElement && !el.contains(target) ? target : null
+    } else if (!returnFocus.current?.isConnected) {
+      returnFocus.current = document.querySelector('[data-ask-picked]')
+    }
+    const viewport = window.visualViewport
+    const resize = () => {
+      el.style.setProperty('--assistant-vh', `${viewport?.height ?? window.innerHeight}px`)
+      el.style.setProperty('--assistant-top', `${viewport?.offsetTop ?? 0}px`)
+    }
+    resize()
+    viewport?.addEventListener('resize', resize)
+    viewport?.addEventListener('scroll', resize)
+    window.addEventListener('resize', resize)
+    return () => {
+      viewport?.removeEventListener('resize', resize)
+      viewport?.removeEventListener('scroll', resize)
+      window.removeEventListener('resize', resize)
+      el.close()
+      if (!picking.current) returnFocus.current?.focus({ preventScroll: true })
+    }
+  }, [open])
+  useLayoutEffect(() => {
+    if (!open) return
+    const el = dialog.current!
+    // 模态与停靠必须先 close 再切换；保留原控件焦点，不把变宽当作重新进入。
+    const active = document.activeElement
+    const focus = el.open ? (active instanceof HTMLElement && el.contains(active) ? active : null)
+      : picking.current ? (composer.current ?? scopeButton.current) : entry.direct ? composer.current : null
+    picking.current = false
+    if (el.open) el.close()
+    if (isModal) el.showModal()
+    else el.show()
+    focus?.focus({ preventScroll: true })
+  }, [open, isModal])
+  useLayoutEffect(() => {
+    if (scopeOpen) scopeButton.current?.focus({ preventScroll: true })
+  }, [scopeOpen])
+  useEffect(()=>()=>{historyRequest.current++;controller.current?.abort()},[])
   useEffect(() => {
+    if (!open) return
+    if (ruleOnly) {setModel('本地规则');setAppActionsSupported(null)}
     const request = new AbortController()
     const settings = readModelSettings()
     if (settings.mode === 'cloud') setModel('云端模型')
@@ -158,7 +280,7 @@ export default function AssistantPanel({ rows, onClose, onOpenSettings, onOpenWo
       }).catch(() => { if (!request.signal.aborted && settings.mode === 'default') setModel('模型服务暂不可用') })
     void latestAssistantReceipt().then(value => { if (!request.signal.aborted) setReceipt(value) }).catch(() => {})
     return () => request.abort()
-  }, [])
+  }, [open,ruleOnly])
 
   function selectItem(select: () => ActionReply | void) {
     setError('')
@@ -170,6 +292,7 @@ export default function AssistantPanel({ rows, onClose, onOpenSettings, onOpenWo
 
   function attachFiles(files: File[]) {
     if (processing.current || files.length === 0) return
+    if (tab==='总览') visit('对话')
     const incoming = files.map(file => ({ file, kind: assistantImageTypes.includes(file.type) ? 'image' as const
       : isAssistantDocument(file.name, file.type) ? 'document' as const : null }))
     if (incoming.some(item => !item.kind)) {
@@ -211,11 +334,114 @@ export default function AssistantPanel({ rows, onClose, onOpenSettings, onOpenWo
     setAttachments(current => [...current, ...incoming.map(({ file, kind }) => ({ id: uid('attachment_'), file, kind: kind! }))])
   }
 
+  function visit(space:Workspace) {
+    setTab(space); setShowHistory(false); setScopeOpen(false)
+    if (space==='任务') { setTaskId(undefined); setTaskDate('') }
+  }
+  function showError(e:unknown) { setError(e instanceof Error ? e.message : String(e)) }
+  async function previewMonth(ids:string[]) {
+    if (!readAssistantSwitches().writes) {setError('助手写入已停用。');return}
+    if (processing.current || !insight || !validList(insight,activeRows(rows))) return
+    const items=scopeRows({...scope,ids},rows)
+    if (!items.length || items.length !== ids.length) {setError('编号已变化，请重新选取。');return}
+    processing.current=true;setWriting(true)
+    try {setTaskId(await planMonthTask(items));setTab('任务')} catch(e){showError(e)} finally {setWriting(false);processing.current=false}
+  }
+  function onInsight(next:InsightResult) {
+    setInsight(next)
+    void updateTurn({insight:next,reply:{kind:'dialogue',message:next.message,notes:[],sources:[]}})
+  }
+  async function localTurn(prompt:string,answer:ActionReply,selection?:InsightResult) {
+    const id=conversationId ?? uid('chat_')
+    const turn:AssistantTurn={id:uid('turn_'),question:prompt,private:true,details:EMPTY_DETAILS,
+      reply:{kind:'dialogue',message:answer.message,notes:[],sources:[]},insight:selection,scope:snapshotScope(scope,rows)}
+    setCurrentTurnId(turn.id);setConversationId(id);setInsight(selection);setReply(answer);setEditAttachmentWarning(false)
+    try {setHistory(await saveAssistantTurn(id,turn,editOf.current))}
+    catch {setHistory([...history,turn]);setError('本轮未能保存到历史对话，请检查存储空间。')}
+    editOf.current=undefined
+  }
+  async function localAnswer(prompt:string,signal:AbortSignal) {
+    const answer=(message:string)=>localTurn(prompt,{kind:'text',message})
+    if (!switches.memory && /记住|偏好|待定箱/.test(prompt)) {await answer('记忆功能已暂停，可在设置中重新开启。');return true}
+    const memory=switches.memory ? handleMemoryRequest(prompt) : null
+    if (memory) { await answer(memory); if (memory.includes('预览')) setNotice(memory.includes('待定')?'待定箱':'记忆');return true }
+    if (/^(?:昨天|今天|最近|上次|刚才).*(?:你|助手).*(?:改|操作)|^撤销(?:上一步|刚才|上次)|^(?:查看|打开)?(?:任务历史|最近操作|助手操作)$/.test(prompt)) {
+      await answer('请按实际回执核对，本次未执行撤销。'); setTaskDate(/昨天/.test(prompt)?relativeDate(-1):/今天/.test(prompt)?relativeDate(0):'');setTaskId(undefined);setTab('任务');return true
+    }
+    if (!switches.queries && !parseLocalCommand(prompt)) {await answer('助手查询工具已停用，可在设置中重新开启。');return true}
+    if (/系列顺序|正传和番外|观看顺序|续作查漏|还有下一季|续作.*收录|有续作吗/.test(prompt)) {
+      setWidget('related');await answer('系列顺序与续作查漏');return true
+    }
+    if (/上次(?:看到|记到|看到了)|续看位置|继续看到哪/.test(prompt)) {
+      const point=watchBrief(rows)[0]?.row
+      setWidget('resume');await answer(point ? '上次记到' : '当前范围还没有有效观看记录。');return true
+    }
+    if (scope.kind==='public' && /收录|已有|匹配|已经有|对照/.test(prompt)) {
+      const items=scope.candidates ?? []
+      await localTurn(prompt,{kind:'list',message:`已加载 ${items.length} 条 · 仅按整季来源核对`,items:items.map(({id,title})=>{
+        const matches=inPublicScope({...scope,candidates:[{id,title}]},rows)
+        return {key:`bgm:${id}`,title,detail:matches.length===1 ? `已收录 · ${assistantTitle(matches[0])}` : matches.length?'匹配多季，请核对':'未核实同一版本',select:()=>matches.length===1 ? onOpenWork(matches[0]) : onSearch(title)}
+      })});return true
+    }
+    // Native workflows and mixed intents must not be consumed by a broad filter or a recommendation.
+    if (/来源对比|对比来源|来源切换|切换来源|切换主来源|导出.*(?:CSV|备份|搬家)|CSV.*导出|修正.*进度|体检修复|抽一张卡|(?:再|然后|随后|顺便).*(?:记一集|加一集|记[0-9两二三]集|打开月计划)|先安排.*再/.test(prompt)) return false
+    if (!ruleOnly && /(?:日常|悬疑|幻想|恋爱|治愈|科幻)番.*[吗么？?]|公开目录|查外站/.test(prompt)) return false
+    const cross=/体检|重复项/.test(prompt) && /安排|计划/.test(prompt)
+    const diagnostic=explainApp(prompt,rows,scope,onOpenDestination)
+    if (diagnostic && !cross) { await localTurn(prompt,diagnostic);return true }
+    const grouped=/这(?:批|[一二三四五六七八九十\d]*[部季个])/.test(prompt)
+    if (switches.writes && (!grouped || scoped || insight?.selectedIds.length)) {
+      const task=await planRecordTask(prompt,grouped && insight?.selectedIds.length ? scopeRows({...scope,ids:insight.selectedIds},rows):rows)
+      if (task) { setTaskId(task);await answer('已生成逐行核对草稿，尚未修改观看记录。');setTab('任务');return true }
+    }
+    if (isReviewRequest(prompt)) { setWidget('review');await answer('观看记录 · 个人回顾');return true }
+    const daily = parseLocalCommand(prompt)?.kind === 'watchArrangement' && !/重排|安排草稿|周末|每天|平日|多天|一周/.test(prompt)
+    if (cross || !daily && isPlannerRequest(prompt) && !(/^(?:今晚看什么|今天看什么|换一组|按刚才条件)[？?！!。]?$/.test(prompt) && !planner)) {
+      setPlanner({text:prompt,preferences:switches.memory?getPreferences():[]});setWidget(cross?'both':'planner')
+      await localTurn(prompt,diagnostic ?? {kind:'text',message:'自由安排 · 仅作草稿'});return true
+    }
+    const command=parseLocalCommand(prompt)
+    if (command?.kind==='progress' && /^(?:这季|这一季|这部|它)$/.test(String(command.args.title))) {
+      if (rows.length!==1 || !scoped) {await answer('请先选择一个明确的季度。');return true}
+      const result=await assistantRegistry.dispatch({...command,args:{...command.args,title:rows[0].work.title,season:null}},{rows,text:prompt,origin:'rule',signal,openWork:onOpenWork,searchWork:onSearch,openDestination:onOpenDestination})
+      await localTurn(prompt,result);return true
+    }
+    if (command && !(command.kind==='addMonthPlan' && insight && /第.+[个项]|前.+[个项]|它|这些/.test(prompt)) && ['progress','setSchedule','schedule','addMonthPlan','watchArrangement','readMonthPlan'].includes(command.kind)) {
+      const result=await assistantRegistry.dispatch(command,{rows,scoped,workCount:count,text:prompt,origin:'rule',signal,openWork:onOpenWork,searchWork:onSearch,openDestination:onOpenDestination})
+      await localTurn(prompt,result);return true
+    }
+    if (/^(?:把|给)?(?:这季|这一季|这部|它)(?:加|减|\+|-)\s*[一二三四五六七八九十两\d]{1,2}集?$/.test(prompt)) {
+      await answer('请先选择一个明确的季度。');return true
+    }
+    if (!insight && /有没有这部|有没有那部|忘记片名|情节|片段|这是什么番/.test(prompt)) return false
+    const next = await queryInsights(prompt, rows, insight, switches.memory ? getPreferences() : [], count, scoped ? scope.label : undefined)
+    signal.throwIfAborted()
+    if (!next) return false
+    const picked=scopeRows({...scope,ids:next.selectedIds},rows)
+    if (next.intent==='wish' && picked.length===1 && validList(next,activeRows(rows))) {
+      const row=picked[0]
+      const preview=prepareWorkEdit({operation:'status',status:'wish',title:row.work.title,season:null,value:null,seconds:null,pin:null,text:null,date:null},row)
+      await localTurn(prompt,preview);return true
+    }
+    await localTurn(prompt,{kind:'text',message:next.message},next)
+    if(next.intent==='open' && picked.length===1 && validList(next,activeRows(rows))) onOpenWork(picked[0])
+    return true
+  }
   async function ask(input: string) {
     const files = attachments.filter(item => item.kind === 'image').map(item => item.file)
     const documentFiles = attachments.filter(item => item.kind === 'document').map(item => item.file)
     const prompt = input.trim() || (files.length && documentFiles.length ? '请分析我附上的图片和文件。' : files.length ? imagePrompt(files.length) : documentFiles.length ? '请阅读我附上的文件并根据内容回答。' : '')
     if (!prompt || processing.current) return
+    setTab('对话');setShowHistory(false);setScopeOpen(false);setNotice('')
+    if (/sk-[A-Za-z0-9_-]{16,}|(?:api[-_ ]?key|密码|口令|配对码|访问令牌)\s*[:：=]\s*\S+/i.test(prompt)) {setError('请移除凭证或配对信息后再发送。');return}
+    if (scoped && /全库|整个番库/.test(prompt) || scope.kind !== 'list' && /当前列表/.test(prompt) && scopes.some(s=>s.kind==='list')) {
+      setText(prompt);setScopeOpen(true);setError('请求与当前范围不同，请先选择范围再发送。');return
+    }
+    if (changed.length && /第.+[个项]|上次|这[些部季]|它|已选|剩下|前.+[个部]|全部|刚才/.test(prompt)) {
+      setText(prompt);setScopeOpen(true);setError('原对象有变化，请重新选择范围并核对。');return
+    }
+    if (!fixed || changed.length) setFixed(snapshotScope(scope,rows))
+    setWidget(undefined);setInsight(undefined);setLimit(5)
     processing.current = true
     attachmentRedactor.current = null
     const request = new AbortController()
@@ -239,14 +465,16 @@ export default function AssistantPanel({ rows, onClose, onOpenSettings, onOpenWo
     let currentActivity: LookupActivity[] = []
     const turnDetails = () => ({ activity: currentActivity, usage: total, reportUsage: settings.mode === 'cloud', usageSupported: modelUsageSupported.current })
     try {
+      if (!files.length && !documentFiles.length && await localAnswer(prompt,request.signal)) return
       if (settings.mode === 'off') {
+        if (files.length || documentFiles.length) throw new Error('本地规则无法读取这些附件，请先移除或在设置中选择可用模型。')
         const { raw, origin } = await interpretRequest(prompt, request.signal, assistantRegistry.ids)
         setActiveStage('lookup')
-        setReply(await assistantRegistry.dispatch(raw, { rows, text: prompt, origin, signal: request.signal, openWork: onOpenWork, searchWork: onSearch, openDestination: onOpenDestination }))
+        await localTurn(prompt,await assistantRegistry.dispatch(raw, { rows, scoped,workCount:count,text: prompt, origin, signal: request.signal, openWork: onOpenWork, searchWork: onSearch, openDestination: onOpenDestination }))
       } else {
         const replaces = editOf.current
         const turns = replaces && replaces === history.at(-1)?.id ? history.slice(0, -1) : history
-        const context = turns.slice(-4).map(turn => ({ question: turn.question, answer: turn.reply.message.slice(0, 600), private: turn.private, userTitles: turn.userTitles }))
+        const context = turns.filter(t=>!t.insight && !(t.private && !t.details.usage.calls && !t.pending)).slice(-4).map(turn => ({ question: turn.question, answer: turn.reply.message.slice(0, 600), private: turn.private, userTitles: turn.userTitles }))
         if (files.length > (imageMaxCount ?? assistantImageMaxCount)) throw new Error('当前番账服务不支持此次图片数量，请减少图片或更新并重启服务。')
         const images = files.length ? await Promise.all(files.map(readImage)) : undefined
         const documents = documentFiles.length ? await readAssistantDocuments(documentFiles) : undefined
@@ -254,7 +482,7 @@ export default function AssistantPanel({ rows, onClose, onOpenSettings, onOpenWo
         attachmentRedactor.current = redactor
         request.signal.throwIfAborted()
         const result = await requestDialogue({ text: prompt, images, documents, rows, history: context, settings, signal: request.signal,
-          appAction: (action, signal) => assistantRegistry.dispatch(action, { rows, text: prompt, origin: 'dialogue', signal, openWork: onOpenWork, searchWork: onSearch, openDestination: onOpenDestination }),
+          appAction: (action, signal) => assistantRegistry.dispatch(action, { rows, scoped,workCount:count,text: prompt, origin: 'dialogue', signal, openWork: onOpenWork, searchWork: onSearch, openDestination: onOpenDestination }),
           onUsage: value => { total = addModelUsage(total, value) },
           onProgress: update => { if (!request.signal.aborted) setActiveStage(update.stage) },
           onLookup: step => {
@@ -272,7 +500,7 @@ export default function AssistantPanel({ rows, onClose, onOpenSettings, onOpenWo
         const continuation = { pending: result.pending, sequence: sequencePlan, collection: result.action?.kind === 'collection' ? result.action : undefined }
         const storedContinuation = redactor?.continuation(continuation) ?? { value: continuation, removed: false }
         const turn: AssistantTurn = {
-          id: uid('turn_'), question: redactor?.text(prompt) ?? prompt, hadImage: files.length > 0, imageCount: files.length,
+          id: uid('turn_'), scope:snapshotScope(scope,rows), question: redactor?.text(prompt) ?? prompt, hadImage: files.length > 0, imageCount: files.length,
           documentCount: documentFiles.length, private: result.usedPrivate || !!redactor,
           details: redactor?.data(turnDetails()) ?? turnDetails(),
           ...storedContinuation.value,
@@ -331,7 +559,16 @@ export default function AssistantPanel({ rows, onClose, onOpenSettings, onOpenWo
       const work = active.get(season.workId)
       return work ? [{ work, season, multi: (counts.get(work.id) ?? 0) > 1 }] : []
     })
-    return assistantRegistry.dispatch(action, { rows: currentRows, text: prompt, origin: 'dialogue', signal, sequenceStep,
+    const linked=current?.linkedIds
+    const dependent=action.kind==='addMonthPlan' && sequenceStep && sequence?.steps[sequence.index-1]?.kind==='collect_works'
+    if (dependent) {
+      const added=scopeRows({...scope,ids:linked ?? []},currentRows)
+      if (!added.length || added.length!==linked?.length) throw new Error('没有可以核对的本次新增季度，请手动选择。')
+      return {kind:'confirm' as const,message:'将本次实际收录项加入月计划',confirmation:prepareMonthPlanConfirmation(currentPlanMonth(),added)}
+    }
+    const checked=scopeRows(scope,currentRows)
+    if (checked.length!==scope.ids.length) throw new Error('原范围中的季度已移除，请重新选择。')
+    return assistantRegistry.dispatch(action, { rows:checked, scoped,workCount:count, text: prompt, origin: 'dialogue', signal, sequenceStep,
       openWork: onOpenWork, searchWork: onSearch, openDestination: onOpenDestination })
   }
 
@@ -352,14 +589,15 @@ export default function AssistantPanel({ rows, onClose, onOpenSettings, onOpenWo
     finally { setBusy(false); processing.current = false; controller.current = null }
   }
 
-  async function completeStep(message: string) {
+  async function completeStep(message: string, linkedIds?:string[]) {
     const next = sequence && { ...sequence, index: sequence.index + 1 }
     setSequence(next)
-    await updateTurn({ pending: undefined, handedOff: false, collection: undefined, sequence: next, private: true,
+    await updateTurn({ linkedIds, pending: undefined, handedOff: false, collection: undefined, sequence: next, private: true,
       reply: { kind: 'dialogue', message, notes: [], sources: [] } })
   }
 
   async function saveCollection(items: ImportPayload[]) {
+    if (!readAssistantSwitches().writes) {setError('助手写入已停用。');return}
     if (processing.current || !items.length) return
     processing.current = true
     setWriting(true)
@@ -368,12 +606,13 @@ export default function AssistantPanel({ rows, onClose, onOpenSettings, onOpenWo
       const saved = await saveAssistantCollection(items, collectionCommand.current ??= newAssistantCommand())
       setReceipt(saved)
       setReply({ kind: 'saved', message: saved.result.message, receipt: saved })
-      await completeStep(saved.result.message)
+      await completeStep(saved.result.message,saved.result.collection?.added.map(s=>s.id))
     } catch (error) { setError(error instanceof Error ? error.message : String(error)) }
     finally { setWriting(false); processing.current = false }
   }
 
   async function confirm(confirmation: Confirmation) {
+    if (!readAssistantSwitches().writes) {setError('助手写入已停用。');return}
     if (processing.current) return
     processing.current = true
     setWriting(true)
@@ -398,18 +637,17 @@ export default function AssistantPanel({ rows, onClose, onOpenSettings, onOpenWo
   }
 
   async function undo(saved: AssistantReceipt) {
+    if (!readAssistantSwitches().writes) {setError('助手写入已停用。');return}
     if ((!saved.result.progress && !saved.result.collection) || processing.current) return
     processing.current = true
     setWriting(true)
     setError('')
     try {
-      const undone = saved.result.collection ? await undoAssistantCollection(saved) : await undoLog(saved.result.progress!.logId, undefined, saved.id)
-      if (undone) {
-        setReceipt(current => current?.id === saved.id ? { ...current, undoneAt: Date.now() } : current)
-        const message = saved.result.collection ? '已撤销本次收录，条目已移入回收站。' : '已撤销本次记集'
-        setReply({ kind: 'text', message })
-        if (reply?.kind === 'saved' && reply.receipt.id === saved.id) await updateTurn({ reply: { kind: 'dialogue', message, notes: [], sources: [] } })
-      } else setError('该条目已改变，请打开番库核对后再更正')
+      const undone = await undoTaskReceipt(saved.id)
+      setReceipt(current => current?.id === undone.id ? undone : current)
+      const message = undone.result.collection ? '已撤销本次收录，条目已移入回收站。' : '已撤销本次记集'
+      setReply({ kind: 'text', message })
+      if (reply?.kind === 'saved' && reply.receipt.id === undone.id) await updateTurn({ reply: { kind: 'dialogue', message, notes: [], sources: [] } })
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {
@@ -420,7 +658,17 @@ export default function AssistantPanel({ rows, onClose, onOpenSettings, onOpenWo
 
   function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); void ask(text) }
   const close = () => { if (!writing) onClose() }
-  const initial = watchBrief(rows).slice(0, 2)
+  const initial = watchBrief(rows)[0]?.row
+  function back() {
+    if (scopeOpen) closeScope()
+    else if (showHistory && deleteConfirmId) setDeleteConfirmId(null)
+    else if (showHistory) {
+      void toggleHistory()
+      historyButton.current?.focus({ preventScroll: true })
+    }
+    else if(tab==='待定箱') setTab('总览')
+    else close()
+  }
   const returned = reply?.kind === 'confirm' ? reply.confirmation.back?.() : null
   const arrangement = reply?.kind === 'arrangement' ? reply : returned?.kind === 'arrangement' ? returned : null
   const running = activity.find(step => step.status === 'running')
@@ -440,6 +688,7 @@ export default function AssistantPanel({ rows, onClose, onOpenSettings, onOpenWo
   }
   function detachConversation() {
     editOf.current = undefined
+    clearSessionMemory();setInsight(undefined);setWidget(undefined);setPlanner(undefined);setFixed(undefined);setNotice('')
     setConversationId(null)
     setSequence(undefined); collectionCommand.current = undefined
     attachmentRedactor.current = null
@@ -449,6 +698,7 @@ export default function AssistantPanel({ rows, onClose, onOpenSettings, onOpenWo
   function clearConversation() {
     historyRequest.current++
     detachConversation()
+    visit('对话')
     setShowHistory(false)
     setDeleteConfirmId(null)
     focusComposer()
@@ -492,6 +742,7 @@ export default function AssistantPanel({ rows, onClose, onOpenSettings, onOpenWo
       const last = record?.turns.at(-1)
       if (!record || !last) { setHistoryError('这条对话已找不到。'); return }
       editOf.current = undefined
+      if (record.id !== conversationId) clearSessionMemory()
       setConversationId(record.id)
       setHistory(record.turns); showTurn(last)
     } catch {
@@ -501,6 +752,7 @@ export default function AssistantPanel({ rows, onClose, onOpenSettings, onOpenWo
   function showTurn(turn: AssistantTurn) {
     attachmentRedactor.current = null
     editOf.current = undefined
+    setTab('对话');setScopeOpen(false);setFixed(turn.scope);setInsight(turn.insight);setWidget(undefined);setPlanner(undefined);setNotice('')
     setQuestion(turn.question); setReply(turn.collection ?? turn.reply); setDetails(turn.details)
     setCurrentTurnId(turn.id); setQuestionImageCount(turn.imageCount ?? (turn.hadImage ? 1 : 0)); setQuestionDocumentCount(turn.documentCount ?? 0); setAttachments([]); setEditAttachmentWarning(false)
     setText(''); setStopped(false); setError(''); setActivity([]); setShowHistory(false)
@@ -525,20 +777,60 @@ export default function AssistantPanel({ rows, onClose, onOpenSettings, onOpenWo
     setWriting(true)
     try {
       if (sequence && currentPending) await updateTurn({ handedOff: true })
+      recordHandoff(reply?.kind==='handoff' ? reply.label : '原生操作')
       open()
     } catch (error) { setError(error instanceof Error ? error.message : String(error)) }
     finally { processing.current = false; setWriting(false) }
   }
-  return <dialog ref={dialog} className="assistant-dialog" aria-labelledby="assistant-title" onCancel={event => { event.preventDefault(); close() }}>
+  return <dialog ref={dialog} className="assistant-dialog" data-layout={layout} aria-labelledby="assistant-title"
+    onKeyDown={event => {
+      if (event.key === 'Enter' && event.repeat && event.target instanceof HTMLButtonElement) event.preventDefault()
+      if (event.key !== 'Escape' || event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229) return
+      event.preventDefault()
+      event.stopPropagation()
+      if (!event.repeat) back()
+    }}
+    onCancel={event => { event.preventDefault(); back() }}>
     <header className="assistant-header">
-      <div className="assistant-brand"><Sparkles size={20} aria-hidden="true" /><div><h2 id="assistant-title">番账 AI 助手</h2><small title={model}>{model}</small></div></div>
+      <div className="assistant-brand"><Sparkles size={20} aria-hidden="true" /><div><h2 id="assistant-title"><span className="ai-sr">番账 </span>AI 助手</h2></div></div>
       <div className="assistant-tools">
-        <button type="button" className="assistant-icon" aria-label="历史对话" aria-pressed={showHistory} aria-controls="assistant-conversations" title="历史对话" disabled={busy || writing} onClick={() => void toggleHistory()}><History size={19} /></button>
-        {(question || showHistory) && (!ruleOnly || conversationId || showHistory) && <button type="button" className="assistant-icon" aria-label="新对话" title="新对话" disabled={busy || writing} onClick={clearConversation}><Plus size={20} /></button>}
+        <button ref={historyButton} type="button" className="assistant-icon" aria-label="历史对话" aria-pressed={showHistory} aria-controls="assistant-conversations" title="历史对话" disabled={busy || writing} onClick={() => {setScopeOpen(false);void toggleHistory()}}><History size={19} /></button>
+        {<button type="button" className="assistant-icon" aria-label="新对话" title="新对话" disabled={busy || writing} onClick={clearConversation}><Plus size={20} /></button>}
         <button type="button" className="assistant-icon" aria-label="AI 模型设置" onClick={onOpenSettings} disabled={writing}><Settings2 size={19} /></button>
         <button type="button" className="assistant-icon" aria-label="关闭 AI 助手" onClick={close} disabled={writing}><X size={21} /></button>
       </div>
     </header>
+    {!showHistory && <>
+      <nav className="ai-tabs" aria-label="助手工作区">
+        {WORKSPACE_TABS.map(name => <button key={name} aria-pressed={activeTab === name} onClick={() => visit(name)}>{name}</button>)}
+        <span className="ai-tab-indicator" aria-hidden="true" style={{ transform: `translateX(${WORKSPACE_TABS.indexOf(activeTab) * 100}%)` }} />
+      </nav>
+      <div className="ai-scope" onBlur={event => {
+        // 切换停靠方式时原生 close() 会短暂将焦点还给入口，并非用户离开范围菜单。
+        if (dialog.current?.open && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setScopeOpen(false)
+      }}>
+        <button ref={scopeButton} aria-expanded={scopeOpen} aria-controls={scopeOpen ? 'assistant-scope-options' : undefined}
+          disabled={busy||writing} onClick={()=>setScopeOpen(!scopeOpen)} title={scope.label}>
+          <Layers size={16} aria-hidden="true"/>范围
+          <b><span>{seasonAt < 0 ? scope.label : scope.label.slice(0, seasonAt)}</span>
+            {seasonAt >= 0 && <span>{scope.label.slice(seasonAt)}</span>}
+            <span> · {rows.length} 季{changed.length>0 && ' · 有变化'}</span>
+          </b><ChevronDown size={15} aria-hidden="true"/>
+        </button>
+        {scopeOpen && <div className="ai-scope-options" id="assistant-scope-options" role="group" aria-labelledby="assistant-scope-title">
+          <strong id="assistant-scope-title">本次提问的范围</strong>
+          {scopes.filter((s,i)=>scopes.findIndex(v=>v.kind===s.kind&&v.label===s.label)===i).map(s=><button key={s.kind+s.label} onClick={()=>chooseScope(s)}>{s.label} · {s.ids.length} 季</button>)}
+          {insight && validList(insight,activeRows(rows)) && <button onClick={()=>chooseScope({label:'上次结果',kind:'selection',ids:insight.ids})}>上次结果 · {insight.ids.length} 季</button>}
+          {onPick && <button onClick={()=>{picking.current=true;setScopeOpen(false);onPick()}}>回页面选取</button>}
+          <small>{scope.label}{scope.filters && ` · ${scope.filters}`}{fixed && ` · 固定于 ${new Date(fixed.at).toLocaleString('zh-CN')}`}。本机先计算。{ruleOnly?'仅用本地规则。':'如需模型，仅传问题、主动添加的附件与必要的少量证据。'}</small>
+          <button onClick={closeScope}>取消</button>
+        </div>}
+      </div>
+      {fixed && (changed.length>0 || pageScope.kind!==scope.kind || pageScope.ids.join()!==scope.ids.join()) && <div className="ai-frozen">
+        <span title={scope.label}>{changed.length ? `${changed.length} 项有变化` : `仍引用${scope.label}`}</span>
+        <button disabled={busy||writing} title={`改用${pageScope.label}`} onClick={()=>chooseScope(pageScope)}>改用{pageScope.label}</button>
+      </div>}
+    </>}
     <section id="assistant-conversations" className="assistant-content assistant-conversations" hidden={!showHistory} aria-labelledby="assistant-history-title">
       <div className="assistant-conversations-head">
         <h3 id="assistant-history-title">历史对话</h3>
@@ -566,7 +858,15 @@ export default function AssistantPanel({ rows, onClose, onOpenSettings, onOpenWo
         </li>
       })}</ul>}
     </section>
-    <div className="assistant-content" ref={content} hidden={showHistory}>
+    <Suspense fallback={<p role="status" className="assistant-muted">读取本机数据…</p>}>
+    <div className="assistant-content ai-space" ref={workspaceContent} hidden={!workspacePage}>
+      {workspacePage === '总览' && <AssistantOverview messages={switches.messages} rows={rows} onOpen={onOpenWork} onHistory={()=>onOpenDestination({kind:'feature',feature:'history'})} onCalendar={onOpenCalendar} onSettings={onOpenSettings} onAsk={text=>void ask(text)} onTab={visit} onSearch={()=>onSearch('')}/>}
+      {workspacePage === '任务' && <AssistantTasks initialDate={taskDate} allowWrites={switches.writes} rows={library} focusId={taskId} onOpen={onOpenWork} onResume={()=>visit('对话')} pending={currentPending||reply?.kind==='confirm'||reply?.kind==='collection'||sequence&&sequence.index<sequence.steps.length?question:undefined} busy={busy||writing}/>}
+      {workspacePage === '待定箱' && <button className="assistant-subtle" onClick={()=>visit('总览')}>‹ 返回总览</button>}
+      {(workspacePage === '记忆'||workspacePage === '待定箱') && !switches.memory && <p>记忆已停用。原有偏好保留，但不用于本次对话。</p>}
+      {(workspacePage === '记忆'||workspacePage === '待定箱') && switches.memory && <AssistantMemory key={workspacePage} rows={rows} onSettings={onOpenSettings} onSearch={onSearch} inbox={workspacePage === '待定箱'}/>}
+    </div>
+    <div className="assistant-content" ref={content} hidden={showHistory||tab!=='对话'}>
       {!question && <>
         <div className="assistant-intro">
           <div className="assistant-starter-head"><h3>今天想看什么？</h3><button type="button" className="assistant-subtle" onClick={() => setExamples(current => sampleExamples(ruleOnly, current))}>换一组</button></div>
@@ -574,26 +874,14 @@ export default function AssistantPanel({ rows, onClose, onOpenSettings, onOpenWo
           <div className="assistant-examples">{examples.map(example => <button key={example} type="button"
             onClick={() => { setText(example); composer.current?.focus() }}>{example}<ArrowUpRight size={15} aria-hidden="true" /></button>)}</div>
         </div>
-        <details className="assistant-extra assistant-brief">
-          <summary><h3>追番简报</h3></summary>
-          <div className="assistant-brief-grid">
-          <section className="assistant-brief-group"><h4>最近操作</h4>
-            <p>{receipt ? receipt.result.message.split('\n')[0] : '暂无助手操作'}{receipt?.undoneAt && ' · 已撤销'}</p>
-            {receipt && (receipt.result.progress || receipt.result.collection) && !receipt.undoneAt && <button type="button" className="assistant-subtle" disabled={writing} onClick={() => void undo(receipt)}>撤销这次{receipt.result.collection ? '收录' : '记集'}</button>}
-          </section>
-          <section className="assistant-brief-group"><h4>可以接着追</h4>
-          {initial.length > 0 ? <ul className="assistant-rows">{initial.map(({ row, pending }) => <li key={row.season.id}>
-            <button type="button" className="assistant-row" onClick={() => onOpenWork(row)}><span>{assistantTitle(row)}</span><small>待看 {pending} 集</small></button>
-          </li>)}</ul> : <p>暂无已确认可看的新集</p>}
-          </section>
-          <section className="assistant-brief-group"><h4>追更提醒</h4><AssistantFollowUp rows={rows} onOpenCalendar={onOpenCalendar} /></section>
-          </div>
-        </details>
+        {receipt && <details className="assistant-extra"><summary>最近操作</summary><p>{receipt.result.message}</p>
+          {(receipt.result.progress || receipt.result.collection) && !receipt.undoneAt && <button type="button" className="assistant-subtle" disabled={writing} onClick={() => void undo(receipt)}>撤销这次{receipt.result.collection ? '收录' : '记集'}</button>}
+        </details>}
       </>}
       {earlierTurns.length > 0 && <details className="assistant-extra assistant-history"><summary>此前的对话（{earlierTurns.length} 轮）</summary>
         {earlierTurns.map(turn => <div key={turn.id}><strong>{turn.question}</strong>{turn.attachmentContinuationUnavailable && <small className="assistant-attachment-warning">历史中已省略引用附件原文的待办操作；如需继续，请重新添加附件。</small>}<AssistantAnswer message={turn.reply.message} />
           <AssistantTurnMeta reply={turn.reply} details={turn.details} />
-          {(turn.pending || turn.collection || turn.sequence && turn.sequence.index < turn.sequence.steps.length) && <button className="data-btn" type="button" disabled={busy || writing} onClick={() => showTurn(turn)}>继续核对这轮</button>}
+          {(turn.insight || turn.pending || turn.collection || turn.sequence && turn.sequence.index < turn.sequence.steps.length) && <button className="data-btn" type="button" disabled={busy || writing} onClick={() => showTurn(turn)}>继续核对这轮</button>}
         </div>)}
       </details>}
       {question && <div className="assistant-request"><p className="assistant-question" title={question}>{question}{(questionImageCount > 0 || questionDocumentCount > 0) && <small>附带{questionImageCount ? `图片 ${questionImageCount} 张` : ''}{questionImageCount && questionDocumentCount ? '、' : ''}{questionDocumentCount ? `文件 ${questionDocumentCount} 个` : ''}</small>}</p>
@@ -606,8 +894,12 @@ export default function AssistantPanel({ rows, onClose, onOpenSettings, onOpenWo
       {stopped && <p role="status" className="assistant-muted">已停止。没有提交任何修改，你可以编辑原请求再发送。</p>}
       {error && <p className="assistant-error" role="alert">{error}</p>}
       {reply && <section className={`assistant-reply assistant-reply-${reply.kind}`}>
-        {reply.kind === 'dialogue' || reply.kind === 'saved' ? <AssistantAnswer message={reply.message} />
+        {insight ? <AssistantInsights rows={rows} result={insight} onChange={onInsight} onAsk={text=>void ask(text)} onOpen={onOpenWork} onMonth={ids=>void previewMonth(ids)} onFeedback={(row,kind)=>{try{if (!switches.memory) throw new Error('记忆已停用，不会保存反馈。');rememberFeedback(row,kind);setNotice('记忆')}catch(e){showError(e)}}}/> : reply.kind === 'dialogue' || reply.kind === 'saved' ? <AssistantAnswer message={reply.message} />
           : <div className="assistant-answer-head">{reply.kind === 'confirm' && <span>待确认 · 尚未修改</span>}<h3>{reply.message}</h3></div>}
+        {notice && <button className="data-btn" onClick={()=>visit(notice==='待定箱'?'待定箱':'记忆')}>查看{notice}</button>}
+        {widget==='related' && <AssistantRelated rows={rows} request={question} onOpen={onOpenWork} onSearch={onSearch}/>}
+        {widget==='review' && <AssistantReview fullLibrary={!scoped} rows={rows} request={question} onHistory={()=>onOpenDestination({kind:'feature',feature:'history'})}/>}
+        {widget==='resume' && initial && <ResumeCard row={initial} onOpen={onOpenWork}/>}
         {arrangement && <div hidden={reply.kind !== 'arrangement'}><AssistantArrangement arrangement={arrangement} onOpenWork={onOpenWork}
           onOpenCalendar={onOpenCalendar} onPreview={next => { setReply(next); content.current?.scrollTo(0, 0) }} /></div>}
         {reply.kind === 'collection' && <AssistantCollection key={currentTurnId ?? question} rows={reply.rows} collect={reply.collect} selection={reply.selection} writing={writing}
@@ -635,11 +927,12 @@ export default function AssistantPanel({ rows, onClose, onOpenSettings, onOpenWo
           <button type="button" className="assistant-subtle" disabled={busy || writing} onClick={() => { setSequence(undefined); setReply({ kind: 'text', message: '剩余步骤已取消。此前完成的操作保留。' }); void updateTurn({ sequence: undefined, collection: undefined, pending: undefined }) }}>取消剩余步骤</button>
         </div>}
         {reply.kind === 'list' && <>
-          {reply.items.length ? <ul className="assistant-rows">{reply.items.map(item => <li key={item.key}>
+          {reply.items.length ? <ul className="assistant-rows">{reply.items.slice(0,limit).map(item => <li key={item.key}>
             {item.select ? <button type="button" className="assistant-row" onClick={() => selectItem(item.select!)}>
               <span>{item.title}</span><small>{item.detail}</small>
             </button> : <div className="assistant-row"><span>{item.title}</span><small>{item.detail}</small></div>}
           </li>)}</ul> : reply.empty && <p className="assistant-muted">{reply.empty}</p>}
+          {reply.items.length>limit && <button className="data-btn" onClick={()=>setLimit(limit+10)}>更多 · 已显示 {limit} / {reply.items.length}</button>}
           {reply.link && <button type="button" className="data-btn" onClick={reply.link.open}>{reply.link.label} <ArrowUpRight size={14} aria-hidden="true" /></button>}
         </>}
         {reply.kind === 'confirm' && <>
@@ -669,9 +962,11 @@ export default function AssistantPanel({ rows, onClose, onOpenSettings, onOpenWo
           <button type="button" className="data-btn" onClick={() => onOpenCalendar()}><CalendarDays size={14} aria-hidden="true" /> 打开我的周历</button>
         </>}
       </section>}
+      {planner && <div hidden={widget!=='planner'&&widget!=='both'}><AssistantPlanner rows={rows} request={planner.text} preferences={planner.preferences} onOpen={onOpenWork}/></div>}
       {!busy && <AssistantTurnMeta reply={reply?.kind === 'dialogue' ? reply : undefined} details={details} />}
     </div>
-    <form hidden={showHistory} className="assistant-form" onSubmit={submit}>
+    </Suspense>
+    <form hidden={showHistory||tab!=='总览'&&tab!=='对话'} className="assistant-form" onSubmit={submit}>
       {editAttachmentWarning && attachments.length === 0 && <small className="assistant-attachment-warning">原附件未保留；如需重新分析，请再次添加。</small>}
       {attachments.length > 0 && <section className="assistant-attachment" aria-label="待发送附件">
         <header><span>{attachments.length} 个附件（图片 {attachments.filter(item => item.kind === 'image').length}/{imageMaxCount ?? assistantImageMaxCount}，文本文件 {attachments.filter(item => item.kind === 'document').length}/{assistantDocumentMaxCount}）</span>
@@ -698,8 +993,13 @@ export default function AssistantPanel({ rows, onClose, onOpenSettings, onOpenWo
           <button type="button" className="assistant-icon assistant-image-tool" aria-label="添加附件" title="添加图片或文本文件" disabled={busy || writing}
             onClick={() => fileInput.current?.click()}><Paperclip size={18} /></button>
         </>}
-        <textarea ref={composer} id="assistant-input" aria-label="发给番账 AI 助手" rows={2} maxLength={600} value={text} disabled={writing} onChange={event => setText(event.target.value)} placeholder="发消息给番账助手…"
-          onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.keyCode !== 229) { event.preventDefault(); void ask(text) } }} />
+        <textarea ref={composer} id="assistant-input" aria-label="发给番账 AI 助手" rows={2} maxLength={600} value={text} disabled={writing} onChange={event => setText(event.target.value)} placeholder="问问番账，今晚看点什么？"
+          onKeyDown={event => {
+            if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing || event.keyCode === 229) return
+            event.preventDefault()
+            if (!event.repeat) void ask(text)
+          }} />
+        <small className="ai-model" title={model}>{model}</small>
         <button type="submit" className="assistant-send" aria-label="发送" title="发送" disabled={busy || writing || (!text.trim() && attachments.length === 0)}><ArrowUp size={19} aria-hidden="true" /></button>
       </div>
     </form>

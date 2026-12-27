@@ -9,7 +9,8 @@ import { libraryItem, searchableNames } from '@/lib/libraryIdentity'
 import { THEME_LABEL } from '@/lib/useTheme'
 import type { AuditFlow, BatchTargets, BatchValue, DataFlow } from '../../shared/assistant-app-actions.mjs'
 import { assistantCalendarDate, prepareWorkEdit } from '@/lib/assistantWork'
-import { netEpisodes } from '@/lib/stats'
+import { reviewMonth } from '@/lib/review'
+import { formatWatchDate, watchDateOf } from '@/lib/watchdate'
 import { getSyncState, readLastSync, syncReady } from '@/lib/sync'
 import { beijingDate } from '@/lib/updateCalendar'
 import { prepareAssistantCollection } from '@/lib/assistantCollection'
@@ -37,7 +38,7 @@ function candidates(target: WorkTarget, context: ActionContext, choose?: (row: S
     if (exact) return choose(found[0])
   }
   return { kind: 'list', requiresSelection: !!choose, message: found.length ? choose ? '请选择要修改的季度' : '番库里的匹配' : '番库中未找到匹配的季度',
-    items: found.slice(0, 12).map(row => ({ key: row.season.id, title: assistantTitle(row),
+    items: found.map(row => ({ key: row.season.id, title: assistantTitle(row),
       detail: `${STATUS_LABEL[row.season.status]} · 已看 ${row.season.watchedEps} 集`,
       select: () => choose ? choose(row) : context.openWork(row) })),
     link: { label: '继续检索作品', open: () => context.searchWork(`${target.title}${target.season ? ` 第${target.season}季` : ''}`) },
@@ -46,7 +47,7 @@ function candidates(target: WorkTarget, context: ActionContext, choose?: (row: S
 
 function targetInText(target: WorkTarget, text: string) {
   const title = literalTitle(target.title)
-  const ordinals = [...text.matchAll(/第\s*([一二三四五六七八九十两\d]{1,2})\s*季/g)].map(match => asNumber(match[1]))
+  const ordinals = [...text.matchAll(/(?:第)?\s*([一二三四五六七八九十两\d]{1,2})\s*季/g)].map(match => asNumber(match[1]))
   const seasonMatches = ordinals.length ? ordinals.every(value => value === target.season) : target.season === null
   return title && literalTitle(text).includes(title) && seasonMatches && !unsupportedChange.test(text)
 }
@@ -100,7 +101,7 @@ function prepareBatch(args: BatchTargets, context: ActionContext, change?: Batch
     const select = (row: SeasonRow) => chooseAt(index + 1, new Set([...ids, workLevel ? row.work.id : row.season.id]))
     if (options.length === 1 && matches.some(row => sameName(row, target.title))) return select(options[0])
     return { kind: 'list', requiresSelection: true, message: `请选择「${target.title}」对应的${workLevel ? '作品' : '季度'}`,
-      items: options.slice(0, 12).map(row => ({ key: row.season.id, title: workLevel ? row.work.title : assistantTitle(row),
+      items: options.map(row => ({ key: row.season.id, title: workLevel ? row.work.title : assistantTitle(row),
         detail: `已看 ${row.season.watchedEps} 集`, select: () => select(row) })), empty: '没有可选的匹配条目。' }
   }
   return chooseAt(0, new Set())
@@ -117,7 +118,7 @@ export const assistantBindings = [
           args.source !== 'iqiyi' && season.sourceLinks?.some(link => link.key.startsWith(`${args.source}:`)))
     })
     return { kind: 'list', message: `符合条件的番库季度 · ${result.length}`, empty: '没有找到同时符合所有条件且资料已核实的条目。',
-      items: result.slice(0, 25).map(row => ({ key: row.season.id, title: assistantTitle(row), detail: STATUS_LABEL[row.season.status], select: () => context.openWork(row) })) }
+      items: result.map(row => ({ key: row.season.id, title: assistantTitle(row), detail: STATUS_LABEL[row.season.status], select: () => context.openWork(row) })) }
   }),
   bindAction(shortcutWorkflow, ({ control }, context) => handoff(control === 'reset' ? '恢复默认快捷键' : `录入快捷键 · ${SHORTCUTS.find(shortcut => shortcut.id === control)!.label}`,
     { kind: 'shortcut', control }, context)),
@@ -147,7 +148,7 @@ export const assistantBindings = [
     const action = args.operation === 'restore' ? '恢复' : '彻底删除'
     const choose = (target: typeof options[number]) => handoff(`到回收站核对${action} · ${target.title}`, { kind: 'trash', operation: args.operation, target }, context)
     if (options.length === 1) return choose(options[0])
-    return { kind: 'list', message: `请选择要${action}的回收站条目`, items: options.slice(0, 12).map(target => ({ key: `${target.scope}:${target.id}`,
+    return { kind: 'list', message: `请选择要${action}的回收站条目`, items: options.map(target => ({ key: `${target.scope}:${target.id}`,
       title: target.title, detail: `${target.scope === 'work' ? '整部作品' : '单季'} · 删除于 ${beijingDate(target.deletedAt)}`, select: () => choose(target) })),
       empty: '回收站中没有找到这个准确名称或季度。', ...(context.openDestination && { link: { label: '查看回收站', open: () => context.openDestination!({ kind: 'feature', feature: 'trash' }) } }) }
   }),
@@ -195,16 +196,12 @@ export const assistantBindings = [
         detail: last ? `上次成功：${new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', dateStyle: 'medium', timeStyle: 'short' }).format(last)}` : '尚无成功记录' }],
         ...(context.openDestination && { link: { label: '查看配对和同步详情', open: () => context.openDestination!({ kind: 'feature', feature: 'sync' }) } }) }
     }
-    const logs = await db.logs.toArray()
+    const logs = context.scoped ? await db.logs.where('seasonId').anyOf(context.rows.map(r=>r.season.id)).toArray() : await db.logs.toArray()
     if (section === 'library') return { kind: 'list', message: '本机番库', items: [
-      { key: 'works', title: `${new Set(context.rows.map(row => row.work.id)).size} 部作品` },
+      { key: 'works', title: `${context.workCount ?? new Set(context.rows.map(row => row.work.id)).size} 部作品` },
       { key: 'seasons', title: `${context.rows.length} 个季度` }, { key: 'logs', title: `${logs.length} 条观看记录` },
     ] }
-    const target = month ?? currentPlanMonth()
-    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(target)) return { kind: 'text', message: '请输入有效的统计月份，例如 2026-12。' }
-    const [year, part] = target.split('-').map(Number)
-    const endMonth = part === 12 ? `${String(year + 1).padStart(4, '0')}-01` : `${target.slice(0, 5)}${String(part + 1).padStart(2, '0')}`
-    const { total, perSeason } = netEpisodes(logs, Date.parse(`${target}-01T00:00:00+08:00`), Date.parse(`${endMonth}-01T00:00:00+08:00`))
+    const { month: target, total, perSeason } = reviewMonth(logs, month)
     const items = [...perSeason].sort((a, b) => b[1] - a[1]).slice(0, 10).flatMap(([id, n]) => {
       const row = context.rows.find(row => row.season.id === id)
       return row ? [{ key: id, title: assistantTitle(row), detail: `净推进 ${n} 集`, select: () => context.openWork(row) }] : []
@@ -233,7 +230,7 @@ export const assistantBindings = [
     return db.logs.where('seasonId').equals(row.season.id).toArray().then(logs => ({ kind: 'list' as const,
       message: `${assistantTitle(row)} · 最近观看记录`, empty: '没有观看记录。',
       items: logs.sort((a, b) => (b.watchedAt ?? b.at) - (a.watchedAt ?? a.at)).slice(0, 10).map(log => ({ key: log.id,
-        title: beijingDate(log.watchedAt ?? log.at), detail: `${log.fromEp} → ${log.toEp} 集` })),
+        title: formatWatchDate(watchDateOf(log)), detail: `${log.fromEp} → ${log.toEp} 集` })),
       ...(context.openDestination && { link: { label: '打开观看记录', open: () => context.openDestination!({ kind: 'editor', editor: 'history_date', row }) } }) }))
   }),
   bindAction(selectLibraryBatch, (args, context) => prepareBatch(args, context)),
@@ -282,10 +279,10 @@ export const assistantBindings = [
     return { kind: 'schedule', message: scope === 'platform' ? '平台排期' : '我的追更',
       result: await queryAssistantSchedule(requested, context.rows, context.signal) }
   }),
-  bindAction(recommend, (_, context) => ({ kind: 'list', message: '可以接着追',
-    empty: '没有已确认待看的在追季度。可到周历查看计划和本期热门。',
-    items: watchBrief(context.rows).slice(0, 5).map(({ row, pending }) => ({ key: row.season.id, title: assistantTitle(row),
-      detail: `待看 ${pending} 集`, select: () => context.openWork(row) })),
+  bindAction(recommend, (_, context) => ({ kind: 'list', message: '从上次记录继续',
+    empty: '还没有续看点或观看记录。可到周历查看计划和本期热门。',
+    items: watchBrief(context.rows).slice(0, 5).map(({ row }) => ({ key: row.season.id, title: assistantTitle(row),
+      detail: row.season.resume ? `第 ${row.season.resume.episode} 集 · ${row.season.resume.seconds} 秒` : `已看 ${row.season.watchedEps} 集`, select: () => context.openWork(row) })),
   })),
   bindAction(watchArrangement, async (structured, context) => {
     const args = context.origin === 'rule' ? arrangementConstraints(context.text) : structured
@@ -348,7 +345,7 @@ function seasonAssertions(text: string, title: string, rows: SeasonRow[], sequen
 const writes = new Set(appActions.filter(action => action.effect === 'write').map(action => action.id))
 const registry = createAssistantRegistry(assistantBindings)
 export const assistantRegistry = { ...registry, dispatch(raw: unknown, context: ActionContext) {
-  if (context.origin === 'dialogue' && raw && typeof raw === 'object' && 'kind' in raw && typeof raw.kind === 'string' && writes.has(raw.kind)) {
+  if ((context.origin === 'dialogue' || context.origin === 'rule') && raw && typeof raw === 'object' && 'kind' in raw && typeof raw.kind === 'string' && writes.has(raw.kind)) {
     // Fail closed on explicit non-authorization. Do not infer the requested command, title or amount here.
     if (/^(?:(?:先|请|麻烦你?|千万|暂时|这次|先请)\s*)*(?:不要|别|不用|不必|先不|禁止|无需|只(?:查|看|问|想了解)|仅(?:查|看))/.test(context.text.trim()) ||
       /(?:[，。；！？、,;!?]\s*|(?:但|不过)\s*)(?:先|请|暂时)?(?:不要|别|不用|不必|不用帮我|先不|无需)(?:动|改|写|操作|收录|保存|记|加|减|删|移除|入库|给|帮|把)/.test(context.text)) {

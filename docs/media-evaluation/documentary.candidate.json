@@ -1,0 +1,1102 @@
+[
+  {
+    "id": "doc001",
+    "kind": "纪录片",
+    "group": "热门",
+    "query": "纳瓦尔尼",
+    "target": "Navalny (film) · 2022 · 纪录长片",
+    "evidence": "https://en.wikipedia.org/wiki/Navalny_(film) ; https://www.wikidata.org/wiki/Q110550428 (P136=Q93204，P577=2022)",
+    "expected": [
+      "wikidata:item:Q110550428"
+    ]
+  },
+  {
+    "id": "doc002",
+    "kind": "纪录片",
+    "group": "热门",
+    "query": "火山挚恋",
+    "target": "Fire of Love (2022 film) · 2022 · 纪录长片",
+    "evidence": "https://en.wikipedia.org/wiki/Fire_of_Love_(2022_film) ; https://www.wikidata.org/wiki/Q111167838 (P136=Q93204，P577=2022)",
+    "expected": [
+      "wikidata:item:Q111167838"
+    ]
+  },
+  {
+    "id": "doc003",
+    "kind": "纪录片",
+    "group": "热门",
+    "query": "生生相息",
+    "target": "All That Breathes · 2022 · 纪录长片",
+    "evidence": "https://en.wikipedia.org/wiki/All_That_Breathes ; https://www.wikidata.org/wiki/Q111662938 (P136=Q93204，P577=2022)",
+    "expected": [
+      "wikidata:item:Q111662938"
+    ]
+  },
+  {
+    "id": "doc004",
+    "kind": "纪录片",
+    "group": "热门",
+    "query": "美人们与流血事件",
+    "target": "All the Beauty and the Bloodshed · 2022 · 纪录长片",
+    "evidence": "https://en.wikipedia.org/wiki/All_the_Beauty_and_the_Bloodshed ; https://www.wikidata.org/wiki/Q113445202 (P136=Q93204，P577=2022)",
+    "expected": [
+      "wikidata:item:Q113445202"
+    ]
+  },
+  {
+    "id": "doc005",
+    "kind": "纪录片",
+    "group": "热门",
+    "query": "無形惡虎：印度父親護女之戰",
+    "target": "To Kill a Tiger · 2022 · 纪录长片",
+    "evidence": "https://en.wikipedia.org/wiki/To_Kill_a_Tiger ; https://www.wikidata.org/wiki/Q113714249 (P136=Q93204，P577=2022)",
+    "expected": [
+      "wikidata:item:Q113714249"
+    ]
+  },
+  {
+    "id": "doc006",
+    "kind": "纪录片",
+    "group": "热门",
+    "query": "碎片之家",
+    "target": "A House Made of Splinters · 2022 · 纪录长片",
+    "evidence": "https://en.wikipedia.org/wiki/A_House_Made_of_Splinters ; https://www.wikidata.org/wiki/Q111043036 (P136=Q93204，P577=2022)",
+    "expected": [
+      "wikidata:item:Q111043036"
+    ]
+  },
+  {
+    "id": "doc007",
+    "kind": "纪录片",
+    "group": "热门",
+    "query": "柏比·瓦恩：街头总统",
+    "target": "Bobi Wine: The People's President · 2022 · 纪录长片",
+    "evidence": "https://en.wikipedia.org/wiki/Bobi_Wine%3A_The_People's_President ; https://www.wikidata.org/wiki/Q116814497 (P136=Q93204，P577=2022)",
+    "expected": [
+      "wikidata:item:Q116814497"
+    ]
+  },
+  {
+    "id": "doc008",
+    "kind": "纪录片",
+    "group": "热门",
+    "query": "永恆的記憶",
+    "target": "The Eternal Memory · 2023 · 纪录长片",
+    "evidence": "https://en.wikipedia.org/wiki/The_Eternal_Memory ; https://www.wikidata.org/wiki/Q116555909 (P136=Q93204，P577=2023)",
+    "expected": [
+      "wikidata:item:Q116555909"
+    ]
+  },
+  {
+    "id": "doc009",
+    "kind": "纪录片",
+    "group": "热门",
+    "query": "奧勒法的女兒們",
+    "target": "Four Daughters (2023 film) · 2023 · 纪录长片",
+    "evidence": "https://en.wikipedia.org/wiki/Four_Daughters_(2023_film) ; https://www.wikidata.org/wiki/Q117705910 (P136=Q93204，P577=2023)",
+    "expected": [
+      "wikidata:item:Q117705910"
+    ]
+  },
+  {
+    "id": "doc010",
+    "kind": "纪录片",
+    "group": "热门",
+    "query": "20 Days in Mariupol",
+    "target": "20 Days in Mariupol · 2023 · 纪录长片",
+    "evidence": "https://en.wikipedia.org/wiki/20_Days_in_Mariupol ; https://www.wikidata.org/wiki/Q116542843 (P136=Q93204，P577=2023)",
+    "expected": [
+      "wikidata:item:Q116542843"
+    ]
+  },
+  {
+    "id": "doc011",
+    "kind": "纪录片",
+    "group": "热门",
+    "query": "The Devil Is Busy",
+    "target": "The Devil Is Busy · 2024 · 纪录短片",
+    "evidence": "https://en.wikipedia.org/wiki/The_Devil_Is_Busy ; https://www.wikidata.org/wiki/Q137534365 (P136=Q93204，P577=2024)",
+    "expected": [
+      "wikidata:item:Q137534365"
+    ]
+  },
+  {
+    "id": "doc012",
+    "kind": "纪录片",
+    "group": "热门",
+    "query": "持摄影机的人",
+    "target": "持摄影机的人 · 1929 · 纪录片 · 持攝影機的人",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%8C%81%E6%94%9D%E5%BD%B1%E6%A9%9F%E7%9A%84%E4%BA%BA ; https://www.wikidata.org/wiki/Q829250（P31=Q11424，P136=Q93204，P577 返回中最早年=1929，站点链接数=43；待独立复核）",
+    "expected": [
+      "wikidata:item:Q829250"
+    ]
+  },
+  {
+    "id": "doc013",
+    "kind": "纪录片",
+    "group": "热门",
+    "query": "小企鹅大长征",
+    "target": "小企鹅大长征 · 2005 · 纪录片 · 小企鵝大長征",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%B0%8F%E4%BC%81%E9%B5%9D%E5%A4%A7%E9%95%B7%E5%BE%81 ; https://www.wikidata.org/wiki/Q330113（P31=Q11424，P136=Q93204，P577 返回中最早年=2005，站点链接数=40；待独立复核）",
+    "expected": [
+      "wikidata:item:Q330113"
+    ]
+  },
+  {
+    "id": "doc014",
+    "kind": "纪录片",
+    "group": "热门",
+    "query": "宇宙时空之旅",
+    "target": "宇宙时空之旅 · 2014 · 纪录片 · 宇宙时空之旅",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%AE%87%E5%AE%99%E6%97%B6%E7%A9%BA%E4%B9%8B%E6%97%85 ; https://www.wikidata.org/wiki/Q5174583（P31=Q5398426，P136=Q93204，P577 返回中最早年=2014，站点链接数=40；待独立复核）",
+    "expected": [
+      "wikidata:item:Q5174583"
+    ]
+  },
+  {
+    "id": "doc015",
+    "kind": "纪录片",
+    "group": "热门",
+    "query": "工厂大门",
+    "target": "工厂大门 · 1895 · 纪录片 · 工厂大门",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%B7%A5%E5%8E%82%E5%A4%A7%E9%97%A8 ; https://www.wikidata.org/wiki/Q8665（P31=Q24862，P136=Q93204，P577 返回中最早年=1895，站点链接数=37；待独立复核）",
+    "expected": [
+      "wikidata:item:Q8665"
+    ]
+  },
+  {
+    "id": "doc016",
+    "kind": "纪录片",
+    "group": "热门",
+    "query": "科伦拜校园事件",
+    "target": "科伦拜校园事件 · 2002 · 纪录片 · 科倫拜校園事件 (電影)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%A7%91%E5%80%AB%E6%8B%9C%E6%A0%A1%E5%9C%92%E4%BA%8B%E4%BB%B6_(%E9%9B%BB%E5%BD%B1) ; https://www.wikidata.org/wiki/Q165394（P31=Q11424，P136=Q93204，P577 返回中最早年=2002，站点链接数=36；待独立复核）",
+    "expected": [
+      "wikidata:item:Q165394"
+    ]
+  },
+  {
+    "id": "doc017",
+    "kind": "纪录片",
+    "group": "热门",
+    "query": "奥林匹亚",
+    "target": "奥林匹亚 · 1938 · 纪录片 · 奥林匹亚 (电影)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%A5%A5%E6%9E%97%E5%8C%B9%E4%BA%9A_(%E7%94%B5%E5%BD%B1) ; https://www.wikidata.org/wiki/Q158069（P31=Q11424，P136=Q93204，P577 返回中最早年=1938，站点链接数=35；待独立复核）",
+    "expected": [
+      "wikidata:item:Q158069"
+    ]
+  },
+  {
+    "id": "doc018",
+    "kind": "纪录片",
+    "group": "热门",
+    "query": "数字中的真相？",
+    "target": "数字中的真相？ · 2010 · 纪录片 · 数字中的真相？",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%95%B0%E5%AD%97%E4%B8%AD%E7%9A%84%E7%9C%9F%E7%9B%B8%EF%BC%9F ; https://www.wikidata.org/wiki/Q640395（P31=Q11424，P136=Q93204，P577 返回中最早年=2010，站点链接数=33；待独立复核）",
+    "expected": [
+      "wikidata:item:Q640395"
+    ]
+  },
+  {
+    "id": "doc019",
+    "kind": "纪录片",
+    "group": "热门",
+    "query": "离开梦幻岛",
+    "target": "离开梦幻岛 · 2019 · 纪录片 · 离开梦幻岛",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%A6%BB%E5%BC%80%E6%A2%A6%E5%B9%BB%E5%B2%9B ; https://www.wikidata.org/wiki/Q60795735（P31=Q11424，P136=Q93204，P577 返回中最早年=2019，站点链接数=32；待独立复核）",
+    "expected": [
+      "wikidata:item:Q60795735"
+    ]
+  },
+  {
+    "id": "doc020",
+    "kind": "纪录片",
+    "group": "热门",
+    "query": "地球很美有赖你",
+    "target": "地球很美有赖你 · 2009 · 纪录片 · 地球很美有賴你",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%9C%B0%E7%90%83%E5%BE%88%E7%BE%8E%E6%9C%89%E8%B3%B4%E4%BD%A0 ; https://www.wikidata.org/wiki/Q637087（P31=Q11424，P136=Q93204，P577 返回中最早年=2009，站点链接数=31；待独立复核）",
+    "expected": [
+      "wikidata:item:Q637087"
+    ]
+  },
+  {
+    "id": "doc021",
+    "kind": "纪录片",
+    "group": "热门",
+    "query": "普京宫殿：史上最大的贿赂",
+    "target": "普京宫殿：史上最大的贿赂 · 2021 · 纪录片 · 普京宫殿：史上最大的贿赂",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%99%AE%E4%BA%AC%E5%AE%AB%E6%AE%BF%EF%BC%9A%E5%8F%B2%E4%B8%8A%E6%9C%80%E5%A4%A7%E7%9A%84%E8%B4%BF%E8%B5%82 ; https://www.wikidata.org/wiki/Q104906978（P31=Q11424，P136=Q93204，P577 返回中最早年=2021，站点链接数=29；待独立复核）",
+    "expected": [
+      "wikidata:item:Q104906978"
+    ]
+  },
+  {
+    "id": "doc022",
+    "kind": "纪录片",
+    "group": "热门",
+    "query": "第四公民",
+    "target": "第四公民 · 2014 · 纪录片 · 第四公民",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%AC%AC%E5%9B%9B%E5%85%AC%E6%B0%91 ; https://www.wikidata.org/wiki/Q18218448（P31=Q11424，P136=Q93204，P577 返回中最早年=2014，站点链接数=28；待独立复核）",
+    "expected": [
+      "wikidata:item:Q18218448"
+    ]
+  },
+  {
+    "id": "doc023",
+    "kind": "纪录片",
+    "group": "热门",
+    "query": "美味代价",
+    "target": "美味代价 · 2008 · 纪录片 · 美味代價",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%BE%8E%E5%91%B3%E4%BB%A3%E5%83%B9 ; https://www.wikidata.org/wiki/Q1300148（P31=Q11424，P136=Q93204，P577 返回中最早年=2008，站点链接数=26；待独立复核）",
+    "expected": [
+      "wikidata:item:Q1300148"
+    ]
+  },
+  {
+    "id": "doc024",
+    "kind": "纪录片",
+    "group": "热门",
+    "query": "大地蜜语",
+    "target": "大地蜜语 · 2019 · 纪录片 · 大地蜜語",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%A4%A7%E5%9C%B0%E8%9C%9C%E8%AA%9E ; https://www.wikidata.org/wiki/Q61456310（P31=Q11424，P136=Q93204，P577 返回中最早年=2019，站点链接数=26；待独立复核）",
+    "expected": [
+      "wikidata:item:Q61456310"
+    ]
+  },
+  {
+    "id": "doc025",
+    "kind": "纪录片",
+    "group": "热门",
+    "query": "走钢丝的人",
+    "target": "走钢丝的人 · 2008 · 纪录片 · 走钢丝的人",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%B5%B0%E9%92%A2%E4%B8%9D%E7%9A%84%E4%BA%BA ; https://www.wikidata.org/wiki/Q1417721（P31=Q11424，P136=Q93204，P577 返回中最早年=2008，站点链接数=25；待独立复核）",
+    "expected": [
+      "wikidata:item:Q1417721"
+    ]
+  },
+  {
+    "id": "doc026",
+    "kind": "纪录片",
+    "group": "近期",
+    "query": "杀戮代号︰NAZA",
+    "target": "杀戮代号︰NAZA · 2026 · 纪录片 · 殺戮代號︰NAZA",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%AE%BA%E6%88%AE%E4%BB%A3%E8%99%9F%EF%B8%B0NAZA ; https://www.wikidata.org/wiki/Q141168534（P31=Q11424，P136=Q93204，P577 返回中最早年=2026，站点链接数=27；待独立复核）",
+    "expected": [
+      "wikidata:item:Q141168534"
+    ]
+  },
+  {
+    "id": "doc027",
+    "kind": "纪录片",
+    "group": "近期",
+    "query": "Always Lalisa",
+    "target": "Always Lalisa · 2026 · 纪录片 · Always Lalisa",
+    "evidence": "https://zh.wikipedia.org/wiki/Always_Lalisa ; https://www.wikidata.org/wiki/Q141155722（P31=Q11424，P136=Q93204，P577 返回中最早年=2026，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q141155722"
+    ]
+  },
+  {
+    "id": "doc028",
+    "kind": "纪录片",
+    "group": "近期",
+    "query": "珠峰北坡",
+    "target": "珠峰北坡 · 2026 · 纪录片 · 珠峰北坡",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%8F%A0%E5%B3%B0%E5%8C%97%E5%9D%A1 ; https://www.wikidata.org/wiki/Q140745383（P31=Q11424，P136=Q93204，P577 返回中最早年=2026，站点链接数=3；待独立复核）",
+    "expected": [
+      "wikidata:item:Q140745383"
+    ]
+  },
+  {
+    "id": "doc029",
+    "kind": "纪录片",
+    "group": "近期",
+    "query": "神木之岛",
+    "target": "神木之岛 · 2026 · 纪录片 · 神木之島",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%A5%9E%E6%9C%A8%E4%B9%8B%E5%B3%B6 ; https://www.wikidata.org/wiki/Q140367945（P31=Q11424，P136=Q93204，P577 返回中最早年=2026，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q140367945"
+    ]
+  },
+  {
+    "id": "doc030",
+    "kind": "纪录片",
+    "group": "近期",
+    "query": "完美鄰居：鄰里衝突悲劇實錄",
+    "target": "The Perfect Neighbor · 2025 · 纪录长片",
+    "evidence": "https://en.wikipedia.org/wiki/The_Perfect_Neighbor ; https://www.wikidata.org/wiki/Q131905847 (P136=Q93204，P577=2025)",
+    "expected": [
+      "wikidata:item:Q131905847"
+    ]
+  },
+  {
+    "id": "doc031",
+    "kind": "纪录片",
+    "group": "近期",
+    "query": "Mr. Nobody Against Putin",
+    "target": "Mr Nobody Against Putin · 2025 · 纪录长片",
+    "evidence": "https://en.wikipedia.org/wiki/Mr_Nobody_Against_Putin ; https://www.wikidata.org/wiki/Q131976228 (P136=Q93204，P577=2025)",
+    "expected": [
+      "wikidata:item:Q131976228"
+    ]
+  },
+  {
+    "id": "doc032",
+    "kind": "纪录片",
+    "group": "近期",
+    "query": "滴水穿石",
+    "target": "Cutting Through Rocks · 2025 · 纪录长片",
+    "evidence": "https://en.wikipedia.org/wiki/Cutting_Through_Rocks ; https://www.wikidata.org/wiki/Q131961485 (P136=Q93204，P577=2025)",
+    "expected": [
+      "wikidata:item:Q131961485"
+    ]
+  },
+  {
+    "id": "doc033",
+    "kind": "纪录片",
+    "group": "近期",
+    "query": "Come See Me in the Good Light",
+    "target": "Come See Me in the Good Light · 2025 · 纪录长片",
+    "evidence": "https://en.wikipedia.org/wiki/Come_See_Me_in_the_Good_Light ; https://www.wikidata.org/wiki/Q131957207 (P136=Q93204，P577=2025)",
+    "expected": [
+      "wikidata:item:Q131957207"
+    ]
+  },
+  {
+    "id": "doc034",
+    "kind": "纪录片",
+    "group": "近期",
+    "query": "阿拉巴馬囚途",
+    "target": "The Alabama Solution · 2025 · 纪录长片",
+    "evidence": "https://en.wikipedia.org/wiki/The_Alabama_Solution ; https://www.wikidata.org/wiki/Q131978291 (P136=Q93204，P577=2025)",
+    "expected": [
+      "wikidata:item:Q131978291"
+    ]
+  },
+  {
+    "id": "doc035",
+    "kind": "纪录片",
+    "group": "近期",
+    "query": "All the Empty Rooms",
+    "target": "All the Empty Rooms · 2025 · 纪录短片",
+    "evidence": "https://en.wikipedia.org/wiki/All_the_Empty_Rooms ; https://www.wikidata.org/wiki/Q136031766 (P136=Q93204，P577=2025)",
+    "expected": [
+      "wikidata:item:Q136031766"
+    ]
+  },
+  {
+    "id": "doc036",
+    "kind": "纪录片",
+    "group": "近期",
+    "query": "前进安德烈伊夫卡二千米",
+    "target": "前进安德烈伊夫卡二千米 · 2025 · 纪录片 · 前進安德烈伊夫卡二千米",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%89%8D%E9%80%B2%E5%AE%89%E5%BE%B7%E7%83%88%E4%BC%8A%E5%A4%AB%E5%8D%A1%E4%BA%8C%E5%8D%83%E7%B1%B3 ; https://www.wikidata.org/wiki/Q131785610（P31=Q11424，P136=Q93204，P577 返回中最早年=2025，站点链接数=25；待独立复核）",
+    "expected": [
+      "wikidata:item:Q131785610"
+    ]
+  },
+  {
+    "id": "doc037",
+    "kind": "纪录片",
+    "group": "近期",
+    "query": "伟大的爱国之旅",
+    "target": "伟大的爱国之旅 · 2025 · 纪录片 · 伟大的爱国之旅",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%BC%9F%E5%A4%A7%E7%9A%84%E7%88%B1%E5%9B%BD%E4%B9%8B%E6%97%85 ; https://www.wikidata.org/wiki/Q135298272（P31=Q11424，P136=Q93204，P577 返回中最早年=2025，站点链接数=8；待独立复核）",
+    "expected": [
+      "wikidata:item:Q135298272"
+    ]
+  },
+  {
+    "id": "doc038",
+    "kind": "纪录片",
+    "group": "近期",
+    "query": "浮云尽处是人间",
+    "target": "浮云尽处是人间 · 2025 · 纪录片 · 浮雲盡處是人間",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%B5%AE%E9%9B%B2%E7%9B%A1%E8%99%95%E6%98%AF%E4%BA%BA%E9%96%93 ; https://www.wikidata.org/wiki/Q135439871（P31=Q11424，P136=Q93204，P577 返回中最早年=2025，站点链接数=7；待独立复核）",
+    "expected": [
+      "wikidata:item:Q135439871"
+    ]
+  },
+  {
+    "id": "doc039",
+    "kind": "纪录片",
+    "group": "近期",
+    "query": "失落泰坦：铁达尼观光潜水器遇难揭秘",
+    "target": "失落泰坦：铁达尼观光潜水器遇难揭秘 · 2025 · 纪录片 · 失落泰坦：鐵達尼觀光潛水器遇難揭秘",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%A4%B1%E8%90%BD%E6%B3%B0%E5%9D%A6%EF%BC%9A%E9%90%B5%E9%81%94%E5%B0%BC%E8%A7%80%E5%85%89%E6%BD%9B%E6%B0%B4%E5%99%A8%E9%81%87%E9%9B%A3%E6%8F%AD%E7%A7%98 ; https://www.wikidata.org/wiki/Q134545948（P31=Q11424，P136=Q93204，P577 返回中最早年=2025，站点链接数=5；待独立复核）",
+    "expected": [
+      "wikidata:item:Q134545948"
+    ]
+  },
+  {
+    "id": "doc040",
+    "kind": "纪录片",
+    "group": "近期",
+    "query": "Sugarcane",
+    "target": "Sugarcane (film) · 2024 · 纪录长片",
+    "evidence": "https://en.wikipedia.org/wiki/Sugarcane_(film) ; https://www.wikidata.org/wiki/Q124309715 (P136=Q93204，P577=2024)",
+    "expected": [
+      "wikidata:item:Q124309715"
+    ]
+  },
+  {
+    "id": "doc041",
+    "kind": "纪录片",
+    "group": "近期",
+    "query": "瓷器战争",
+    "target": "Porcelain War · 2024 · 纪录长片",
+    "evidence": "https://en.wikipedia.org/wiki/Porcelain_War ; https://www.wikidata.org/wiki/Q124364998 (P136=Q93204，P577=2024)",
+    "expected": [
+      "wikidata:item:Q124364998"
+    ]
+  },
+  {
+    "id": "doc042",
+    "kind": "纪录片",
+    "group": "近期",
+    "query": "黑箱日誌",
+    "target": "Black Box Diaries · 2024 · 纪录长片",
+    "evidence": "https://en.wikipedia.org/wiki/Black_Box_Diaries ; https://www.wikidata.org/wiki/Q124365850 (P136=Q93204，P577=2024)",
+    "expected": [
+      "wikidata:item:Q124365850"
+    ]
+  },
+  {
+    "id": "doc043",
+    "kind": "纪录片",
+    "group": "近期",
+    "query": "爵士樂政變大陰謀",
+    "target": "Soundtrack to a Coup d'Etat · 2024 · 纪录长片",
+    "evidence": "https://en.wikipedia.org/wiki/Soundtrack_to_a_Coup_d'Etat ; https://www.wikidata.org/wiki/Q124365100 (P136=Q93204，P577=2024)",
+    "expected": [
+      "wikidata:item:Q124365100"
+    ]
+  },
+  {
+    "id": "doc044",
+    "kind": "纪录片",
+    "group": "近期",
+    "query": "唯一的家园",
+    "target": "No Other Land · 2024 · 纪录长片",
+    "evidence": "https://en.wikipedia.org/wiki/No_Other_Land ; https://www.wikidata.org/wiki/Q124440294 (P136=Q93204，P577=2024)",
+    "expected": [
+      "wikidata:item:Q124440294"
+    ]
+  },
+  {
+    "id": "doc045",
+    "kind": "纪录片",
+    "group": "近期",
+    "query": "Perfectly a Strangeness",
+    "target": "Perfectly a Strangeness · 2024 · 纪录短片",
+    "evidence": "https://en.wikipedia.org/wiki/Perfectly_a_Strangeness ; https://www.wikidata.org/wiki/Q131716624 (P136=Q93204，P577=2024)",
+    "expected": [
+      "wikidata:item:Q131716624"
+    ]
+  },
+  {
+    "id": "doc046",
+    "kind": "纪录片",
+    "group": "长尾",
+    "query": "人民万岁",
+    "target": "人民万岁 · 2023 · 纪录片 · 人民万岁",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%BA%BA%E6%B0%91%E4%B8%87%E5%B2%81 ; https://www.wikidata.org/wiki/Q124013968（P31=Q11424，P136=Q93204，P577 返回中最早年=2023，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q124013968"
+    ]
+  },
+  {
+    "id": "doc047",
+    "kind": "纪录片",
+    "group": "长尾",
+    "query": "赤心巅峰",
+    "target": "赤心巅峰 · 2023 · 纪录片 · 赤心巔峰",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%B5%A4%E5%BF%83%E5%B7%94%E5%B3%B0 ; https://www.wikidata.org/wiki/Q141141543（P31=Q11424，P136=Q93204，P577 返回中最早年=2023，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q141141543"
+    ]
+  },
+  {
+    "id": "doc048",
+    "kind": "纪录片",
+    "group": "长尾",
+    "query": "我们走在大路上",
+    "target": "我们走在大路上 · 2019 · 纪录片 · 我们走在大路上 (纪录片)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%88%91%E4%BB%AC%E8%B5%B0%E5%9C%A8%E5%A4%A7%E8%B7%AF%E4%B8%8A_(%E7%BA%AA%E5%BD%95%E7%89%87) ; https://www.wikidata.org/wiki/Q67936863（P31=Q11424，P136=Q93204，P577 返回中最早年=2019，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q67936863"
+    ]
+  },
+  {
+    "id": "doc049",
+    "kind": "纪录片",
+    "group": "长尾",
+    "query": "矿民、马夫、尘肺病",
+    "target": "矿民、马夫、尘肺病 · 2019 · 纪录片 · 矿民、马夫、尘肺病",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%9F%BF%E6%B0%91%E3%80%81%E9%A9%AC%E5%A4%AB%E3%80%81%E5%B0%98%E8%82%BA%E7%97%85 ; https://www.wikidata.org/wiki/Q97347066（P31=Q11424，P136=Q93204，P577 返回中最早年=2019，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q97347066"
+    ]
+  },
+  {
+    "id": "doc050",
+    "kind": "纪录片",
+    "group": "长尾",
+    "query": "一百年很长吗",
+    "target": "一百年很长吗 · 2018 · 纪录片 · 一百年很长吗",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%B8%80%E7%99%BE%E5%B9%B4%E5%BE%88%E9%95%BF%E5%90%97 ; https://www.wikidata.org/wiki/Q59348662（P31=Q11424，P136=Q93204，P577 返回中最早年=2018，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q59348662"
+    ]
+  },
+  {
+    "id": "doc051",
+    "kind": "纪录片",
+    "group": "长尾",
+    "query": "杯子的秘密",
+    "target": "杯子的秘密 · 2018 · 纪录片 · 杯子的秘密",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%9D%AF%E5%AD%90%E7%9A%84%E7%A7%98%E5%AF%86 ; https://www.wikidata.org/wiki/Q60994524（P31=Q11424/Q24862，P136=Q93204，P577 返回中最早年=2018，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q60994524"
+    ]
+  },
+  {
+    "id": "doc052",
+    "kind": "纪录片",
+    "group": "长尾",
+    "query": "习总书记的初心",
+    "target": "习总书记的初心 · 2017 · 纪录片 · 習總書記的初心",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%BF%92%E7%B8%BD%E6%9B%B8%E8%A8%98%E7%9A%84%E5%88%9D%E5%BF%83 ; https://www.wikidata.org/wiki/Q30949480（P31=Q11424，P136=Q93204，P577 返回中最早年=2017，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q30949480"
+    ]
+  },
+  {
+    "id": "doc053",
+    "kind": "纪录片",
+    "group": "长尾",
+    "query": "超级中国",
+    "target": "超级中国 · 2015 · 纪录片 · 超级中国",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%B6%85%E7%BA%A7%E4%B8%AD%E5%9B%BD ; https://www.wikidata.org/wiki/Q19801626（P31=Q11424，P136=Q93204，P577 返回中最早年=2015，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q19801626"
+    ]
+  },
+  {
+    "id": "doc054",
+    "kind": "纪录片",
+    "group": "长尾",
+    "query": "老鹰想飞",
+    "target": "老鹰想飞 · 2015 · 纪录片 · 老鷹想飛",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%80%81%E9%B7%B9%E6%83%B3%E9%A3%9B ; https://www.wikidata.org/wiki/Q22099603（P31=Q11424，P136=Q93204，P577 返回中最早年=2015，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q22099603"
+    ]
+  },
+  {
+    "id": "doc055",
+    "kind": "纪录片",
+    "group": "长尾",
+    "query": "一闪一闪亮晶晶",
+    "target": "一闪一闪亮晶晶 · 2010 · 纪录片 · 一閃一閃亮晶晶 (2010年電影)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%B8%80%E9%96%83%E4%B8%80%E9%96%83%E4%BA%AE%E6%99%B6%E6%99%B6_(2010%E5%B9%B4%E9%9B%BB%E5%BD%B1) ; https://www.wikidata.org/wiki/Q134822844（P31=Q11424，P136=Q93204，P577 返回中最早年=2010，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q134822844"
+    ]
+  },
+  {
+    "id": "doc056",
+    "kind": "纪录片",
+    "group": "长尾",
+    "query": "爱的十个条件",
+    "target": "爱的十个条件 · 2009 · 纪录片 · 愛的十個條件",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%84%9B%E7%9A%84%E5%8D%81%E5%80%8B%E6%A2%9D%E4%BB%B6 ; https://www.wikidata.org/wiki/Q110952223（P31=Q11424，P136=Q93204，P577 返回中最早年=2009，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q110952223"
+    ]
+  },
+  {
+    "id": "doc057",
+    "kind": "纪录片",
+    "group": "长尾",
+    "query": "乘着光影旅行",
+    "target": "乘着光影旅行 · 2009 · 纪录片 · 乘著光影旅行",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%B9%98%E8%91%97%E5%85%89%E5%BD%B1%E6%97%85%E8%A1%8C ; https://www.wikidata.org/wiki/Q19851774（P31=Q11424，P136=Q93204，P577 返回中最早年=2009，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q19851774"
+    ]
+  },
+  {
+    "id": "doc058",
+    "kind": "纪录片",
+    "group": "长尾",
+    "query": "天降",
+    "target": "天降 · 2009 · 纪录片 · 天降",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%A4%A9%E9%99%8D ; https://www.wikidata.org/wiki/Q48897374（P31=Q11424，P136=Q93204，P577 返回中最早年=2009，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q48897374"
+    ]
+  },
+  {
+    "id": "doc059",
+    "kind": "纪录片",
+    "group": "长尾",
+    "query": "玫瑰少年",
+    "target": "玫瑰少年 · 2009 · 纪录片 · 玫瑰少年 (紀錄片)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%8E%AB%E7%91%B0%E5%B0%91%E5%B9%B4_(%E7%B4%80%E9%8C%84%E7%89%87) ; https://www.wikidata.org/wiki/Q65061964（P31=Q11424，P136=Q93204，P577 返回中最早年=2009，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q65061964"
+    ]
+  },
+  {
+    "id": "doc060",
+    "kind": "纪录片",
+    "group": "长尾",
+    "query": "延安内貌",
+    "target": "延安内貌 · 1941 · 纪录片 · 延安内貌",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%BB%B6%E5%AE%89%E5%86%85%E8%B2%8C ; https://www.wikidata.org/wiki/Q111671458（P31=Q11424，P136=Q93204，P577 返回中最早年=1941，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q111671458"
+    ]
+  },
+  {
+    "id": "doc061",
+    "kind": "纪录片",
+    "group": "长尾",
+    "query": "百粤风云",
+    "target": "百粤风云 · 1941 · 纪录片 · 百粵風雲",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%99%BE%E7%B2%B5%E9%A2%A8%E9%9B%B2 ; https://www.wikidata.org/wiki/Q123735571（P31=Q11424，P136=Q93204，P577 返回中最早年=1941，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q123735571"
+    ]
+  },
+  {
+    "id": "doc062",
+    "kind": "纪录片",
+    "group": "长尾",
+    "query": "给十九岁的我",
+    "target": "给十九岁的我 · 2022 · 纪录片 · 給十九歲的我",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%B5%A6%E5%8D%81%E4%B9%9D%E6%AD%B2%E7%9A%84%E6%88%91 ; https://www.wikidata.org/wiki/Q115937457（P31=Q11424，P136=Q93204，P577 返回中最早年=2022，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q115937457"
+    ]
+  },
+  {
+    "id": "doc063",
+    "kind": "纪录片",
+    "group": "长尾",
+    "query": "六人-泰坦尼克上的中国幸存者",
+    "target": "六人-泰坦尼克上的中国幸存者 · 2021 · 纪录片 · 六人-泰坦尼克上的中国幸存者",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%85%AD%E4%BA%BA-%E6%B3%B0%E5%9D%A6%E5%B0%BC%E5%85%8B%E4%B8%8A%E7%9A%84%E4%B8%AD%E5%9B%BD%E5%B9%B8%E5%AD%98%E8%80%85 ; https://www.wikidata.org/wiki/Q84585297（P31=Q11424，P136=Q93204，P577 返回中最早年=2021，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q84585297"
+    ]
+  },
+  {
+    "id": "doc064",
+    "kind": "纪录片",
+    "group": "长尾",
+    "query": "千年一问",
+    "target": "千年一问 · 2020 · 纪录片 · 千年一問",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%8D%83%E5%B9%B4%E4%B8%80%E5%95%8F ; https://www.wikidata.org/wiki/Q106450519（P31=Q11424，P136=Q93204，P577 返回中最早年=2020，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q106450519"
+    ]
+  },
+  {
+    "id": "doc065",
+    "kind": "纪录片",
+    "group": "长尾",
+    "query": "不知不觉，来到了这里 Documentary of 乃木坂46",
+    "target": "不知不觉，来到了这里 Documentary of 乃木坂46 · 2019 · 纪录片 · 不知不覺，來到了這裡 Documentary of 乃木坂46",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%B8%8D%E7%9F%A5%E4%B8%8D%E8%A6%BA%EF%BC%8C%E4%BE%86%E5%88%B0%E4%BA%86%E9%80%99%E8%A3%A1_Documentary_of_%E4%B9%83%E6%9C%A8%E5%9D%8246 ; https://www.wikidata.org/wiki/Q65099845（P31=Q11424，P136=Q93204，P577 返回中最早年=2019，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q65099845"
+    ]
+  },
+  {
+    "id": "doc066",
+    "kind": "纪录片",
+    "group": "长尾",
+    "query": "影",
+    "target": "影 · 2016 · 纪录片 · 影 (2016年電影)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%BD%B1_(2016%E5%B9%B4%E9%9B%BB%E5%BD%B1) ; https://www.wikidata.org/wiki/Q24746715（P31=Q11424，P136=Q93204，P577 返回中最早年=2016，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q24746715"
+    ]
+  },
+  {
+    "id": "doc067",
+    "kind": "纪录片",
+    "group": "长尾",
+    "query": "顿巴斯",
+    "target": "顿巴斯 · 2016 · 纪录片 · 顿巴斯 (纪录片)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%A1%BF%E5%B7%B4%E6%96%AF_(%E7%BA%AA%E5%BD%95%E7%89%87) ; https://www.wikidata.org/wiki/Q27049938（P31=Q11424，P136=Q93204，P577 返回中最早年=2016，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q27049938"
+    ]
+  },
+  {
+    "id": "doc068",
+    "kind": "纪录片",
+    "group": "长尾",
+    "query": "芦苇之歌",
+    "target": "芦苇之歌 · 2015 · 纪录片 · 蘆葦之歌",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%98%86%E8%91%A6%E4%B9%8B%E6%AD%8C ; https://www.wikidata.org/wiki/Q21449506（P31=Q11424，P136=Q93204，P577 返回中最早年=2015，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q21449506"
+    ]
+  },
+  {
+    "id": "doc069",
+    "kind": "纪录片",
+    "group": "长尾",
+    "query": "大明宫",
+    "target": "大明宫 · 2009 · 纪录片 · 大明宫 (纪录片)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%A4%A7%E6%98%8E%E5%AE%AB_(%E7%BA%AA%E5%BD%95%E7%89%87) ; https://www.wikidata.org/wiki/Q10935620（P31=Q11424，P136=Q93204，P577 返回中最早年=2009，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q10935620"
+    ]
+  },
+  {
+    "id": "doc070",
+    "kind": "纪录片",
+    "group": "长尾",
+    "query": "算命",
+    "target": "算命 · 2009 · 纪录片 · 算命 (2009年纪录片)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%AE%97%E5%91%BD_(2009%E5%B9%B4%E7%BA%AA%E5%BD%95%E7%89%87) ; https://www.wikidata.org/wiki/Q114988981（P31=Q11424，P136=Q93204，P577 返回中最早年=2009，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q114988981"
+    ]
+  },
+  {
+    "id": "doc071",
+    "kind": "纪录片",
+    "group": "别名",
+    "query": "維倫加",
+    "target": "维伦加 · 2014 · 纪录片 · 維倫加",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%B6%AD%E5%80%AB%E5%8A%A0 ; https://www.wikidata.org/wiki/Q18395479（P31=Q11424，P136=Q93204，P577 返回中最早年=2014，站点链接数=24；待独立复核）",
+    "expected": [
+      "wikidata:item:Q18395479"
+    ]
+  },
+  {
+    "id": "doc072",
+    "kind": "纪录片",
+    "group": "别名",
+    "query": "戰爭迷霧",
+    "target": "战争迷雾 · 2003 · 纪录片 · 戰爭迷霧 (電影)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%88%B0%E7%88%AD%E8%BF%B7%E9%9C%A7_(%E9%9B%BB%E5%BD%B1) ; https://www.wikidata.org/wiki/Q466846（P31=Q11424，P136=Q93204，P577 返回中最早年=2003，站点链接数=24；待独立复核）",
+    "expected": [
+      "wikidata:item:Q466846"
+    ]
+  },
+  {
+    "id": "doc073",
+    "kind": "纪录片",
+    "group": "别名",
+    "query": "奶牛陰謀",
+    "target": "奶牛阴谋 · 2014 · 纪录片 · 奶牛陰謀",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%A5%B6%E7%89%9B%E9%99%B0%E8%AC%80 ; https://www.wikidata.org/wiki/Q18206270（P31=Q11424，P136=Q93204，P577 返回中最早年=2014，站点链接数=23；待独立复核）",
+    "expected": [
+      "wikidata:item:Q18206270"
+    ]
+  },
+  {
+    "id": "doc074",
+    "kind": "纪录片",
+    "group": "别名",
+    "query": "黑鯨",
+    "target": "黑鲸 · 2013 · 纪录片 · 黑鯨",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%BB%91%E9%AF%A8 ; https://www.wikidata.org/wiki/Q4922844（P31=Q11424，P136=Q93204，P577 返回中最早年=2013，站点链接数=22；待独立复核）",
+    "expected": [
+      "wikidata:item:Q4922844"
+    ]
+  },
+  {
+    "id": "doc075",
+    "kind": "纪录片",
+    "group": "别名",
+    "query": "文字大樓",
+    "target": "文字大楼 · 2017 · 纪录片 · 文字大樓 (2017年電影)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%96%87%E5%AD%97%E5%A4%A7%E6%A8%93_(2017%E5%B9%B4%E9%9B%BB%E5%BD%B1) ; https://www.wikidata.org/wiki/Q42586642（P31=Q11424，P136=Q93204，P577 返回中最早年=2017，站点链接数=20；待独立复核）",
+    "expected": [
+      "wikidata:item:Q42586642"
+    ]
+  },
+  {
+    "id": "doc076",
+    "kind": "纪录片",
+    "group": "别名",
+    "query": "戰地餘生",
+    "target": "战地余生 · 2000 · 纪录片 · 戰地餘生",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%88%B0%E5%9C%B0%E9%A4%98%E7%94%9F ; https://www.wikidata.org/wiki/Q1225068（P31=Q11424，P136=Q93204，P577 返回中最早年=2000，站点链接数=18；待独立复核）",
+    "expected": [
+      "wikidata:item:Q1225068"
+    ]
+  },
+  {
+    "id": "doc077",
+    "kind": "纪录片",
+    "group": "别名",
+    "query": "辛普森：美國製造",
+    "target": "辛普森：美国制造 · 2016 · 纪录片 · 辛普森：美國製造",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%BE%9B%E6%99%AE%E6%A3%AE%EF%BC%9A%E7%BE%8E%E5%9C%8B%E8%A3%BD%E9%80%A0 ; https://www.wikidata.org/wiki/Q24514708（P31=Q11424，P136=Q93204，P577 返回中最早年=2016，站点链接数=18；待独立复核）",
+    "expected": [
+      "wikidata:item:Q24514708"
+    ]
+  },
+  {
+    "id": "doc078",
+    "kind": "纪录片",
+    "group": "别名",
+    "query": "電影中的同志",
+    "target": "电影中的同志 · 1995 · 纪录片 · 電影中的同志",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%9B%BB%E5%BD%B1%E4%B8%AD%E7%9A%84%E5%90%8C%E5%BF%97 ; https://www.wikidata.org/wiki/Q535096（P31=Q11424，P136=Q93204，P577 返回中最早年=1995，站点链接数=18；待独立复核）",
+    "expected": [
+      "wikidata:item:Q535096"
+    ]
+  },
+  {
+    "id": "doc079",
+    "kind": "纪录片",
+    "group": "别名",
+    "query": "三個一模一樣的陌生人",
+    "target": "三个一模一样的陌生人 · 2018 · 纪录片 · 三個一模一樣的陌生人",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%B8%89%E5%80%8B%E4%B8%80%E6%A8%A1%E4%B8%80%E6%A8%A3%E7%9A%84%E9%99%8C%E7%94%9F%E4%BA%BA ; https://www.wikidata.org/wiki/Q55635808（P31=Q11424，P136=Q93204，P577 返回中最早年=2018，站点链接数=18；待独立复核）",
+    "expected": [
+      "wikidata:item:Q55635808"
+    ]
+  },
+  {
+    "id": "doc080",
+    "kind": "纪录片",
+    "group": "别名",
+    "query": "美國工廠",
+    "target": "美国工厂 · 2019 · 纪录片 · 美國工廠",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%BE%8E%E5%9C%8B%E5%B7%A5%E5%BB%A0 ; https://www.wikidata.org/wiki/Q64768198（P31=Q11424，P136=Q93204，P577 返回中最早年=2019，站点链接数=18；待独立复核）",
+    "expected": [
+      "wikidata:item:Q64768198"
+    ]
+  },
+  {
+    "id": "doc081",
+    "kind": "纪录片",
+    "group": "别名",
+    "query": "另一個決賽",
+    "target": "另一个决赛 · 2003 · 纪录片 · 另一個決賽",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%8F%A6%E4%B8%80%E5%80%8B%E6%B1%BA%E8%B3%BD ; https://www.wikidata.org/wiki/Q925937（P31=Q11424，P136=Q93204，P577 返回中最早年=2003，站点链接数=18；待独立复核）",
+    "expected": [
+      "wikidata:item:Q925937"
+    ]
+  },
+  {
+    "id": "doc082",
+    "kind": "纪录片",
+    "group": "别名",
+    "query": "地球脈動2",
+    "target": "地球脉动2 · 2016 · 纪录片 · 地球脈動2",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%9C%B0%E7%90%83%E8%84%88%E5%8B%952 ; https://www.wikidata.org/wiki/Q24034578（P31=Q5398426，P136=Q93204，P577 返回中最早年=2016，站点链接数=16；待独立复核）",
+    "expected": [
+      "wikidata:item:Q24034578"
+    ]
+  },
+  {
+    "id": "doc083",
+    "kind": "纪录片",
+    "group": "别名",
+    "query": "安隆風暴",
+    "target": "安隆风暴 · 2005 · 纪录片 · 安隆風暴",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%AE%89%E9%9A%86%E9%A2%A8%E6%9A%B4 ; https://www.wikidata.org/wiki/Q1344190（P31=Q11424，P136=Q93204，P577 返回中最早年=2005，站点链接数=15；待独立复核）",
+    "expected": [
+      "wikidata:item:Q1344190"
+    ]
+  },
+  {
+    "id": "doc084",
+    "kind": "纪录片",
+    "group": "别名",
+    "query": "個資風暴：劍橋分析事件",
+    "target": "个资风暴：剑桥分析事件 · 2019 · 纪录片 · 個資風暴：劍橋分析事件",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%80%8B%E8%B3%87%E9%A2%A8%E6%9A%B4%EF%BC%9A%E5%8A%8D%E6%A9%8B%E5%88%86%E6%9E%90%E4%BA%8B%E4%BB%B6 ; https://www.wikidata.org/wiki/Q65285210（P31=Q11424，P136=Q93204，P577 返回中最早年=2019，站点链接数=15；待独立复核）",
+    "expected": [
+      "wikidata:item:Q65285210"
+    ]
+  },
+  {
+    "id": "doc085",
+    "kind": "纪录片",
+    "group": "别名",
+    "query": "撒旦萬萬歲",
+    "target": "撒旦万万岁 · 2019 · 纪录片 · 撒旦萬萬歲",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%92%92%E6%97%A6%E8%90%AC%E8%90%AC%E6%AD%B2 ; https://www.wikidata.org/wiki/Q61450779（P31=Q11424，P136=Q93204，P577 返回中最早年=2019，站点链接数=14；待独立复核）",
+    "expected": [
+      "wikidata:item:Q61450779"
+    ]
+  },
+  {
+    "id": "doc086",
+    "kind": "纪录片",
+    "group": "版本",
+    "query": "伊卡洛斯 2017",
+    "target": "伊卡洛斯 · 2017 · 纪录片 · 伊卡洛斯 (纪录片)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%BC%8A%E5%8D%A1%E6%B4%9B%E6%96%AF_(%E7%BA%AA%E5%BD%95%E7%89%87) ; https://www.wikidata.org/wiki/Q34905518（P31=Q11424，P136=Q93204，P577 返回中最早年=2017，站点链接数=14；待独立复核）",
+    "expected": [
+      "wikidata:item:Q34905518"
+    ]
+  },
+  {
+    "id": "doc087",
+    "kind": "纪录片",
+    "group": "版本",
+    "query": "玻璃 1958",
+    "target": "玻璃 · 1958 · 纪录片 · 玻璃 (1958年电影)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%8E%BB%E7%92%83_(1958%E5%B9%B4%E7%94%B5%E5%BD%B1) ; https://www.wikidata.org/wiki/Q4441515（P31=Q24862，P136=Q93204，P577 返回中最早年=1958，站点链接数=12；待独立复核）",
+    "expected": [
+      "wikidata:item:Q4441515"
+    ]
+  },
+  {
+    "id": "doc088",
+    "kind": "纪录片",
+    "group": "版本",
+    "query": "9/11 2002",
+    "target": "9/11 · 2002 · 纪录片 · 9/11 (2002年電影)",
+    "evidence": "https://zh.wikipedia.org/wiki/9/11_(2002%E5%B9%B4%E9%9B%BB%E5%BD%B1) ; https://www.wikidata.org/wiki/Q490229（P31=Q506240，P136=Q93204，P577 返回中最早年=2002，站点链接数=12；待独立复核）",
+    "expected": [
+      "wikidata:item:Q490229"
+    ]
+  },
+  {
+    "id": "doc089",
+    "kind": "纪录片",
+    "group": "版本",
+    "query": "滑板少年 2018",
+    "target": "滑板少年 · 2018 · 纪录片 · 滑板少年 (紀錄片)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%BB%91%E6%9D%BF%E5%B0%91%E5%B9%B4_(%E7%B4%80%E9%8C%84%E7%89%87) ; https://www.wikidata.org/wiki/Q59065530（P31=Q11424，P136=Q93204，P577 返回中最早年=2018，站点链接数=12；待独立复核）",
+    "expected": [
+      "wikidata:item:Q59065530"
+    ]
+  },
+  {
+    "id": "doc090",
+    "kind": "纪录片",
+    "group": "版本",
+    "query": "星际奥德赛 2004",
+    "target": "星际奥德赛 · 2004 · 纪录片 · 星际奥德赛 (文献纪录片)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%98%9F%E9%99%85%E5%A5%A5%E5%BE%B7%E8%B5%9B_(%E6%96%87%E7%8C%AE%E7%BA%AA%E5%BD%95%E7%89%87) ; https://www.wikidata.org/wiki/Q4234991（P31=Q506240，P136=Q93204，P577 返回中最早年=2004，站点链接数=9；待独立复核）",
+    "expected": [
+      "wikidata:item:Q4234991"
+    ]
+  },
+  {
+    "id": "doc091",
+    "kind": "纪录片",
+    "group": "版本",
+    "query": "控诉 2012",
+    "target": "控诉 · 2012 · 纪录片 · 控訴 (電影)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%8E%A7%E8%A8%B4_(%E9%9B%BB%E5%BD%B1) ; https://www.wikidata.org/wiki/Q5363957（P31=Q11424，P136=Q93204，P577 返回中最早年=2012，站点链接数=9；待独立复核）",
+    "expected": [
+      "wikidata:item:Q5363957"
+    ]
+  },
+  {
+    "id": "doc092",
+    "kind": "纪录片",
+    "group": "版本",
+    "query": "金正日花 2009",
+    "target": "金正日花 · 2009 · 纪录片 · 金正日花 (電影)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%87%91%E6%AD%A3%E6%97%A5%E8%8A%B1_(%E9%9B%BB%E5%BD%B1) ; https://www.wikidata.org/wiki/Q10855884（P31=Q11424，P136=Q93204，P577 返回中最早年=2009，站点链接数=7；待独立复核）",
+    "expected": [
+      "wikidata:item:Q10855884"
+    ]
+  },
+  {
+    "id": "doc093",
+    "kind": "纪录片",
+    "group": "版本",
+    "query": "穹顶之下 2015",
+    "target": "穹顶之下 · 2015 · 纪录片 · 穹顶之下 (纪录片)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%A9%B9%E9%A1%B6%E4%B9%8B%E4%B8%8B_(%E7%BA%AA%E5%BD%95%E7%89%87) ; https://www.wikidata.org/wiki/Q19403851（P31=Q11424，P136=Q93204，P577 返回中最早年=2015，站点链接数=7；待独立复核）",
+    "expected": [
+      "wikidata:item:Q19403851"
+    ]
+  },
+  {
+    "id": "doc094",
+    "kind": "纪录片",
+    "group": "版本",
+    "query": "禁酒令 2011",
+    "target": "禁酒令 · 2011 · 纪录片 · 禁酒令 (迷你連續劇)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%A6%81%E9%85%92%E4%BB%A4_(%E8%BF%B7%E4%BD%A0%E9%80%A3%E7%BA%8C%E5%8A%87) ; https://www.wikidata.org/wiki/Q82426（P31=Q11424，P136=Q93204，P577 返回中最早年=2011，站点链接数=7；待独立复核）",
+    "expected": [
+      "wikidata:item:Q82426"
+    ]
+  },
+  {
+    "id": "doc095",
+    "kind": "纪录片",
+    "group": "版本",
+    "query": "第五等级 1997",
+    "target": "第五等级 · 1997 · 纪录片 · 第五等级 (电影)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%AC%AC%E4%BA%94%E7%AD%89%E7%BA%A7_(%E7%94%B5%E5%BD%B1) ; https://www.wikidata.org/wiki/Q3237186（P31=Q11424，P136=Q93204，P577 返回中最早年=1997，站点链接数=6；待独立复核）",
+    "expected": [
+      "wikidata:item:Q3237186"
+    ]
+  },
+  {
+    "id": "doc096",
+    "kind": "纪录片",
+    "group": "版本",
+    "query": "金门 2023",
+    "target": "金门 · 2023 · 纪录片 · 金門 (電影)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%87%91%E9%96%80_(%E9%9B%BB%E5%BD%B1) ; https://www.wikidata.org/wiki/Q124341377（P31=Q24862，P136=Q93204，P577 返回中最早年=2023，站点链接数=5；待独立复核）",
+    "expected": [
+      "wikidata:item:Q124341377"
+    ]
+  },
+  {
+    "id": "doc097",
+    "kind": "纪录片",
+    "group": "版本",
+    "query": "潜水钟 2014",
+    "target": "潜水钟 · 2014 · 纪录片 · 潛水鐘 (紀錄片)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%BD%9B%E6%B0%B4%E9%90%98_(%E7%B4%80%E9%8C%84%E7%89%87) ; https://www.wikidata.org/wiki/Q18393869（P31=Q11424，P136=Q93204，P577 返回中最早年=2014，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q18393869"
+    ]
+  },
+  {
+    "id": "doc098",
+    "kind": "纪录片",
+    "group": "版本",
+    "query": "报导者 2009",
+    "target": "报导者 · 2009 · 纪录片 · 報導者 (紀錄片)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%A0%B1%E5%B0%8E%E8%80%85_(%E7%B4%80%E9%8C%84%E7%89%87) ; https://www.wikidata.org/wiki/Q7314155（P31=Q11424，P136=Q93204，P577 返回中最早年=2009，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q7314155"
+    ]
+  },
+  {
+    "id": "doc099",
+    "kind": "纪录片",
+    "group": "版本",
+    "query": "东 2006",
+    "target": "东 · 2006 · 纪录片 · 东 (电影)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%B8%9C_(%E7%94%B5%E5%BD%B1) ; https://www.wikidata.org/wiki/Q787500（P31=Q11424，P136=Q93204，P577 返回中最早年=2006，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q787500"
+    ]
+  },
+  {
+    "id": "doc100",
+    "kind": "纪录片",
+    "group": "版本",
+    "query": "爸爸去哪儿 2014",
+    "target": "爸爸去哪儿 · 2014 · 纪录片 · 爸爸去哪兒 (電影)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%88%B8%E7%88%B8%E5%8E%BB%E5%93%AA%E5%85%92_(%E9%9B%BB%E5%BD%B1) ; https://www.wikidata.org/wiki/Q15701938（P31=Q11424，P136=Q93204，P577 返回中最早年=2014，站点链接数=3；待独立复核）",
+    "expected": [
+      "wikidata:item:Q15701938"
+    ]
+  }
+]

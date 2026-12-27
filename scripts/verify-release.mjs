@@ -12,15 +12,74 @@ import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright')
+const dist = process.env.R7_DIST || 'dist'
+assert.ok(['dist', 'logs/r7/releasedist'].includes(dist), 'R7_DIST 只允许 dist 或 logs/r7/releasedist')
+const source = path.join(root, dist)
+assert.equal(await fs.realpath(source), source, '禁止从重定向目录加载构建')
 const temp = await fs.realpath(os.tmpdir())
 const cwd = await fs.mkdtemp(path.join(temp, 'anime-log-release-'))
 let server, browser, base
-let failed = 0
+let passed = 0, failed = 0
+const blocked = []
+// 不继承用户的代理、凭据、模型配置、服务地址和持久化目录。两个子进程只使用临时目录。
+const isolatedEnv = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => /^(SystemRoot|WINDIR|PATH|PATHEXT|COMSPEC|LANG|TZ)$/i.test(k))),
+  HOME: cwd, USERPROFILE: cwd, APPDATA: cwd, LOCALAPPDATA: cwd, TMP: cwd, TEMP: cwd, TMPDIR: cwd }
+
+// 同时限制 undici 的 directAgent 和全局 fetch。只允许连接本次启动的 HTTP 模型替身，
+// 包括封面缓存意外未命中、代理退路和重定向在内的其他连接都在 DNS 解析之前拒绝。
+function restrictConnections(port) {
+  const code = `
+    import { Socket } from 'node:net'
+    const connect = Socket.prototype.connect
+    Socket.prototype.connect = function (...args) {
+      const options = Array.isArray(args[0]) ? args[0][0] : args[0]
+      if (options?.host !== '127.0.0.1' || Number(options.port) !== ${port} || options.path) {
+        process.send('blocked')
+        throw new Error('发版验收禁止访问非本次模型端口')
+      }
+      return connect.apply(this, args)
+    }
+  `
+  return 'data:text/javascript;base64,' + Buffer.from(code).toString('base64')
+}
+
+// Node 侧的协议断言只能访问本次服务（不能跟随重定向）。
+function fetch(url, init) {
+  assert.equal(new URL(url).origin, base)
+  return globalThis.fetch(url, { ...init, redirect: 'error' })
+}
+
+const isolatedContexts = new WeakSet()
+async function isolate(context) {
+  if (isolatedContexts.has(context)) return
+  isolatedContexts.add(context)
+  await context.routeWebSocket('**/*', ws => {
+    blocked.push('WebSocket')
+    return ws.close()
+  })
+  await context.route('**/*', async route => {
+    const req = route.request()
+    const { origin, pathname } = new URL(req.url())
+    if (origin === base) {
+      if (pathname === '/' && req.method() === 'GET') {
+        const response = await route.fetch({ maxRedirects: 0 })
+        const body = (await response.text()).replace(/<link\b[^>]*rel="(?:dns-prefetch|preconnect)"[^>]*>/gi, '')
+        return route.fulfill({ response, body })
+      }
+      if (req.method() === 'GET' && /^\/(?:assets\/[\w.-]+|[\w.-]+\.(?:png|webmanifest|svg|ico))$/.test(pathname)) return route.continue()
+      if (/^\/api\/(?:sync\/(?:push|pull)|assistant\/(?:status|cloud-settings|models|test|step|interpret)|health)$/.test(pathname)) return route.continue()
+      if (pathname === '/api/platform/schedule') return route.fulfill({ json: { ok: true, fetchedAt: stamp, dates: [], items: [] } })
+    }
+    blocked.push(origin === base ? pathname : '非本次服务')
+    return route.abort('blockedbyclient')
+  })
+}
 
 async function check(name, run) {
   if (process.env.ANIME_LOG_RELEASE_CHECK && !name.includes(process.env.ANIME_LOG_RELEASE_CHECK)) return
   try {
     await run()
+    passed++
     console.log(`通过：${name}`)
   } catch (e) {
     failed += 1
@@ -52,10 +111,63 @@ const snapshot = {
 
 const button = (parent, name) => parent.getByRole('button', { name, exact: true })
 const listRow = (page, name = title) => page.locator('.row').filter({ hasText: name })
-const tab = (page, name) => page.locator('.tab').filter({ has: page.getByText(name, { exact: true }) })
+const destination = (page, name) => button(page.getByRole('navigation', { name: '主导航' }), name)
+
+async function filters(page, action = 'click') {
+  await button(page, '筛选和排序')[action]()
+  const dialog = page.getByRole('dialog', { name: '筛选和排序' })
+  await dialog.waitFor()
+  return dialog
+}
+
+async function chooseFilters(page, { status, type }, action = 'click') {
+  const dialog = await filters(page, action)
+  if (status) {
+    const tab = dialog.locator('.tab').filter({ has: page.getByText(status, { exact: true }) })
+    await tab[action]()
+    assert.equal(await tab.getAttribute('aria-pressed'), 'true')
+  }
+  if (type) {
+    const chip = button(dialog.getByRole('group', { name: '作品类型' }), type)
+    await chip[action]()
+    assert.equal(await chip.getAttribute('aria-pressed'), 'true')
+  }
+  await button(dialog, '关闭筛选')[action]()
+  await dialog.waitFor({ state: 'hidden' })
+}
+
+// 首页只查本地；跨源候选必须由用户显式进入动画快速搜索。
+async function quickSearch(page, action = 'click') {
+  const input = page.getByRole('textbox', { name: '搜索番库与来源' })
+  if (!await input.isVisible()) {
+    await destination(page, '发现')[action]()
+    await button(page.locator('.dc'), '动画快速搜索')[action]()
+  }
+  await input.waitFor()
+  return input
+}
+
+async function weeklyPanel(page, panel, action = 'click') {
+  const weekly = page.locator('.weekly-page')
+  await weekly.waitFor()
+  const toggle = weekly.locator(`[aria-controls="${panel}"]`)
+  if (await toggle.isVisible() && await toggle.getAttribute('aria-expanded') === 'false') {
+    await toggle[action]()
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'true')
+  }
+}
+
+async function sourceIssue(weekly, text) {
+  const message = weekly.getByText(text, { exact: true })
+  await message.waitFor({ state: 'attached' })
+  const summary = weekly.locator('details.r7-source-issues:not([open])').filter({ hasText: text }).locator('summary')
+  if (await summary.isVisible()) await summary.tap()
+  await message.waitFor()
+}
 
 async function newPage(options = {}, context) {
-  const page = context ? await context.newPage() : await browser.newPage(options)
+  const page = context ? await context.newPage() : await browser.newPage({ ...options, serviceWorkers: 'block' })
+  await isolate(page.context())
   page.setDefaultTimeout(5000)
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
@@ -70,7 +182,8 @@ async function newPage(options = {}, context) {
     return route.fulfill({ json })
   })
   await page.goto(base)
-  await tab(page, '全库').waitFor()
+  await destination(page, '作品库').waitFor()
+  await button(page, '筛选和排序').waitFor()
   return { page, errors }
 }
 
@@ -79,8 +192,16 @@ async function useRuleMode(page) {
     connection: { base: 'http://127.0.0.1:8020/v1', model: '', profile: 'standard', streaming: true } })))
 }
 
+// 仅用于模拟端点的两轮流程：验证默认保护为 1，再在独立浏览器中明确授权纠错或查证后的第二次请求。
+async function allowTwoMockCalls(settings) {
+  const limit = settings.getByLabel(/其中允许的云端请求次数/)
+  assert.equal(await limit.inputValue(), '1')
+  await limit.fill('2')
+  await button(settings, '保存隐私与预算').click()
+  await settings.getByText('已保存到此设备。新设置适用于接下来的提问。').waitFor()
+}
 async function openSettings(page, name) {
-  await button(page, '设置').click()
+  await button(page.getByRole('navigation', { name: '入口' }), '设置').click()
   const settings = page.getByRole('dialog', { name: '设置', exact: true })
   await settings.getByRole('tab', { name, exact: true }).click()
   return settings
@@ -110,13 +231,47 @@ async function restore(page, data = snapshot) {
   if (data === snapshot) await listRow(page).waitFor()
 }
 
+// 本次运行独享的协议替身；不探测本机模型，不读取用户模型设置。
+const fakeModel = '本地小模型甲'
+const modelRequests = []
+const localModel = createServer(async (req, res) => {
+  if (req.url === '/v1/models') return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ data: [{ id: fakeModel }, { id: '本地小模型乙' }] }))
+  if (req.url !== '/v1/chat/completions') return res.writeHead(404).end()
+  const chunks = []
+  for await (const bytes of req) chunks.push(bytes)
+  const body = JSON.parse(Buffer.concat(chunks).toString())
+  modelRequests.push(body)
+  const text = body.messages[1].content
+  let intent
+  if (text.includes('这是连接测试')) intent = { kind: 'answer', args: { message: '番账模型连接成功', sources: null } }
+  else if (text === '我的番库里有没有葬送的芙莉莲这部动画？') intent = { kind: 'search', args: { title: '葬送的芙莉莲', season: null } }
+  else if (text === '明天只空出四十分钟，帮我看下能追哪几部') intent = { kind: 'watchArrangement', args: { weekday: null, when: 'tomorrow', minutes: 40, priority: 'updates' } }
+  else if (text.includes('我想知道有无葬送的芙莉莲')) intent = { kind: 'answer', args: { message: '我可以帮你查葬送的芙莉莲。', sources: null } }
+  else return res.writeHead(400).end()
+  const raw = JSON.stringify(intent)
+  if (!body.stream) return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ choices: [{ message: { content: raw } }] }))
+  res.writeHead(200, { 'Content-Type': 'text/event-stream' })
+  res.write('data: ' + JSON.stringify({ choices: [{ delta: { content: raw.slice(0, 22), reasoning_content: '内部草稿不应出现' } }] }) + '\n\n')
+  const timer = setTimeout(() => res.end('data: ' + JSON.stringify({ choices: [{ delta: { content: raw.slice(22) }, finish_reason: 'stop' }] }) + '\n\ndata: [DONE]\n\n'),
+    text.includes('停止测试') ? 5000 : 350)
+  res.on('close', () => clearTimeout(timer))
+})
+
 try {
-  await fs.cp(path.join(root, 'dist'), path.join(cwd, 'dist'), { recursive: true })
-  server = spawn(process.execPath, [path.join(root, 'server', 'index.mjs')], {
-    cwd, env: { ...process.env, HOST: '127.0.0.1', PORT: '0', ANIME_LOG_ENABLE_DUMP: '0',
-      ANIME_LOG_AI_SETTINGS_FILE: path.join(cwd, 'release-cloud.dpapi'), ANIME_LOG_AI_CLOUD_URL: '', ANIME_LOG_AI_CLOUD_MODEL: '', ANIME_LOG_AI_CLOUD_KEY: '' },
-    stdio: ['ignore', 'pipe', 'inherit'], windowsHide: true,
+  await fs.cp(source, path.join(cwd, 'dist'), { recursive: true, filter: async file => {
+    assert.ok(!(await fs.lstat(file)).isSymbolicLink(), '产物不能包含链接')
+    return true
+  } })
+  localModel.listen(0, '127.0.0.1')
+  await once(localModel, 'listening')
+  const port = localModel.address().port
+  const service = 'http://127.0.0.1:' + port + '/v1'
+  server = spawn(process.execPath, ['--import', restrictConnections(port), path.join(root, 'server', 'index.mjs')], {
+    cwd, env: { ...isolatedEnv, HOST: '127.0.0.1', PORT: '0', ANIME_LOG_ENABLE_DUMP: '0', ANIME_LOG_PUBLIC_SYNC: '0',
+      ANIME_LOG_AI_SETTINGS_FILE: path.join(cwd, 'release-cloud.dpapi'), ANIME_LOG_AI_URL: service, ANIME_LOG_AI_MODEL: fakeModel },
+    stdio: ['ignore', 'pipe', 'inherit', 'ipc'], windowsHide: true,
   })
+  server.on('message', message => { if (message === 'blocked') blocked.push('服务端出站') })
   const timeout = setTimeout(() => server.kill(), 5000)
   try {
     for await (const chunk of server.stdout.iterator({ destroyOnReturn: false })) {
@@ -168,7 +323,10 @@ try {
     assert.equal(JSON.parse(await fs.readFile(file + '.bak', 'utf8')).rev, 1)
   })
 
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined })
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, env: isolatedEnv,
+    args: ['--disable-background-networking', '--disable-component-update', '--no-proxy-server',
+      '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] })
+  console.log('临时库 · Chromium', browser.version(), dist, (await fs.readFile(path.join(cwd, 'dist', 'index.html'), 'utf8')).match(/src="(\/assets\/[^" ]+\.js)"/)?.[1])
   await check('换设备搬家：从旧浏览器实际下载，320px 新设备恢复并复核进度', async () => {
     const old = await newPage({ viewport: { width: 1100, height: 760 }, serviceWorkers: 'block' })
     const fresh = await newPage({ viewport: { width: 320, height: 568 }, serviceWorkers: 'block' })
@@ -211,7 +369,7 @@ try {
       await button(receive, '确认恢复').click()
       await receive.getByText(/搬家完成/).waitFor()
       const table = receive.getByRole('table', { name: '搬家核对结果' })
-      assert.deepEqual(await table.getByRole('cell').allTextContents(), ['1','1','1 / 1','1','1','1 / 1','1','1','1 / 1'])
+      assert.deepEqual(await table.getByRole('cell').allTextContents(), ['1','1','1 / 1','1','1','1 / 1','1','1','1 / 1','0','0','0 / 0'])
       assert.equal(await receive.evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth), true)
       await button(receive, '打开番库').click()
       await listRow(fresh.page).waitFor()
@@ -222,7 +380,7 @@ try {
       await button(receive, '查看恢复预览').click()
       await button(receive, '确认合并').click()
       await receive.getByText(/搬家完成/).waitFor()
-      assert.deepEqual(await table.getByRole('cell').allTextContents(), ['0','1','1 / 1','0','1','1 / 1','0','1','1 / 1'])
+      assert.deepEqual(await table.getByRole('cell').allTextContents(), ['0','1','1 / 1','0','1','1 / 1','0','1','1 / 1','0','0','0 / 0'])
       await button(source, '关闭搬家向导').click()
       await button(settings, '关闭设置').click()
       await listRow(old.page).waitFor()
@@ -256,9 +414,71 @@ try {
       await confirm.click()
       await wizard.getByText(/搬家完成/).waitFor()
       assert.deepEqual(await wizard.getByRole('table', { name: '搬家核对结果' }).getByRole('cell').allTextContents(),
-        ['0','1','1 / 1','0','1','1 / 1','0','0','0 / 0'])
+        ['0','1','1 / 1','0','1','1 / 1','0','0','0 / 0','0','0','0 / 0'])
       assert.deepEqual(errors, [])
     } finally { await page.close() }
+  })
+
+  await check('全局助手：跨宽度草稿、四轮引用、真实月计划确认撤销、记忆与回顾',async()=>{
+    const {page,errors}=await newPage({viewport:{width:1440,height:860},serviceWorkers:'block'})
+    const data={...snapshot,works:[],seasons:[]}
+    const helper=page.getByRole('dialog',{name:'番账 AI 助手'})
+    const input=helper.getByRole('textbox',{name:'发给番账 AI 助手'})
+    const ask=async text=>{await input.fill(text);await input.press('Enter');await helper.locator('.assistant-question').filter({hasText:text}).waitFor()}
+    const plans=()=>page.evaluate(()=>new Promise((resolve,reject)=>{
+      const read=indexedDB.open('anime-log');read.onerror=()=>reject(read.error);read.onsuccess=()=>{
+        const store=read.result.transaction('monthPlans').objectStore('monthPlans').getAll()
+        store.onsuccess=()=>{read.result.close();resolve(store.result.map(r=>r.seasonId).sort())};store.onerror=()=>reject(store.error)
+      }
+    }))
+    try{
+      for(let i=1;i<=8;i++){
+        data.works.push({...snapshot.works[0],id:`gw${i}`,title:`月光列车${i}`,origin:'cn'})
+        data.seasons.push({...snapshot.seasons[0],id:`gs${i}`,workId:`gw${i}`,totalEps:i===8?14:10,airedEps:i===8?14:10})
+      }
+      await restore(page,data); await useRuleMode(page)
+      await button(page,'AI 助手').click();await input.fill('保留我的草稿')
+      for(const width of [320,390,650,651,939,940,1280,1439,1440,1920]){
+        await page.setViewportSize({width,height:800})
+        await page.waitForFunction(expected=>document.querySelector('.assistant-dialog[open]')?.dataset.layout===expected,width<=650?'phone':width<940?'drawer':'dock')
+        assert.equal(await input.inputValue(),'保留我的草稿')
+        assert.ok(await helper.evaluate(el=>el.scrollWidth<=el.clientWidth+1 && document.documentElement.scrollWidth<=window.innerWidth+1),`宽度${width}出现横向溢出`)
+      }
+      await button(helper,'关闭 AI 助手').click();await button(page,'AI 助手').click()
+      assert.equal(await input.inputValue(),'保留我的草稿')
+      await ask('全库找已完结但我没看完的国漫'); await helper.getByText('共 8 季 · 当前 1–5',{exact:true}).waitFor()
+      await ask('只保留10集以内的');await helper.getByText('共 7 季 · 当前 1–5',{exact:true}).waitFor()
+      await ask('前三个加月计划');await button(helper,'预览加入月计划 · 3 季').waitFor()
+      await ask('第二个换成第四个');await helper.locator('.ins-picked').filter({hasText:'月光列车4'}).waitFor()
+      assert.deepEqual(await plans(),[])
+      await button(helper,'预览加入月计划 · 3 季').click();await button(helper,'确认 3 季').click()
+      await button(helper,'仅移出本次新增 3 季').waitFor();assert.deepEqual(await plans(),['gs1','gs3','gs4'])
+      await button(helper,'仅移出本次新增 3 季').click();await button(helper,'确认撤销').click();await helper.locator('.at-receipt').getByText(/已撤销/).waitFor()
+      assert.deepEqual(await plans(),[])
+      await button(helper,'对话').click();await ask('记住：优先国漫');await button(helper,'查看记忆').click();await button(helper,'保存偏好').click()
+      await helper.getByText('偏好已保存在本机。').waitFor();await button(helper,'对话').click()
+      await ask('本月回顾');await button(helper,'长图预览').click()
+      for (const label of ['隐藏作品名','隐藏个人备注','隐藏精确日期']) assert.ok(await helper.getByLabel(label).isChecked())
+      await helper.getByLabel('隐藏个人备注').uncheck()
+      const note=helper.getByLabel(/本次分享的个人备注/)
+      const canvas=helper.locator('.ar-preview canvas')
+      const png=()=>canvas.evaluate(el=>el.toDataURL('image/png').split(',')[1])
+      await note.fill('想看〔作品〕')
+      const masked=await png()
+      await note.fill('想看月光列车8') // 当期没有观看日志，不能仅用当期榜单脱敏。
+      assert.ok((await png())===masked,'备注中的非榜单片名没有隐藏')
+      const [image]=await Promise.all([page.waitForEvent('download'),button(helper,'确认保存 PNG').click()])
+      assert.equal(image.suggestedFilename(),'番账-观看回顾.png')
+      const saved=await fs.readFile(await image.path())
+      assert.ok(saved.length>1000 && saved.equals(Buffer.from(masked,'base64')),'下载 PNG 和脱敏预览不符')
+      await helper.getByLabel('隐藏作品名').uncheck()
+      assert.ok((await png())!==masked,'主动显示标题后备注应发生变化')
+      await button(helper,'关闭预览').click()
+      await ask('本周观看安排，平日60分钟，周末120分钟');await button(helper,'保存草稿').click();await button(helper,'确认保存').click()
+      await helper.getByText('已保存到本机，仅保存这份安排。').waitFor();assert.deepEqual(await plans(),[])
+      assert.deepEqual(errors,[])
+    }catch(error){console.log('全局助手诊断：',await helper.innerText({timeout:1500}).catch(()=>''),errors);throw error}
+    finally{await page.context().close()}
   })
 
   await check('AI 助手：手机入口、简报、同名季度确认、记集与手动排期', async () => {
@@ -275,7 +495,7 @@ try {
       const helper = page.getByRole('dialog', { name: '番账 AI 助手' })
       const input = helper.getByRole('textbox', { name: '发给番账 AI 助手' })
       const ask = async (text) => { await input.fill(text); await input.press('Enter') }
-      await helper.getByRole('heading', { name: '追番简报' }).waitFor()
+      await helper.getByRole('heading', { name: '上次记到' }).waitFor()
       await ask('搜灵笼第二季')
       await helper.getByText('番库里的匹配', { exact: true }).waitFor()
       assert.equal(await helper.locator('.assistant-reply .assistant-row').count(), 1)
@@ -300,7 +520,7 @@ try {
       await helper.getByText('手动排期', { exact: true }).waitFor()
       assert.equal(await helper.evaluate(el => el.scrollWidth <= el.clientWidth), true)
       await button(helper, '关闭 AI 助手').click()
-      await button(page.getByRole('navigation', { name: '入口' }), '我的周历').click()
+      await destination(page, '日程').click()
       await page.locator('.weekly-page').waitFor()
       await button(page.getByRole('navigation', { name: '入口' }), 'AI 助手').click()
       await helper.waitFor()
@@ -330,8 +550,9 @@ try {
       await helper.getByText(/已看 12 集/).waitFor()
       await page.reload()
       await button(page, 'AI 助手').click()
-      await helper.getByText('追番简报', { exact: true }).click()
-      await helper.locator('.assistant-brief').getByText(/已看 12 集/).waitFor()
+      await button(helper, '对话').click()
+      await helper.getByText('最近操作', { exact: true }).click()
+      await helper.getByText(/已看 12 集/).waitFor()
       const inspect = () => page.evaluate(() => new Promise((resolve, reject) => {
         const request = indexedDB.open('anime-log')
         request.onerror = () => reject(request.error)
@@ -365,6 +586,19 @@ try {
         await button(helper, '确认修改').click()
         await helper.getByText('进度或可观看集数已改变，请获取新的预览', { exact: true }).waitFor()
         assert.deepEqual((await inspect())[seasonId], ['watching', 9])
+        // 在第一窗口触发结算，再在另一窗口给联动季记集。快捷撤销不能只撤销前季。
+        await ask(`${title}第一季加三集`)
+        await button(helper, '确认修改').click()
+        await helper.getByText(/已转到在追/).waitFor()
+        await otherInput.fill(`${title}第二季加一集`)
+        await otherInput.press('Enter')
+        await button(otherHelper, '确认修改').click()
+        await button(otherHelper, '撤销记集').waitFor()
+        const expected = { [seasonId]: ['done', 12], [second.id]: ['watching', 1] }
+        assert.deepEqual(await inspect(), expected)
+        await button(helper,'撤销记集').click()
+        await helper.getByText('联动的下一季已变化，请到详情核对。',{exact:true}).waitFor()
+        assert.deepEqual(await inspect(), expected)
         assert.deepEqual(otherErrors, [])
       } finally { await another.close() }
       assert.deepEqual(errors, [])
@@ -372,25 +606,7 @@ try {
   })
 
   await check('AI 基础设置：发现切换模型、流式反馈、停止后编辑及仅规则模式', async () => {
-    const modelRequests = []
-    const localModel = createServer(async (req, res) => {
-      if (req.url === '/v1/models') return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ data: [{ id: '本地小模型甲' }, { id: '本地小模型乙' }] }))
-      if (req.url !== '/v1/chat/completions') return res.writeHead(404).end()
-      const chunks = []
-      for await (const bytes of req) chunks.push(bytes)
-      const body = JSON.parse(Buffer.concat(chunks).toString())
-      modelRequests.push(body)
-      const raw = JSON.stringify({ kind: 'answer', args: { message: body.messages[1].content.includes('这是连接测试')
-        ? '番账模型连接成功' : '我可以帮你查葬送的芙莉莲。', sources: null } })
-      res.writeHead(200, { 'Content-Type': 'text/event-stream' })
-      res.write('data: ' + JSON.stringify({ choices: [{ delta: { content: raw.slice(0, 22), reasoning_content: '内部草稿不应出现' } }] }) + '\n\n')
-      const timer = setTimeout(() => res.end('data: ' + JSON.stringify({ choices: [{ delta: { content: raw.slice(22) }, finish_reason: 'stop' }] }) + '\n\ndata: [DONE]\n\n'),
-        body.messages[1].content.includes('停止测试') ? 5000 : 350)
-      res.on('close', () => clearTimeout(timer))
-    })
-    localModel.listen(0, '127.0.0.1')
-    await once(localModel, 'listening')
-    const service = `http://127.0.0.1:${localModel.address().port}/v1`
+    modelRequests.length = 0
     let page
     try {
       const opened = await newPage({ viewport: { width: 320, height: 700 }, serviceWorkers: 'block' })
@@ -410,7 +626,7 @@ try {
       await settings.getByText(/已保存到当前浏览器/).waitFor()
       assert.ok(await settings.evaluate(el => el.scrollWidth <= el.clientWidth))
       await button(settings, '关闭设置').click()
-      await openAI()
+      await helper.waitFor()
       await helper.getByText('本地小模型乙', { exact: true }).waitFor()
       const input = helper.getByRole('textbox', { name: '发给番账 AI 助手' })
       const stoppedText = '停止测试：我想知道有无葬送的芙莉莲'
@@ -429,7 +645,7 @@ try {
       await settings.getByLabel('使用方式').selectOption('off')
       await button(settings, '保存 AI 设置').click()
       await button(settings, '关闭设置').click()
-      await openAI()
+      await helper.waitFor()
       const calls = modelRequests.length
       await input.fill('搜葬送的芙莉莲')
       await input.press('Enter')
@@ -438,7 +654,6 @@ try {
       assert.deepEqual(opened.errors, [])
     } finally {
       await page?.context().close()
-      await new Promise(resolve => localModel.close(resolve))
     }
   })
 
@@ -458,6 +673,7 @@ try {
         return route.fulfill({ json: { ok: true, model: '云端验收模型', next: { kind: 'answer', args: { message: '这是云端测试回答。', sources: null } }, usage: { input: 900, output: 28, cached: 768 } } })
       })
       const settings = await openSettings(page, 'AI 助手')
+      await allowTwoMockCalls(settings)
       await settings.getByRole('option', { name: '云端模型 · 云端验收模型' }).waitFor({ state: 'attached' })
       await settings.getByLabel('使用方式').selectOption('cloud')
       await settings.getByRole('note').getByText(/请求文字会发给所选服务商/).waitFor()
@@ -684,6 +900,9 @@ try {
         return route.fulfill({ json: { ok: true, next } })
       })
       await button(page, 'AI 助手').click()
+      await helper.getByRole('heading', { name: '上次记到' }).waitFor()
+      assert.doesNotMatch(await helper.innerText(), /积压|待看 \d+ 集|追平|落后/)
+      await button(helper, '对话').click()
       const examples = helper.locator('.assistant-examples button')
       const first = await examples.allTextContents()
       await button(helper, '换一组').click()
@@ -693,9 +912,10 @@ try {
       await examples.nth(1).click()
       assert.equal(await input.inputValue(), second[1])
       assert.equal(modelCalls, 0)
-      await helper.getByText('追番简报', { exact: true }).click()
-      for (const name of ['最近操作', '可以接着追', '追更提醒']) await helper.getByRole('heading', { name, exact: true }).waitFor()
-      assert.ok(await helper.evaluate(el => [...el.querySelectorAll('.assistant-intro,.assistant-brief,.assistant-content')].every(node => node.scrollWidth <= node.clientWidth + 1)))
+      await button(helper, '总览').click()
+      await helper.getByRole('heading', { name:'随便看看' }).waitFor()
+      assert.equal(await input.inputValue(),second[1])
+      assert.ok(await helper.evaluate(el => [...el.querySelectorAll('.assistant-intro,.ai-overview,.assistant-content')].every(node => node.scrollWidth <= node.clientWidth + 1)))
       if (process.env.ANIME_LOG_AI_UI_ARTIFACTS) {
         const directory = process.env.ANIME_LOG_AI_UI_ARTIFACTS
         await fs.mkdir(directory, { recursive: true })
@@ -1056,6 +1276,11 @@ try {
       }
       await button(page, 'AI 助手').click()
       await helper.getByText('云端 · 新版验收模型').waitFor()
+      await button(helper, '关闭 AI 助手').click()
+      const costSettings = await openSettings(page, 'AI 助手')
+      await allowTwoMockCalls(costSettings)
+      await button(costSettings, '关闭设置').click()
+      await button(page, 'AI 助手').click()
       await send(original)
       await helper.getByRole('status').filter({ hasText: '正在查询 Bangumi 目录 · 测试动画' }).waitFor()
       research.resolve()
@@ -1185,7 +1410,8 @@ try {
       const other = await newPage({}, context)
       const calendar = other.page
       await calendar.clock.setFixedTime(fixed)
-      await button(calendar, '我的周历').click()
+      await destination(calendar, '日程').click()
+      await weeklyPanel(calendar, 'r7-recommendations')
       await button(calendar, '管理计划').click()
       const plan = calendar.getByRole('dialog', { name: /月补番计划/ })
       await plan.getByText(titles[1], { exact: false }).waitFor()
@@ -1201,6 +1427,7 @@ try {
       assert.equal(await helper.locator('.assistant-key-result strong').textContent(), titles[1])
       assert.equal(await helper.getByText(/第 7 集 · 已更新 · B 站国创/).isVisible(), false)
       await helper.getByText(/当天追更与排期/).click()
+      if (process.env.ANIME_LOG_AI_UI_ARTIFACTS) console.log('安排排期诊断：',await helper.locator('.assistant-arrangement details').first().evaluate(el=>[el.open,el.outerHTML.slice(0,400),el.getBoundingClientRect().toJSON()]))
       await helper.getByText(/第 7 集 · 已更新 · B 站国创/).waitFor()
       await helper.getByText(/当天追更与排期/).click()
       await helper.getByText(/缺少可核实的分集时长/).waitFor()
@@ -1223,11 +1450,15 @@ try {
       assert.equal(await helper.evaluate(el => el.scrollWidth <= el.clientWidth), true)
       await button(helper, '关闭 AI 助手').click()
       await button(page, 'AI 助手').click()
-      await helper.getByText('追番简报', { exact: true }).click()
-      const reminders = helper.getByRole('checkbox', { name: '显示改期和积压提醒' })
+      await button(helper, '总览').click()
+      await button(helper, 'AI 模型设置').click()
+      const prefs = page.getByRole('dialog',{name:'设置',exact:true})
+      await prefs.getByText(/订阅管理与消息中心/).click()
+      const reminders = prefs.getByRole('checkbox', { name: '显示播出变动' })
       await reminders.check()
-      await helper.getByText(/番库已播与观看进度相差 6 集/).first().waitFor()
-      await reminders.uncheck()
+      await button(prefs, '关闭设置').click()
+      await helper.getByRole('heading', {name:'上次记到'}).waitFor()
+      assert.doesNotMatch(await helper.innerText(), /积压|进度相差|待看 6 集/)
       await input.fill(`把${titles[0]}加入本月计划`)
       await input.press('Enter')
       await helper.getByRole('heading', { name: '加入 2026 年 12 月 补番计划' }).waitFor()
@@ -1306,7 +1537,7 @@ try {
     const steps = []
     try {
       await restore(page, data)
-      await tab(page, '全库').click()
+      await chooseFilters(page, { status: '全库' })
       await listRow(page).waitFor()
       await page.route('**/api/assistant/step', route => {
         const body = route.request().postDataJSON()
@@ -1338,21 +1569,21 @@ try {
     } finally { await page.context().close() }
   })
 
-  if (process.env.ANIME_LOG_AI_MODEL) await check('AI 助手：真实本地模型通过应用端点解释自然语句', async () => {
+  await check('AI 助手：隔离模型替身通过真实应用端点解释自然语句', async () => {
     const probe = (route) => fetch(`${base}/api/assistant/${route}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
     const models = await probe('models')
     assert.equal(models.status, 200)
-    assert.ok((await models.json()).models.includes(process.env.ANIME_LOG_AI_MODEL))
+    assert.ok((await models.json()).models.includes(fakeModel))
     const checked = await probe('test')
     const checkResult = await checked.json()
     assert.equal(checked.status, 200, JSON.stringify(checkResult))
-    assert.equal(checkResult.model, process.env.ANIME_LOG_AI_MODEL)
+    assert.equal(checkResult.model, fakeModel)
     assert.equal(checkResult.streamed, true)
     const response = await fetch(`${base}/api/assistant/interpret`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text: '我的番库里有没有葬送的芙莉莲这部动画？', contract: 2, actions: ['search', 'progress', 'schedule', 'setSchedule', 'recommend', 'unknown'] }) })
     const body = await response.json()
     assert.equal(response.status, 200, JSON.stringify(body))
-    assert.equal(body.model, process.env.ANIME_LOG_AI_MODEL)
+    assert.equal(body.model, fakeModel)
     assert.equal(body.intent.kind, 'search')
     assert.equal(body.contract, 2)
     assert.equal(body.intent.args.title, '葬送的芙莉莲')
@@ -1395,7 +1626,7 @@ try {
     ] } }))
     try {
       await restore(page, data)
-      await button(page, '我的周历').click()
+      await destination(page, '日程').click()
       await selected.getByText(extra, { exact: false }).waitFor()
       await selected.getByText('第 6 集', { exact: true }).waitFor()
       assert.equal(await selected.locator('.weekly-card').count(), 3, '同季的两次更新保留，Bangumi 同日提示合并，想看 OVA 保留')
@@ -1434,7 +1665,7 @@ try {
       await jumpToPending(new RegExp(manual))
       assert.equal(await days.nth(manualDay - 1).getAttribute('aria-pressed'), 'true')
       await page.reload()
-      await button(page, '我的周历').click()
+      await destination(page, '日程').click()
       await button(weekly, '手动选择').click()
       await selected.getByText(extra, { exact: false }).waitFor()
       assert.equal(await selected.locator('.weekly-card').count(), 1)
@@ -1443,7 +1674,10 @@ try {
       await selected.getByText('待看 3 集', { exact: true }).first().waitFor()
       await page.getByRole('button', { name: '番账', exact: true }).click()
       await page.locator('.library-pane').getByRole('button', { name: '记录一集，当前 2' }).waitFor()
+      await page.locator('.toast-target').filter({ hasText: saga }).waitFor()
       await button(page, '撤销').click()
+      const original = page.locator('.library-pane [data-pick-row="' + seasonId + '"]')
+      await button(original, '记录一集，当前 1').waitFor()
       assert.deepEqual(errors, [])
     } finally { await page.context().close() }
   })
@@ -1476,14 +1710,15 @@ try {
     ] } }) : route.fulfill({ status: 404, json: { ok: false } }))
     try {
       await restore(page, data)
-      await button(page, '我的周历').tap()
-      await weekly.getByText('当前番账服务还没有 B 站排期接口', { exact: true }).waitFor()
+      await destination(page, '日程').tap()
+      await sourceIssue(weekly, '当前番账服务还没有 B 站排期接口')
       online = true
       await button(weekly, '重试').tap()
       await selected.getByText(title, { exact: true }).waitFor()
       await page.waitForFunction(() => document.querySelector('.weekly-agenda .weekly-cover img')?.naturalWidth > 0)
       assert.equal(await selected.locator('.weekly-cover img').getAttribute('src'), coverRequest)
-      await weekly.getByText('暂时读不到 Bangumi 排期', { exact: true }).waitFor()
+      await sourceIssue(weekly, '暂时读不到 Bangumi 排期')
+      await weeklyPanel(page, 'r7-recommendations', 'tap')
       const firstScreen = await page.evaluate(() => ['#watch-title', '.watch-header .watch-primary', '.watch-pick-selected', '.weekly-days', '.weekly-agenda .weekly-card']
         .every((selector) => {
           const bounds = document.querySelector(selector)?.getBoundingClientRect()
@@ -1493,6 +1728,7 @@ try {
       const plus = await selected.getByRole('button', { name: /记录一集/ }).boundingBox()
       assert.ok(plus.width >= 44 && plus.height >= 44)
       await button(weekly, '平台排期').tap()
+      await weeklyPanel(page, 'r7-week-settings', 'tap')
       await weekly.getByRole('group', { name: '排期来源' }).getByRole('button', { name: 'B 站国创', exact: true }).tap()
       const days = weekly.locator('.weekly-day')
       await days.nth(weekday === 7 ? 5 : weekday).tap()
@@ -1505,8 +1741,8 @@ try {
       await button(selected, '回今天').tap()
       online = false
       await page.reload()
-      await button(page, '我的周历').tap()
-      await weekly.getByText('B 站国创排期使用上次记录', { exact: true }).waitFor()
+      await destination(page, '日程').tap()
+      await sourceIssue(weekly, 'B 站国创排期使用上次记录')
       await selected.getByText(title, { exact: true }).waitFor()
       await selected.getByRole('button', { name: new RegExp(`^${title}$`) }).tap()
       const details = weekly.getByRole('dialog', { name: title })
@@ -1550,7 +1786,7 @@ try {
     })
     try {
       await restore(page, { ...snapshot, works, seasons })
-      await button(page, '我的周历').click()
+      await destination(page, '日程').click()
       await agenda.getByText('周期参考', { exact: true }).waitFor()
       assert.equal(await agenda.getByRole('button', { name: /记录一集/ }).count(), 0)
       await weekly.getByRole('button', { name: /本周无日期/ }).click()
@@ -1568,6 +1804,7 @@ try {
       await button(agenda, '回今天').click()
       await agenda.getByRole('heading', { name: '周期参考', exact: true }).waitFor()
       await button(weekly, '平台排期').click()
+      await weeklyPanel(page, 'r7-week-settings')
       await button(weekly.getByRole('group', { name: '排期来源' }), '优酷').click()
       await agenda.getByText('已更至第 22 集', { exact: true }).waitFor()
       assert.equal(await agenda.locator('.weekly-event-time').count(), 0)
@@ -1604,7 +1841,7 @@ try {
     ] } }))
     try {
       await restore(page, data)
-      await button(page, '我的周历').click()
+      await destination(page, '日程').click()
       await pick('本期热门').getByText(hotTitle, { exact: true }).waitFor()
       await pick('本期热门').getByText('5,300 人在看 · Bangumi', { exact: true }).waitFor()
       await pick('本期热门').getByText(/更新$/).waitFor()
@@ -1630,7 +1867,7 @@ try {
       await button(page.locator('dialog.collect-preview'), '取消').click()
       await page.locator('dialog.collect-preview').waitFor({ state: 'hidden' })
       await page.reload()
-      await button(page, '我的周历').click()
+      await destination(page, '日程').click()
       await pick('本月计划').getByText(wish, { exact: true }).waitFor()
       await button(planner, '抽一张').click()
       await button(draw, '开始下一轮').waitFor()
@@ -1648,7 +1885,8 @@ try {
     ] }
     try {
       await restore(page, data)
-      await button(page, '我的周历').tap()
+      await destination(page, '日程').tap()
+      await weeklyPanel(page, 'r7-recommendations', 'tap')
       await button(page, '抽一张').tap()
       const draw = page.getByRole('dialog', { name: '今晚抽一张' })
       await draw.getByRole('checkbox', { name: /第 1 季/ }).check()
@@ -1680,7 +1918,8 @@ try {
       assert.match(await revealed().textContent(), /年末番外 OVA/)
       await button(draw, '关闭抽卡').tap()
       await page.reload()
-      await button(page, '我的周历').tap()
+      await destination(page, '日程').tap()
+      await weeklyPanel(page, 'r7-recommendations', 'tap')
       await button(page, '抽一张').tap()
       await button(draw, '查看已选 3').waitFor()
       await button(draw, '开始下一轮').waitFor()
@@ -1693,7 +1932,7 @@ try {
 
   await check('搜索换词、清空和熔断重试', async () => {
     const { page, errors } = await newPage()
-    const search = page.locator('.search')
+    const search = page.getByRole('textbox', { name: '搜索番库与来源' })
     let fail = false
     await page.route(/\/api\/bili\/search\?/, async (route) => {
       const q = new URL(route.request().url()).searchParams.get('kw')
@@ -1704,6 +1943,7 @@ try {
       await route.fulfill({ json: fail ? { ok: false, error: '测试源不可用' } : { ok: true, items: [item] } }).catch(() => {})
     })
     try {
+      await quickSearch(page)
       await search.fill('旧番测试')
       await page.locator('.cand-title').filter({ hasText: '旧番测试' }).waitFor()
       const sent = page.waitForRequest((req) => req.url().includes('/api/bili/search?') && new URL(req.url()).searchParams.get('kw') === '慢速新番')
@@ -1732,7 +1972,7 @@ try {
     const { page, errors } = await newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
     const keyword = '取消预览用例'
     const titles = [`${keyword}甲`, `${keyword}乙`]
-    const search = page.locator('.search')
+    const search = page.getByRole('textbox', { name: '搜索番库与来源' })
     const preview = page.locator('dialog.collect-preview')
     const candidate = (title) => page.locator('.suggest .cand-main').filter({ hasText: title })
     await page.route(/\/api\/bili\/search\?/, (route) => route.fulfill({ json: {
@@ -1742,6 +1982,7 @@ try {
         : [],
     } }))
     try {
+      await quickSearch(page, 'tap')
       await search.fill(keyword)
       await candidate(titles[1]).waitFor()
       await candidate(titles[0]).tap()
@@ -1794,7 +2035,7 @@ try {
       }
     }))
     try {
-      await page.locator('.search').fill(sameName)
+      await (await quickSearch(page)).fill(sameName)
       const film = page.locator('.cand-main').filter({ hasText: '2024' })
       const series = page.locator('.cand-main').filter({ hasText: '1998' })
       await film.waitFor()
@@ -1811,17 +2052,22 @@ try {
       await page.getByText(`已加入「想看」· ${sameName}`, { exact: true }).waitFor()
       const [savedTV] = await seasons()
       assert.deepEqual([savedTV.sourceId, savedTV.totalEps, savedTV.episodes ?? []], [910002, null, []])
-      await page.locator('.search').fill(sameName)
+      await (await quickSearch(page)).fill(sameName)
       await film.tap()
       const confirm = button(preview, '确认收录')
       await preview.getByText('电影版', { exact: false }).waitFor()
       await confirm.evaluate((node) => { node.click(); node.click() })
+      // 快搜保留同名候选。等真正写完、两版各自显示在库，再按成功提示回「想看」。
+      await preview.waitFor({ state: 'hidden' })
+      await film.getByText('已在库', { exact: true }).waitFor()
+      await series.getByText('已在库', { exact: true }).waitFor()
+      await button(page, '去想看').tap()
       await film.waitFor({ state: 'hidden' })
+      await button(page, '筛选和排序').getByText('想看', { exact: true }).waitFor()
       assert.equal(details, 1)
       assert.deepEqual((await seasons()).map((s) => s.sourceId).sort(), [910002, 910003])
 
-      await tab(page, '想看').tap()
-      await button(page.locator('.listtools'), '电影 / 剧场版').tap()
+      await chooseFilters(page, { status: '想看', type: '电影 / 剧场版' }, 'tap')
       assert.equal(await listRow(page, sameName).count(), 1)
       await listRow(page, sameName).filter({ hasText: '电影 / 剧场版' }).tap()
       const card = page.locator('.season-data-card')
@@ -1847,31 +2093,33 @@ try {
       await button(page, '导入 1 部').tap()
       await page.getByText('导入完成 · 1 部作品 / 1 条记录', { exact: true }).waitFor()
       assert.deepEqual((await seasons()).map((s) => s.sourceId).sort(), [910002, 910003, 910004])
-      await page.locator('.search').fill(theatrical.title)
+      await (await quickSearch(page)).fill(theatrical.title)
       const theatricalCard = page.locator('.cand-main').filter({ hasText: theatrical.title })
       await theatricalCard.waitFor()
       assert.equal(await theatricalCard.locator('.search-type').innerText(), '剧场版')
       await theatricalCard.tap()
       assert.equal(await preview.locator('.collect-option.chosen .search-type').innerText(), '剧场版')
       await button(preview, '取消').tap()
-      await page.locator('.search').fill(comic.title)
+      await (await quickSearch(page)).fill(comic.title)
       const comicCard = page.locator('.cand-main').filter({ hasText: comic.title })
       assert.equal(await comicCard.locator('.search-type').innerText(), '漫剧')
       await comicCard.tap()
       assert.equal(await preview.locator('.search-type').innerText(), '漫剧')
       await button(preview, '确认收录').tap()
       await page.getByText(`已加入「想看」· ${comic.title}`, { exact: true }).waitFor()
-      await button(page.locator('.listtools'), '漫剧 / 动态漫画').tap()
+      await destination(page, '作品库').tap()
+      await chooseFilters(page, { type: '漫剧 / 动态漫画' }, 'tap')
       await listRow(page, comic.title).waitFor()
       assert.equal(await listRow(page, sameName).count(), 0)
-      await page.locator('.search').fill(unknown.title)
+      await (await quickSearch(page)).fill(unknown.title)
       const otherCard = page.locator('.cand-main').filter({ hasText: unknown.title })
       assert.equal(await otherCard.locator('.search-type').innerText(), unknown.sourceTypeLabel)
       await otherCard.tap()
       assert.equal(await preview.locator('.search-type').innerText(), unknown.sourceTypeLabel)
       await button(preview, '确认收录').tap()
       await page.getByText(`已加入「想看」· ${unknown.title}`, { exact: true }).waitFor()
-      await button(page.locator('.listtools'), '其他').tap()
+      await destination(page, '作品库').tap()
+      await chooseFilters(page, { type: '其他' }, 'tap')
       const otherRow = listRow(page, unknown.title)
       await otherRow.waitFor()
       assert.equal(await listRow(page, comic.title).count(), 0)
@@ -1910,7 +2158,7 @@ try {
     const preview = page.locator('dialog.collect-preview')
     const compared = page.locator('.suggest button').filter({ hasText: '比较来源' })
     try {
-      await page.locator('.search').fill(name)
+      await (await quickSearch(page)).fill(name)
       await page.locator('.cand-title').getByText(name, { exact: true }).first().waitFor()
       assert.equal(await compared.count(), 0)
       await compared.nth(1).waitFor()
@@ -1934,7 +2182,7 @@ try {
       assert.equal(details, 2)
       await button(preview, '确认收录').tap()
       await page.getByText(`已加入「想看」· ${name}`, { exact: true }).waitFor()
-      await page.locator('.search').fill(name)
+      await (await quickSearch(page)).fill(name)
       const saved = compared.filter({ hasText: '已收录其中一源' })
       await saved.tap()
       await bgmOption.getByText('已在库', { exact: false }).waitFor()
@@ -1969,7 +2217,7 @@ try {
         episodes: summary ? [] : [{ no: 1, title: '石村' }, { no: 288, title: '官方分集' }] } })
     })
     try {
-      await page.locator('.search').fill(name)
+      await (await quickSearch(page)).fill(name)
       const retry = button(page, '立即重试 腾讯视频')
       await retry.waitFor()
       await page.locator('.cand-main').filter({ hasText: 'Bangumi' }).waitFor()
@@ -1985,7 +2233,7 @@ try {
       await preview.getByText('第 288 集 · 官方分集', { exact: false }).waitFor()
       await button(preview, '确认收录').click()
       await page.getByText(`已加入「想看」· ${name}`, { exact: true }).waitFor()
-      await page.locator('.search').fill(name)
+      await (await quickSearch(page)).fill(name)
       await tencent.getByText('已在库', { exact: true }).waitFor()
       assert.deepEqual(errors, [])
     } finally { await page.context().close() }
@@ -2012,7 +2260,7 @@ try {
       await page.route(/\/api\/img\?/, (route) => route.fulfill({ status: 502 }))
       await page.route('https://lain.bgm.tv/**', (route) => route.request().url() === https
         ? route.fulfill({ contentType: 'image/png', body: image }) : route.fulfill({ status: 404 }))
-      await page.locator('.search').fill('封面检查')
+      await (await quickSearch(page)).fill('封面检查')
       const loaded = page.locator(`.cand-cover img[src="${https}"]`)
       await loaded.waitFor()
       await page.waitForFunction((src) => document.querySelector(`.cand-cover img[src="${src}"]`)?.naturalWidth > 0, https)
@@ -2057,7 +2305,7 @@ try {
       await button(page, '更多操作').click()
       await button(page, '删除这一季').click()
       await button(page.locator('.del-confirm'), '删除这一季').click()
-      await tab(page, '全库').click()
+      await chooseFilters(page, { status: '全库' })
       await page.locator('.libhead-trash').click()
       await button(page.locator('.trash-sheet'), '恢复').click()
       await page.keyboard.press('Escape')
@@ -2070,14 +2318,16 @@ try {
     const { page, errors } = await newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
     try {
       await restore(page)
-      const theme = page.locator('.theme-btn')
+      const panel = await filters(page, 'tap')
+      const theme = panel.getByRole('button', { name: /^主题：/ })
       const before = await theme.getAttribute('aria-label')
       await theme.tap()
       assert.notEqual(await theme.getAttribute('aria-label'), before)
+      await button(panel, '关闭筛选').tap()
       await button(page, '切换到封面墙').tap()
       await page.locator('.wall').waitFor()
       await button(page, '切换到列表').tap()
-      await page.locator('.search').fill(importTitle)
+      await (await quickSearch(page, 'tap')).fill(importTitle)
       await page.locator('.cand-title').filter({ hasText: importTitle }).first().waitFor()
       await button(page, '清空').tap()
       await page.locator('.cand-title').waitFor({ state: 'hidden' })
@@ -2099,7 +2349,7 @@ try {
       await changedRow.getByText('/12', { exact: true }).waitFor()
       await button(page.locator('.pickbar'), '状态').tap()
       await button(page.locator('.batch-pop'), '想看').tap()
-      await tab(page, '想看').tap()
+      await chooseFilters(page, { status: '想看' }, 'tap')
       await listRow(page, importTitle).waitFor()
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
       await openSettings(page, '数据')
@@ -2179,9 +2429,16 @@ try {
     server.kill()
     await exited
   }
+  if (localModel.listening) {
+    localModel.closeAllConnections()
+    await new Promise(resolve => localModel.close(resolve))
+  }
   const resolved = await fs.realpath(cwd)
   if (path.dirname(resolved) === temp && path.basename(resolved).startsWith('anime-log-release-')) {
     await fs.rm(resolved, { recursive: true, force: true })
   }
 }
+console.log('合计：通过', passed, '失败', failed, '非预期请求被阻止', blocked.length)
+assert.deepEqual(blocked, [], '检测到非预期请求（已阻止）')
+assert.ok(passed + failed > 0, '未匹配发版检查')
 process.exitCode = Number(failed > 0)

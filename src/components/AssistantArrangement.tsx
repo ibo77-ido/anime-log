@@ -29,8 +29,6 @@ export default function AssistantArrangement({ arrangement, onOpenWork, onOpenCa
   const allocated = args.minutes && estimatedMinutes ? allocateViewingTime(candidates, args.minutes, estimatedMinutes) : []
   const day = schedule.entries[0]
   const incomplete = schedule.sources.some(source => !source.available || source.partial || source.stale)
-  const minutesForPlan = estimatedMinutes === null ? 0 : candidates.filter(candidate => candidate.inPlan && !candidate.movie)
-    .reduce((total, candidate) => total + candidate.pending * estimatedMinutes, 0)
   const chosen = candidates.filter(candidate => selected.includes(candidate.id) && !candidate.inPlan)
 
   function preview() {
@@ -70,7 +68,6 @@ export default function AssistantArrangement({ arrangement, onOpenWork, onOpenCa
           onChange={event => { setEstimate(event.target.value); setEstimatedMinutes(null) }} />
         <button type="submit" className="data-btn" disabled={!estimate}>按估算安排</button>
       </form>
-      {minutesForPlan > args.minutes && <p className="assistant-muted">按你的估算，本月计划里的已播待看集数超出这次预算。</p>}
     </div> : args.minutes && candidates.length > 0 ? <p className="assistant-muted">目前只有时长未知的正片候选，无法按分钟安排。</p> : null}
     {candidates.length > 0 && <>
       <h4>{allocated.length > 1 ? '具体怎么排' : '可选季度'}</h4>

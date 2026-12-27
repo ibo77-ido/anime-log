@@ -137,6 +137,7 @@ async function post(path: string, body: unknown): Promise<any> {
 }
 
 export interface PullResult {
+  snapshotVersion?: number
   pulled: boolean
   merge: MergeResult | null
   at: number | null
@@ -182,7 +183,7 @@ async function doPull(key: string, opts: PullOptions, generation: number): Promi
     const rev = Number(json.rev) || 0
     if (!json.data) {
       lastRev = rev
-      return { pulled: false, merge: null, at: json.at ?? null, rev }
+      return { pulled: false, merge: null, at: json.at ?? null, rev, snapshotVersion: json.snapshotVersion }
     }
 
     /*
@@ -196,7 +197,7 @@ async function doPull(key: string, opts: PullOptions, generation: number): Promi
       checkKey(key, generation)
       lastRev = rev
       if (!mergedEmpty(merge) && json.at) writeLastSync(json.at)
-      return { pulled: true, merge, at: json.at ?? null, rev }
+      return { pulled: true, merge, at: json.at ?? null, rev, snapshotVersion: json.snapshotVersion }
     } finally {
       applying = false
     }
@@ -267,6 +268,7 @@ async function doPush(key: string, full: boolean, generation: number) {
         return { merge: pulled.merge, at: pulled.at ?? readLastSync() ?? Date.now() }
       }
       try {
+        if (snapshot.journal && pulled.snapshotVersion !== 2) throw new Error('请先升级本地同步服务，以免新版个人记录丢失')
         const json = await post('/api/sync/push', { key, data: snapshot, baseRev, since: 0 })
         checkKey(key, generation)
         const at = json.at ?? Date.now()
@@ -301,8 +303,8 @@ export async function syncSignature(): Promise<string> {
   return signatureOf(await buildSnapshot())
 }
 
-function signatureOf({ works, seasons, logs, graves }: Snapshot): string {
-  const content = JSON.stringify([works, seasons, logs, graves])
+function signatureOf({ works, seasons, logs, graves, mediaShelf = [], journal }: Snapshot): string {
+  const content = JSON.stringify([works, seasons, logs, graves, mediaShelf, journal])
   return `${content.length}/${hashString(content)}`
 }
 

@@ -1,3 +1,4 @@
+import AskAssistant from '@/components/AskAssistant'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { db } from '@/db'
@@ -259,7 +260,7 @@ export default function DoctorSheet({ onClose, onToast, onLocate, requestedIssue
         {requestedNote && <p role="status" className="merge-confirm-hint">{requestedNote}</p>}
         {requestedIssue && !requestedHandled.current && <p role="status" className="merge-confirm-hint">正在核对所选体检项…</p>}
         <div className="trash-head">
-          <h3>数据体检</h3>
+          <h3>数据体检</h3><AskAssistant modal scope={{kind:'native',label:'数据体检',ids:seasons.map(s => s.id)}} />
           <button className="merge-close" onClick={onClose} aria-label="关闭">×</button>
         </div>
         <p className="merge-confirm-hint">

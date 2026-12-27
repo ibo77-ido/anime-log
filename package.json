@@ -1,7 +1,7 @@
 {
   "name": "anime-log",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0-rc.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,8 +9,10 @@
     "server": "node server/index.mjs",
     "prod": "npm run dist --prefix desktop/windows",
     "build": "tsc --noEmit && vite build",
+    "build:media-pwa": "vite build --mode mobile-pwa --outDir logs/media-lab/pwa",
+    "verify:media": "npm run build && npm run build:media-pwa && node scripts/verify-media.mjs && node scripts/media-lab/check-pwa-cold.mjs",
     "preview": "vite preview",
-    "test": "vitest run && node --test server/assistant.test.mjs server/assistant-cloud-settings.test.mjs server/assistant-research.test.mjs server/bili-timeline.test.mjs server/domestic-schedule.test.mjs server/peer.test.mjs server/peer-tunnel.test.mjs server/bgm-search.test.mjs server/bili-search.test.mjs server/external.test.mjs server/media-type.test.mjs server/youku.test.mjs"
+    "test": "vitest run && node --test server/assistant.test.mjs server/assistant-cloud-settings.test.mjs server/assistant-research.test.mjs server/bili-timeline.test.mjs server/bili-episodes.test.mjs server/domestic-schedule.test.mjs server/peer.test.mjs server/peer-tunnel.test.mjs server/bgm-search.test.mjs server/bili-search.test.mjs server/external.test.mjs server/media-type.test.mjs server/youku.test.mjs server/media-discovery.test.mjs server/media-screen-identity.test.mjs server/media-wiki-year.test.mjs server/sync-snapshot.test.mjs scripts/media-lab/lab.test.mjs scripts/media-lab/candidate-identity.test.mjs scripts/media-lab/identity-review.test.mjs scripts/media-lab/build-candidate-pools.test.mjs scripts/media-lab/failover.test.mjs scripts/media-lab/availability.test.mjs scripts/media-lab/link-audit.test.mjs scripts/media-lab/android-check.test.mjs scripts/media-lab/usability.test.mjs scripts/launch-menu.test.mjs"
   },
   "dependencies": {
     "dexie": "^4.0.11",

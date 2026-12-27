@@ -7,6 +7,8 @@ import type { BiliItem, SeasonRow } from '@/types'
 import type { ImportRow } from '@/lib/importer'
 
 export type ActionContext = {
+  scoped?: boolean
+  workCount?: number
   rows: SeasonRow[]
   text: string
   origin: 'rule' | 'model' | 'dialogue'

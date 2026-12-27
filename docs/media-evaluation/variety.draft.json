@@ -1,0 +1,292 @@
+[
+  {
+    "id": "var001",
+    "kind": "综艺",
+    "query": "非常6+1",
+    "target": "非常6+1 · 2003 年首播 · 中国大陆 · 央视平民选秀",
+    "expected": [
+      "wikidata:item:Q16078184"
+    ],
+    "evidence": "https://tv.cctv.com/lm/feichang6j1/ （央视栏目简介明确写出 2003-10-28 开播及平民选秀定位） ; https://zh.wikipedia.org/w/index.php?oldid=86551823 （导语：2003 年开播） ; https://www.wikidata.org/wiki/Q16078184 （zhwiki=非常6+1）"
+  },
+  {
+    "id": "var002",
+    "kind": "综艺",
+    "query": "央视星光大道",
+    "target": "星光大道 · 2004 年首播 · 中国大陆 · 央视大众选秀",
+    "expected": [
+      "wikidata:item:Q1765016"
+    ],
+    "evidence": "https://tv.cctv.com/lm/xgdd/ （央视 CCTV-3 栏目页，百姓舞台；不指其他地区同名节目） ; https://zh.wikipedia.org/w/index.php?oldid=86086050 （导语及信息框：2004 年开播） ; https://www.wikidata.org/wiki/Q1765016 （zhwiki=星光大道 (央视节目)）"
+  },
+  {
+    "id": "var003",
+    "kind": "综艺",
+    "query": "开门大吉",
+    "target": "开门大吉 · 2013 年首播 · 中国大陆 · 央视音乐游戏",
+    "expected": [
+      "wikidata:item:Q17025130"
+    ],
+    "evidence": "https://tv.cctv.com/lm/kmdj/ ; https://1118.cctv.com/20121228/119290.shtml （央视 2012-12-28 的新栏目预告指向 2013 年元旦；发稿年不是开播年） ; https://zh.wikipedia.org/w/index.php?oldid=94161503 （导语：2013 年元旦首播） ; https://www.wikidata.org/wiki/Q17025130 （zhwiki=开门大吉）"
+  },
+  {
+    "id": "var004",
+    "kind": "综艺",
+    "query": "中国好歌曲",
+    "target": "中国好歌曲 · 2014 年首播 · 中国大陆 · 央视原创音乐竞演",
+    "expected": [
+      "wikidata:item:Q15648121"
+    ],
+    "evidence": "https://tv.cctv.com/lm/zghgq/ （央视 CCTV-3 节目官网，核栏目名和频道） ; https://zh.wikipedia.org/w/index.php?oldid=91449975 （信息框：2014 年首播） ; https://www.wikidata.org/wiki/Q15648121 （zhwiki=中国好歌曲）"
+  },
+  {
+    "id": "var005",
+    "kind": "综艺",
+    "query": "中国诗词大会",
+    "target": "中国诗词大会 · 2016 年首播 · 中国大陆 · 央视诗词竞赛",
+    "expected": [
+      "wikidata:item:Q28871058"
+    ],
+    "evidence": "https://kejiao.cctv.com/special/zgscdh/index.shtml （央视节目专题，含 20160318 期；期次只作播出佐证） ; https://zh.wikipedia.org/w/index.php?oldid=92186444 （信息框：第一季始于 2016 年） ; https://www.wikidata.org/wiki/Q28871058 （zhwiki=中国诗词大会）"
+  },
+  {
+    "id": "var006",
+    "kind": "综艺",
+    "query": "经典咏流传",
+    "target": "经典咏流传 · 2018 年首播 · 中国大陆 · 央视诗词音乐综艺",
+    "expected": [
+      "wikidata:item:Q67934300"
+    ],
+    "evidence": "https://tv.cctv.com/lm/jdylc/ （央视官网标题明确为第一季；以此核节目，不把系列 QID 当季号） ; https://zh.wikipedia.org/w/index.php?oldid=90351765 （信息框：第一季始于 2018 年） ; https://www.wikidata.org/wiki/Q67934300 （zhwiki=经典咏流传）"
+  },
+  {
+    "id": "var007",
+    "kind": "综艺",
+    "query": "密室大逃脱",
+    "target": "密室大逃脫 · 2019 年首播 · 中国大陆 · 芒果TV实景解谜真人秀",
+    "expected": [
+      "wikidata:item:Q65052063"
+    ],
+    "evidence": "https://www.mgtv.com/h/328606.html （芒果TV 2019 年综艺专辑，核节目及年份；不是大神版，不据更新日推断首播或收官） ; https://zh.wikipedia.org/w/index.php?oldid=95229260 （信息框：第一季始于 2019 年） ; https://www.wikidata.org/wiki/Q65052063 （zhwiki=密室大逃脫）"
+  },
+  {
+    "id": "var008",
+    "kind": "综艺",
+    "query": "超级夜总会",
+    "target": "超級夜總會 · 2011 年首播 · 台湾 · 三立外景综艺",
+    "expected": [
+      "wikidata:item:Q15900510"
+    ],
+    "evidence": "https://gba.tavis.tw/52nd/list_tv_103.html （2014 年电视金钟奖「綜藝節目獎」入围：《超級夜總會》） ; https://zh.wikipedia.org/w/index.php?oldid=95994017 （信息框「開始」：2011 年首播） ; https://www.wikidata.org/wiki/Q15900510 （zhwiki=超級夜總會）"
+  },
+  {
+    "id": "var009",
+    "kind": "综艺",
+    "query": "万秀猪王",
+    "target": "萬秀豬王 · 2012 年首播 · 台湾 · 中视综艺",
+    "expected": [
+      "wikidata:item:Q15895092"
+    ],
+    "evidence": "https://gba.tavis.tw/52nd/list_tv_103.html （2014 年电视金钟奖「綜藝節目獎」入围：《萬秀豬王》） ; https://zh.wikipedia.org/w/index.php?oldid=95421924 （导语：2012 年首播） ; https://www.wikidata.org/wiki/Q15895092 （zhwiki=萬秀豬王）"
+  },
+  {
+    "id": "var010",
+    "kind": "综艺",
+    "query": "王子的约会",
+    "target": "王子的約會 · 2012 年首播 · 台湾 · 台视交友综艺",
+    "expected": [
+      "wikidata:item:Q50828092"
+    ],
+    "evidence": "https://gba.tavis.tw/52nd/list_tv_103.html （2014 年电视金钟奖「綜藝節目獎」入围：《王子的約會》） ; https://zh.wikipedia.org/w/index.php?oldid=96198159 （导语：2012 年首播） ; https://www.wikidata.org/wiki/Q50828092 （zhwiki=王子的約會）"
+  },
+  {
+    "id": "var011",
+    "kind": "综艺",
+    "query": "金头脑",
+    "target": "金頭腦 · 2013 年首播 · 台湾 · 超视益智竞赛",
+    "expected": [
+      "wikidata:item:Q15896289"
+    ],
+    "evidence": "https://gba.tavis.tw/52nd/list_tv_102.html （2013 年电视金钟奖「綜藝節目獎」入围：《金頭腦》） ; https://zh.wikipedia.org/w/index.php?oldid=96228038 （信息框及导语：2013 年首播） ; https://www.wikidata.org/wiki/Q15896289 （zhwiki=金頭腦）"
+  },
+  {
+    "id": "var012",
+    "kind": "综艺",
+    "query": "综艺大热门",
+    "target": "綜藝大熱門 · 2013 年首播 · 台湾 · 三立综艺",
+    "expected": [
+      "wikidata:item:Q15895086"
+    ],
+    "evidence": "https://gba.tavis.tw/52nd/list_tv_106.html （2017 年电视金钟奖「綜藝節目獎」入围：《綜藝大熱門》） ; https://zh.wikipedia.org/w/index.php?oldid=95262048 （导语：2013 年首播） ; https://www.wikidata.org/wiki/Q15895086 （zhwiki=綜藝大熱門）"
+  },
+  {
+    "id": "var013",
+    "kind": "综艺",
+    "query": "最强大国民",
+    "target": "最強大國民 · 2014 年首播 · 台湾 · 中视综艺",
+    "expected": [
+      "wikidata:item:Q15927335"
+    ],
+    "evidence": "https://gba.tavis.tw/52nd/list_tv_103.html （2014 年电视金钟奖「綜藝節目獎」入围：《最強大國民》） ; https://zh.wikipedia.org/w/index.php?oldid=91167272 （导语：2014 年首播） ; https://www.wikidata.org/wiki/Q15927335 （zhwiki=最強大國民）"
+  },
+  {
+    "id": "var014",
+    "kind": "综艺",
+    "query": "综艺玩很大",
+    "target": "綜藝玩很大 · 2014 年首播 · 台湾 · 外景实境综艺",
+    "expected": [
+      "wikidata:item:Q17370603"
+    ],
+    "evidence": "https://gba.tavis.tw/52nd/list_tv_106.html （2017 年电视金钟奖「益智及實境節目獎」入围：《綜藝玩很大》） ; https://zh.wikipedia.org/w/index.php?oldid=96165800 （导语，按台视首播而非后续换台：2014 年首播） ; https://www.wikidata.org/wiki/Q17370603 （zhwiki=綜藝玩很大）"
+  },
+  {
+    "id": "var015",
+    "kind": "综艺",
+    "query": "小明星大跟班",
+    "target": "小明星大跟班 · 2016 年首播 · 台湾 · 中天谈话综艺",
+    "expected": [
+      "wikidata:item:Q22099379"
+    ],
+    "evidence": "https://gba.tavis.tw/55th/list/108 （2019 年电视金钟奖「綜藝節目獎」入围：《小明星大跟班》） ; https://zh.wikipedia.org/w/index.php?oldid=93746860 （导语：2016 年首播） ; https://www.wikidata.org/wiki/Q22099379 （zhwiki=小明星大跟班）"
+  },
+  {
+    "id": "var016",
+    "kind": "综艺",
+    "query": "饥饿游戏 台综",
+    "target": "飢餓遊戲 · 2016 年首播 · 台湾 · 中视外景实境节目，非电影",
+    "expected": [
+      "wikidata:item:Q28414178"
+    ],
+    "evidence": "https://gba.tavis.tw/52nd/list_tv_106.html （2017 年电视金钟奖「益智及實境節目獎」入围：《飢餓遊戲》） ; https://zh.wikipedia.org/w/index.php?oldid=96175829 （导语：2016 年首播） ; https://www.wikidata.org/wiki/Q28414178 （zhwiki=飢餓遊戲 (電視節目)）"
+  },
+  {
+    "id": "var017",
+    "kind": "综艺",
+    "query": "公视一呼百应",
+    "target": "一呼百應 · 2018 年首播 · 台湾 · 公视与 Yahoo! TV 互动益智节目",
+    "expected": [
+      "wikidata:item:Q55697615"
+    ],
+    "evidence": "https://gba.tavis.tw/55th/list/108 （2019 年电视金钟奖「益智及實境節目獎」入围：《一呼百應》） ; https://zh.wikipedia.org/w/index.php?oldid=95219749 （导语及信息框，网络和公视首播均在同年：2018 年首播） ; https://www.wikidata.org/wiki/Q55697615 （zhwiki=一呼百應 (台灣節目)）"
+  },
+  {
+    "id": "var018",
+    "kind": "综艺",
+    "query": "声林之王",
+    "target": "聲林之王 · 2018 年首播 · 台湾 · 音乐选秀",
+    "expected": [
+      "wikidata:item:Q59043960"
+    ],
+    "evidence": "https://gba.tavis.tw/55th/list/108 （2019 年电视金钟奖「綜藝節目獎」入围：《聲林之王》） ; https://zh.wikipedia.org/w/index.php?oldid=94734221 （信息框首个「開始」：2018 年首播） ; https://www.wikidata.org/wiki/Q59043960 （zhwiki=聲林之王）"
+  },
+  {
+    "id": "var019",
+    "kind": "综艺",
+    "query": "全民星攻略",
+    "target": "全民星攻略 · 2019 年首播 · 台湾 · 东森益智综艺",
+    "expected": [
+      "wikidata:item:Q65047052"
+    ],
+    "evidence": "https://gba.tavis.tw/55th/list/108 （2019 年电视金钟奖「益智及實境節目獎」入围：《全民星攻略》） ; https://zh.wikipedia.org/w/index.php?oldid=96118679 （导语及信息框：2019 年首播） ; https://www.wikidata.org/wiki/Q65047052 （zhwiki=全民星攻略）"
+  },
+  {
+    "id": "var020",
+    "kind": "综艺",
+    "query": "阮三个",
+    "target": "阮三个 · 2019 年首播 · 台湾 · 公视实境节目，非餐车特别篇",
+    "expected": [
+      "wikidata:item:Q65047944"
+    ],
+    "evidence": "https://gba.tavis.tw/55th/list/108 （2019 年电视金钟奖「益智及實境節目獎」入围：《阮三个》） ; https://zh.wikipedia.org/w/index.php?oldid=95401623 （信息框第一季：2019 年首播） ; https://www.wikidata.org/wiki/Q65047944 （zhwiki=阮三个）"
+  },
+  {
+    "id": "var021",
+    "kind": "综艺",
+    "query": "型男大主厨",
+    "target": "型男大主廚 · 2006 年首播 · 台湾 · 三立烹饪竞赛综艺",
+    "expected": [
+      "wikidata:item:Q10929055"
+    ],
+    "evidence": "https://attach.setn.com/data/dynamic/list_prog_114.json （2025 年电视金钟奖「綜藝節目獎」入围：《型男大主廚》，finalistID=3） ; https://zh.wikipedia.org/w/index.php?oldid=95113361 （正文：2006 年首播） ; https://www.wikidata.org/wiki/Q10929055 （zhwiki=型男大主廚）"
+  },
+  {
+    "id": "var022",
+    "kind": "综艺",
+    "query": "36题爱上你",
+    "target": "36題愛上你 · 2020 年首播 · 台湾 · 实境谈话节目",
+    "expected": [
+      "wikidata:item:Q97171087"
+    ],
+    "evidence": "https://attach.setn.com/data/dynamic/list_tv_110.json （2021 年电视金钟奖「綜藝節目獎」入围：《36題愛上你》，finalistID=35） ; https://zh.wikipedia.org/w/index.php?oldid=93830369 （信息框首个「開始」：2020 年首播） ; https://www.wikidata.org/wiki/Q97171087 （zhwiki=36題愛上你）"
+  },
+  {
+    "id": "var023",
+    "kind": "综艺",
+    "query": "菱格世代DD52",
+    "target": "菱格世代DD52 · 2020 年首播 · 台湾 · 女团选秀",
+    "expected": [
+      "wikidata:item:Q97158663"
+    ],
+    "evidence": "https://attach.setn.com/data/dynamic/list_tv_110.json （2021 年电视金钟奖「綜藝節目獎」入围：《菱格世代DD52》，finalistID=39） ; https://zh.wikipedia.org/w/index.php?oldid=95837526 （信息框及导语，DD52 为节目原名的一部分：2020 年首播） ; https://www.wikidata.org/wiki/Q97158663 （zhwiki=菱格世代）"
+  },
+  {
+    "id": "var024",
+    "kind": "综艺",
+    "query": "全明星运动会",
+    "target": "全明星運動會 · 2020 年首播 · 台湾 · 体育竞技实境节目，非除夕特辑",
+    "expected": [
+      "wikidata:item:Q100420920"
+    ],
+    "evidence": "https://attach.setn.com/data/dynamic/list_prog_111.json （2022 年电视金钟奖「益智及實境節目獎」入围：《全明星運動會》，finalistID=8） ; https://zh.wikipedia.org/w/index.php?oldid=94769968 （信息框常规第一季：2020 年首播） ; https://www.wikidata.org/wiki/Q100420920 （zhwiki=全明星運動會）"
+  },
+  {
+    "id": "var025",
+    "kind": "综艺",
+    "query": "上山下海过一夜",
+    "target": "上山下海過一夜 · 2020 年首播 · 台湾 · 三立户外实境节目",
+    "expected": [
+      "wikidata:item:Q139323722"
+    ],
+    "evidence": "https://attach.setn.com/data/dynamic/list_prog_111.json （2022 年电视金钟奖「益智及實境節目獎」入围：《上山下海過一夜》，finalistID=6） ; https://zh.wikipedia.org/w/index.php?oldid=95293862 （信息框「首播日期」：2020 年首播） ; https://www.wikidata.org/wiki/Q139323722 （zhwiki=上山下海過一夜）"
+  },
+  {
+    "id": "var026",
+    "kind": "综艺",
+    "query": "熙娣想聊",
+    "target": "熙娣想聊 · 2021 年首播 · 台湾 · CATCHPLAY+ 谈话综艺",
+    "expected": [
+      "wikidata:item:Q117322103"
+    ],
+    "evidence": "https://attach.setn.com/data/dynamic/list_prog_111.json （2022 年电视金钟奖「綜藝節目獎」入围：《熙娣想聊》，finalistID=5） ; https://zh.wikipedia.org/w/index.php?oldid=89579659 （信息框及导语：2021 年首播） ; https://www.wikidata.org/wiki/Q117322103 （zhwiki=熙娣想聊）"
+  },
+  {
+    "id": "var027",
+    "kind": "综艺",
+    "query": "大嘻哈时代",
+    "target": "大嘻哈時代 · 2021 年首播 · 台湾 · 嘻哈选秀",
+    "expected": [
+      "wikidata:item:Q109342708"
+    ],
+    "evidence": "https://attach.setn.com/data/dynamic/list_prog_111.json （2022 年电视金钟奖「綜藝節目獎」入围：《大嘻哈時代》，finalistID=3） ; https://zh.wikipedia.org/w/index.php?oldid=96170057 （信息框及导语：2021 年首播） ; https://www.wikidata.org/wiki/Q109342708 （zhwiki=大嘻哈時代）"
+  },
+  {
+    "id": "var028",
+    "kind": "综艺",
+    "query": "来吧！营业中",
+    "target": "來吧！營業中 · 2022 年首播 · 台湾 · 经营实境节目",
+    "expected": [
+      "wikidata:item:Q112333556"
+    ],
+    "evidence": "https://attach.setn.com/data/dynamic/list_prog_112.json （2023 年电视金钟奖「益智及實境節目獎」入围：《來吧！營業中》，finalistID=13） ; https://zh.wikipedia.org/w/index.php?oldid=93967334 （信息框第一季：2022 年首播） ; https://www.wikidata.org/wiki/Q112333556 （zhwiki=來吧！營業中）"
+  },
+  {
+    "id": "var029",
+    "kind": "综艺",
+    "query": "未来少女",
+    "target": "未來少女 · 2023 年首播 · 台湾 · 女团真人秀",
+    "expected": [
+      "wikidata:item:Q124464267"
+    ],
+    "evidence": "https://attach.setn.com/data/dynamic/list_prog_113.json （2024 年电视金钟奖「綜藝節目獎」入围：《未來少女 NEXT GIRLZ》，finalistID=2） ; https://zh.wikipedia.org/w/index.php?oldid=96172721 （导语及首期播出时间，非首次录影日：2023 年首播） ; https://www.wikidata.org/wiki/Q124464267 （zhwiki=未來少女）"
+  }
+]

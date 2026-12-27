@@ -1,0 +1,1862 @@
+[
+  {
+    "id": "comic001",
+    "kind": "漫画",
+    "query": "漂流教室",
+    "target": "漂流教室 · 楳図かずお · 1972（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q710584"
+    ],
+    "evidence": "小学館漫画賞第20回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q710584 （P31=Q21198342，P580 年份=1972） ; https://ja.wikipedia.org/w/index.php?oldid=112216007 （漫画栏「開始号」：1972）"
+  },
+  {
+    "id": "comic002",
+    "kind": "漫画",
+    "query": "小神拳",
+    "target": "がんばれ元気 · 小山ゆう · 1976（连载起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q2280840"
+    ],
+    "evidence": "小学館漫画賞第22回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q2280840 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=108173588 （漫画栏「開始号」：1976，取连载第24号，不取读切） ; https://en.wikipedia.org/w/index.php?oldid=1379046663 （漫画栏 first：1976）"
+  },
+  {
+    "id": "comic003",
+    "kind": "漫画",
+    "query": "青少棒揚威記",
+    "target": "キャプテン · ちばあきお · 1972（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q5036522"
+    ],
+    "evidence": "小学館漫画賞第22回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q5036522 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=111995254 （漫画栏「開始号」：1972） ; https://en.wikipedia.org/w/index.php?oldid=1341599538 （漫画栏 first：1972）"
+  },
+  {
+    "id": "comic004",
+    "kind": "漫画",
+    "query": "あぶさん",
+    "target": "あぶさん · 水島新司 · 1973（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q3543637"
+    ],
+    "evidence": "小学館漫画賞第22回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q3543637 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=111851510 （漫画栏「開始日」：1973） ; https://en.wikipedia.org/w/index.php?oldid=1372067826 （漫画栏 first：1973）"
+  },
+  {
+    "id": "comic005",
+    "kind": "漫画",
+    "query": "银河铁道999",
+    "target": "銀河鉄道999 · 松本零士 · 1977（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q92576"
+    ],
+    "evidence": "小学館漫画賞第23回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q92576 （P31=Q21198342，P580 年份=1977） ; https://ja.wikipedia.org/w/index.php?oldid=112073048 （漫画栏「開始号」：1977）"
+  },
+  {
+    "id": "comic006",
+    "kind": "漫画",
+    "query": "のたり松太郎",
+    "target": "のたり松太郎 · ちばてつや · 1973（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q4045509"
+    ],
+    "evidence": "小学館漫画賞第23回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q4045509 （P31=Q21198342，P580 年份=1973） ; https://ja.wikipedia.org/w/index.php?oldid=111699647 （漫画栏「開始」：1973）"
+  },
+  {
+    "id": "comic007",
+    "kind": "漫画",
+    "query": "浮浪雲",
+    "target": "浮浪雲 · ジョージ秋山 · 1973（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q5638842"
+    ],
+    "evidence": "小学館漫画賞第24回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q5638842 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=111965765 （漫画栏「開始」：1973） ; https://en.wikipedia.org/w/index.php?oldid=1390133914 （漫画栏 first：1973）"
+  },
+  {
+    "id": "comic008",
+    "kind": "漫画",
+    "query": "風與木之詩",
+    "target": "風と木の詩 · 竹宮惠子（奖录：竹宮恵子） · 1976（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q1338432"
+    ],
+    "evidence": "小学館漫画賞第25回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q1338432 （P31=Q21198342，P580 年份=1976） ; https://ja.wikipedia.org/w/index.php?oldid=111875979 （漫画栏「開始号」：1976）"
+  },
+  {
+    "id": "comic009",
+    "kind": "漫画",
+    "query": "福星小子",
+    "target": "うる星やつら · 高橋留美子 · 1978（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q715723"
+    ],
+    "evidence": "小学館漫画賞第26回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q715723 （P31=Q21198342，P580 年份=1978） ; https://ja.wikipedia.org/w/index.php?oldid=111864852 （漫画栏「開始」：1978）"
+  },
+  {
+    "id": "comic010",
+    "kind": "漫画",
+    "query": "哆啦A梦",
+    "target": "ドラえもん · 藤子・F・不二雄（奖录：藤子不二雄） · 1969（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q235311"
+    ],
+    "evidence": "小学館漫画賞第27回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q235311 （P31=Q21198342，P577 年份=1969） ; https://ja.wikipedia.org/w/index.php?oldid=112281411 （漫画栏「発表期間」：1969）"
+  },
+  {
+    "id": "comic011",
+    "kind": "漫画",
+    "query": "美雪、美雪",
+    "target": "みゆき · あだち充 · 1980（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q1355719"
+    ],
+    "evidence": "小学館漫画賞第28回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q1355719 （P31=Q21198342，P580 年份=1980） ; https://ja.wikipedia.org/w/index.php?oldid=111195458 （漫画栏「開始」：1980）"
+  },
+  {
+    "id": "comic012",
+    "kind": "漫画",
+    "query": "棒球英豪",
+    "target": "タッチ · あだち充 · 1981（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q619500"
+    ],
+    "evidence": "小学館漫画賞第28回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q619500 （P31=Q21198342，P577 年份=1981） ; https://ja.wikipedia.org/w/index.php?oldid=111821840 （漫画栏「開始」：1981）"
+  },
+  {
+    "id": "comic013",
+    "kind": "漫画",
+    "query": "釣魚狂日記",
+    "target": "釣りバカ日誌 · 原作：やまさき十三／作画：北見けんいち · 1979（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q4184355"
+    ],
+    "evidence": "小学館漫画賞第28回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q4184355 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=112157267 （漫画栏「開始日」：1979） ; https://en.wikipedia.org/w/index.php?oldid=1373730414 （漫画栏 first：1979）"
+  },
+  {
+    "id": "comic014",
+    "kind": "漫画",
+    "query": "六三四之劍",
+    "target": "六三四の剣 · 村上もとか · 1981（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q6940170"
+    ],
+    "evidence": "小学館漫画賞第29回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q6940170 （P31=Q21198342，P580 年份=1981） ; https://ja.wikipedia.org/w/index.php?oldid=110827227 （漫画栏「開始号」：1981）"
+  },
+  {
+    "id": "comic015",
+    "kind": "漫画",
+    "query": "吉祥天女",
+    "target": "吉祥天女 · 吉田秋生 · 1983（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q6417193"
+    ],
+    "evidence": "小学館漫画賞第29回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q6417193 （P31=Q21198342，P580 年份=1983） ; https://ja.wikipedia.org/w/index.php?oldid=111141984 （漫画栏「開始号」：1983）"
+  },
+  {
+    "id": "comic016",
+    "kind": "漫画",
+    "query": "陽だまりの樹",
+    "target": "陽だまりの樹 · 手塚治虫 · 1981（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q2082672"
+    ],
+    "evidence": "小学館漫画賞第29回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q2082672 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=109682632 （漫画栏「開始号」：1981） ; https://en.wikipedia.org/w/index.php?oldid=1372198136 （漫画栏 first：1981）"
+  },
+  {
+    "id": "comic017",
+    "kind": "漫画",
+    "query": "金肉人",
+    "target": "キン肉マン · ゆでたまご · 1979（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q2412868"
+    ],
+    "evidence": "小学館漫画賞第30回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q2412868 （P31=Q21198342，P580 年份=1979） ; https://ja.wikipedia.org/w/index.php?oldid=112091408 （漫画栏「発表期間」：1979）"
+  },
+  {
+    "id": "comic018",
+    "kind": "漫画",
+    "query": "エリア88",
+    "target": "エリア88 · 新谷かおる · 1979（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q1374090"
+    ],
+    "evidence": "小学館漫画賞第30回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q1374090 （P31=Q21198342，P580 年份=1979） ; https://ja.wikipedia.org/w/index.php?oldid=112281199 （漫画栏「開始日」：1979）"
+  },
+  {
+    "id": "comic019",
+    "kind": "漫画",
+    "query": "大口妹",
+    "target": "あさりちゃん · 室山まゆみ · 1978（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q4803606"
+    ],
+    "evidence": "小学館漫画賞第31回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q4803606 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=111379829 （漫画栏「開始号」：1978） ; https://en.wikipedia.org/w/index.php?oldid=1373724502 （漫画栏 first：1978）"
+  },
+  {
+    "id": "comic020",
+    "kind": "漫画",
+    "query": "银牙",
+    "target": "銀牙 -流れ星 銀- · 高橋よしひろ · 1983（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q1148439"
+    ],
+    "evidence": "小学館漫画賞第32回获奖名单《銀牙-流れ星 銀-》 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q1148439 （P31=Q21198342，P580 年份=1983） ; https://ja.wikipedia.org/w/index.php?oldid=110204721 （漫画栏「開始号」：1983）"
+  },
+  {
+    "id": "comic021",
+    "kind": "漫画",
+    "query": "以柔克剛",
+    "target": "YAWARA! · 浦沢直樹 · 1986（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q528619"
+    ],
+    "evidence": "小学館漫画賞第35回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q528619 （P31=Q21198342，P580 年份=1986） ; https://ja.wikipedia.org/w/index.php?oldid=112062062 （漫画栏「開始」：1986）"
+  },
+  {
+    "id": "comic022",
+    "kind": "漫画",
+    "query": "潮與虎",
+    "target": "うしおととら · 藤田和日郎 · 1990（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q967074"
+    ],
+    "evidence": "小学館漫画賞第37回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q967074 （P31=Q21198342，P580 年份=1990） ; https://ja.wikipedia.org/w/index.php?oldid=112107465 （漫画栏「開始号」：1990）"
+  },
+  {
+    "id": "comic023",
+    "kind": "漫画",
+    "query": "爱情白皮书",
+    "target": "あすなろ白書 · 柴門ふみ · 1992（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q712742"
+    ],
+    "evidence": "小学館漫画賞第37回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q712742 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=109598136 （漫画栏「開始号」：1992） ; https://en.wikipedia.org/w/index.php?oldid=1390984026 （漫画栏 first：1992）"
+  },
+  {
+    "id": "comic024",
+    "kind": "漫画",
+    "query": "城市风云儿",
+    "target": "YAIBA · 青山剛昌 · 1988（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q626947"
+    ],
+    "evidence": "小学館漫画賞第38回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q626947 （P31=Q21198342，P580 年份=1988） ; https://ja.wikipedia.org/w/index.php?oldid=112162287 （漫画栏「開始日」：1988）"
+  },
+  {
+    "id": "comic025",
+    "kind": "漫画",
+    "query": "從宮本到你",
+    "target": "宮本から君へ · 新井英樹 · 1990（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q11454781"
+    ],
+    "evidence": "小学館漫画賞第38回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q11454781 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=111477535 （漫画栏「開始」：1990） ; https://en.wikipedia.org/w/index.php?oldid=1389577565 （漫画栏 first：1990）"
+  },
+  {
+    "id": "comic026",
+    "kind": "漫画",
+    "query": "幽遊白書",
+    "target": "幽☆遊☆白書 · 冨樫義博 · 1990（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q18225473"
+    ],
+    "evidence": "小学館漫画賞第39回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q18225473 （P31=Q21198342，P580 年份=1990） ; https://ja.wikipedia.org/w/index.php?oldid=111410040 （漫画栏「開始日」：1990）"
+  },
+  {
+    "id": "comic027",
+    "kind": "漫画",
+    "query": "灌篮高手",
+    "target": "SLAM DUNK · 井上雄彦 · 1990（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q714760"
+    ],
+    "evidence": "小学館漫画賞第40回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q714760 （P31=Q21198342，P580 年份=1990） ; https://ja.wikipedia.org/w/index.php?oldid=111069431 （漫画栏「開始日」：1990）"
+  },
+  {
+    "id": "comic028",
+    "kind": "漫画",
+    "query": "天才宝贝",
+    "target": "赤ちゃんと僕 · 羅川真里茂 · 1991（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q703031"
+    ],
+    "evidence": "小学館漫画賞第40回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q703031 （P31=Q21198342，P580 年份=1991） ; https://ja.wikipedia.org/w/index.php?oldid=112003456 （漫画栏「開始」：1991）"
+  },
+  {
+    "id": "comic029",
+    "kind": "漫画",
+    "query": "流星花园",
+    "target": "花より男子 · 神尾葉子 · 1992（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q714078"
+    ],
+    "evidence": "小学館漫画賞第41回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q714078 （P31=Q21198342，P580 年份=1992） ; https://ja.wikipedia.org/w/index.php?oldid=112090389 （漫画栏「開始日」：1992）"
+  },
+  {
+    "id": "comic030",
+    "kind": "漫画",
+    "query": "真相之眼",
+    "target": "ギャラリーフェイク · 細野不二彦 · 1992（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q898667"
+    ],
+    "evidence": "小学館漫画賞第41回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q898667 （P31=Q21198342，P580 年份=1992） ; https://ja.wikipedia.org/w/index.php?oldid=109893138 （漫画栏「発表期間」：1992）"
+  },
+  {
+    "id": "comic031",
+    "kind": "漫画",
+    "query": "火線先鋒大吾",
+    "target": "め組の大吾 · 曽田正人 · 1995（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q1542950"
+    ],
+    "evidence": "小学館漫画賞第42回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q1542950 （P31=Q21198342，P577 年份=1995） ; https://ja.wikipedia.org/w/index.php?oldid=112034375 （漫画栏「開始号」：1995）"
+  },
+  {
+    "id": "comic032",
+    "kind": "漫画",
+    "query": "梦幻妖子",
+    "target": "妖しのセレス · 渡瀬悠宇 · 1996（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q697482"
+    ],
+    "evidence": "小学館漫画賞第43回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q697482 （P31=Q21198342，P580 年份=1996） ; https://ja.wikipedia.org/w/index.php?oldid=112064269 （漫画栏「開始日」：1996）"
+  },
+  {
+    "id": "comic033",
+    "kind": "漫画",
+    "query": "少女杀手阿墨",
+    "target": "あずみ · 小山ゆう · 1994（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q2034560"
+    ],
+    "evidence": "小学館漫画賞第43回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q2034560 （P31=Q21198342，P580 年份=1994） ; https://ja.wikipedia.org/w/index.php?oldid=110408816 （漫画栏「開始」：1994）"
+  },
+  {
+    "id": "comic034",
+    "kind": "漫画",
+    "query": "飛艇急轉彎",
+    "target": "モンキーターン · 河合克敏 · 1996（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q6900821"
+    ],
+    "evidence": "小学館漫画賞第45回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q6900821 （P31=Q21198342，P577 年份=1996） ; https://ja.wikipedia.org/w/index.php?oldid=111838930 （漫画栏「開始日」：1996）"
+  },
+  {
+    "id": "comic035",
+    "kind": "漫画",
+    "query": "棋魂",
+    "target": "ヒカルの碁 · 原作：ほったゆみ／作画：小畑健 · 1999（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q582763"
+    ],
+    "evidence": "小学館漫画賞第45回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q582763 （P31=Q21198342，P577 年份=1999） ; https://ja.wikipedia.org/w/index.php?oldid=111368280 （漫画栏「開始号」：1999）"
+  },
+  {
+    "id": "comic036",
+    "kind": "漫画",
+    "query": "名侦探柯南",
+    "target": "名探偵コナン · 青山剛昌 · 1994（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q3853685"
+    ],
+    "evidence": "小学館漫画賞第46回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q3853685 （P31=Q21198342，P580 年份=1994） ; https://ja.wikipedia.org/w/index.php?oldid=112254856 （漫画栏「開始号」：1994）"
+  },
+  {
+    "id": "comic037",
+    "kind": "漫画",
+    "query": "魯莽天使",
+    "target": "天使な小生意気 · 西森博之 · 1999（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q509415"
+    ],
+    "evidence": "小学館漫画賞第46回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q509415 （P31=Q21198342，P577 年份=1999） ; https://ja.wikipedia.org/w/index.php?oldid=110708235 （漫画栏「開始号」：1999）"
+  },
+  {
+    "id": "comic038",
+    "kind": "漫画",
+    "query": "闇河魅影",
+    "target": "天は赤い河のほとり · 篠原千絵 · 1995（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q488129"
+    ],
+    "evidence": "小学館漫画賞第46回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q488129 （P31=Q21198342，P580 年份=1995） ; https://ja.wikipedia.org/w/index.php?oldid=112232656 （漫画栏「開始号」：1995）"
+  },
+  {
+    "id": "comic039",
+    "kind": "漫画",
+    "query": "MONSTER",
+    "target": "MONSTER · 浦沢直樹 · 1994（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q858384"
+    ],
+    "evidence": "小学館漫画賞第46回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q858384 （P31=Q21198342，P580 年份=1994） ; https://ja.wikipedia.org/w/index.php?oldid=112034767 （漫画栏「開始号」：1994）"
+  },
+  {
+    "id": "comic040",
+    "kind": "漫画",
+    "query": "犬夜叉",
+    "target": "犬夜叉 · 高橋留美子 · 1996（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q182056"
+    ],
+    "evidence": "小学館漫画賞第47回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q182056 （P31=Q21198342，P580 年份=1996） ; https://ja.wikipedia.org/w/index.php?oldid=111249865 （漫画栏「開始日」：1996）"
+  },
+  {
+    "id": "comic041",
+    "kind": "漫画",
+    "query": "貯金大冒險",
+    "target": "コロッケ! · 樫本学ヴ · 2001（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q5187540"
+    ],
+    "evidence": "小学館漫画賞第48回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q5187540 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=111152341 （漫画栏「開始号」：2001） ; https://en.wikipedia.org/w/index.php?oldid=1370952886 （漫画栏 first：2001）"
+  },
+  {
+    "id": "comic042",
+    "kind": "漫画",
+    "query": "金色的卡修",
+    "target": "金色のガッシュ!! · 雷句誠 · 2001（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q531298"
+    ],
+    "evidence": "小学館漫画賞第48回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q531298 （P31=Q21198342，P580 年份=2001） ; https://ja.wikipedia.org/w/index.php?oldid=111726890 （漫画栏「開始号」：2001）"
+  },
+  {
+    "id": "comic043",
+    "kind": "漫画",
+    "query": "NANA",
+    "target": "NANA · 矢沢あい · 2000（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q423658"
+    ],
+    "evidence": "小学館漫画賞第48回获奖名单《NANA-ナナ-》 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q423658 （P31=Q21198342，P580 年份=2000） ; https://ja.wikipedia.org/w/index.php?oldid=111904023 （漫画栏「開始号」：2000）"
+  },
+  {
+    "id": "comic044",
+    "kind": "漫画",
+    "query": "光之風",
+    "target": "風光る · 渡辺多恵子 · 1997（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q1315620"
+    ],
+    "evidence": "小学館漫画賞第48回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q1315620 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=111316017 （漫画栏「開始日」：1997） ; https://en.wikipedia.org/w/index.php?oldid=1374277225 （漫画栏 first：1997）"
+  },
+  {
+    "id": "comic045",
+    "kind": "漫画",
+    "query": "20世紀少年",
+    "target": "20世紀少年 · 浦沢直樹 · 1999（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q91458"
+    ],
+    "evidence": "小学館漫画賞第48回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q91458 （P31=Q21198342，P580 年份=1999） ; https://ja.wikipedia.org/w/index.php?oldid=109910835 （漫画栏「開始」：1999）"
+  },
+  {
+    "id": "comic046",
+    "kind": "漫画",
+    "query": "魔法咪路咪路",
+    "target": "ミルモでポン! · 篠塚ひろむ · 2001（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q700203"
+    ],
+    "evidence": "小学館漫画賞第49回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q700203 （P31=Q21198342，P580 年份=2001） ; https://ja.wikipedia.org/w/index.php?oldid=112207489 （漫画栏「開始号」：2001）"
+  },
+  {
+    "id": "comic047",
+    "kind": "漫画",
+    "query": "钢之炼金术师",
+    "target": "鋼の錬金術師 · 荒川弘 · 2001（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q189562"
+    ],
+    "evidence": "小学館漫画賞第49回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q189562 （P31=Q21198342，P580 年份=2001） ; https://ja.wikipedia.org/w/index.php?oldid=112102458 （漫画栏「開始号」：2001）"
+  },
+  {
+    "id": "comic048",
+    "kind": "漫画",
+    "query": "恋爱情结",
+    "target": "ラブ★コン · 中原アヤ · 2001（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q696278"
+    ],
+    "evidence": "小学館漫画賞第49回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q696278 （P31=Q21198342，P580 年份=2001） ; https://ja.wikipedia.org/w/index.php?oldid=111144402 （漫画栏「開始号」：2001）"
+  },
+  {
+    "id": "comic049",
+    "kind": "漫画",
+    "query": "Keroro军曹",
+    "target": "ケロロ軍曹 · 吉崎観音 · 1999（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q582630"
+    ],
+    "evidence": "小学館漫画賞第50回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q582630 （P31=Q21198342，P580 年份=1999） ; https://ja.wikipedia.org/w/index.php?oldid=112087225 （漫画栏「開始」：1999）"
+  },
+  {
+    "id": "comic050",
+    "kind": "漫画",
+    "query": "砂时计",
+    "target": "砂時計 · 芦原妃名子 · 2003（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q1141832"
+    ],
+    "evidence": "小学館漫画賞第50回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q1141832 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=111903927 （漫画栏「開始号」：2003） ; https://en.wikipedia.org/w/index.php?oldid=1372934334 （漫画栏 first：2003）"
+  },
+  {
+    "id": "comic051",
+    "kind": "漫画",
+    "query": "我們的存在",
+    "target": "僕等がいた · 小畑友紀 · 2002（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q891236"
+    ],
+    "evidence": "小学館漫画賞第50回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q891236 （P31=Q21198342，P580 年份=2002） ; https://ja.wikipedia.org/w/index.php?oldid=111579398 （漫画栏「開始号」：2002）"
+  },
+  {
+    "id": "comic052",
+    "kind": "漫画",
+    "query": "烏龍派出所",
+    "target": "こちら葛飾区亀有公園前派出所 · 秋本治 · 1976（连载起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q777791"
+    ],
+    "evidence": "小学館漫画賞第50回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q777791 （P31=Q21198342，P580 年份=1976） ; https://ja.wikipedia.org/w/index.php?oldid=111917990 （漫画栏「開始」：1976，取连载第42号，不取入选作）"
+  },
+  {
+    "id": "comic053",
+    "kind": "漫画",
+    "query": "动物横町",
+    "target": "アニマル横町 · 前川涼 · 2000（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q496643"
+    ],
+    "evidence": "小学館漫画賞第51回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q496643 （P31=Q21198342，P577 年份=2000） ; https://ja.wikipedia.org/w/index.php?oldid=110660116 （漫画栏「開始号」：2000）"
+  },
+  {
+    "id": "comic054",
+    "kind": "漫画",
+    "query": "結界師",
+    "target": "結界師 · 田辺イエロウ · 2003（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q526332"
+    ],
+    "evidence": "小学館漫画賞第52回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q526332 （P31=Q21198342，P580 年份=2003） ; https://ja.wikipedia.org/w/index.php?oldid=111766176 （漫画栏「開始号」：2003）"
+  },
+  {
+    "id": "comic055",
+    "kind": "漫画",
+    "query": "7SEEDS 幻海奇情",
+    "target": "7SEEDS · 田村由美 · 2001（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q2679175"
+    ],
+    "evidence": "小学館漫画賞第52回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q2679175 （P31=Q21198342，P580 年份=2001） ; https://ja.wikipedia.org/w/index.php?oldid=111510310 （漫画栏「開始」：2001）"
+  },
+  {
+    "id": "comic056",
+    "kind": "漫画",
+    "query": "钻石王牌",
+    "target": "ダイヤのA · 寺嶋裕二 · 2006（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q1139963"
+    ],
+    "evidence": "小学館漫画賞第53回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q1139963 （P31=Q21198342，P577 年份=2006） ; https://ja.wikipedia.org/w/index.php?oldid=112257151 （漫画栏「開始号」：2006，从第一部起算）"
+  },
+  {
+    "id": "comic057",
+    "kind": "漫画",
+    "query": "我的初戀情人",
+    "target": "僕の初恋をキミに捧ぐ · 青木琴美 · 2005（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q15131818"
+    ],
+    "evidence": "小学館漫画賞第53回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q15131818 （P31=Q21198342，P580 年份=2005） ; https://ja.wikipedia.org/w/index.php?oldid=109989231 （漫画栏「開始号」：2005）"
+  },
+  {
+    "id": "comic058",
+    "kind": "漫画",
+    "query": "四葉遊戲",
+    "target": "クロスゲーム · あだち充 · 2005（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q583368"
+    ],
+    "evidence": "小学館漫画賞第54回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q583368 （P31=Q21198342，P580 年份=2005） ; https://ja.wikipedia.org/w/index.php?oldid=106658836 （漫画栏「開始号」：2005）"
+  },
+  {
+    "id": "comic059",
+    "kind": "漫画",
+    "query": "BLACK BIRD",
+    "target": "BLACK BIRD · 桜小路かのこ · 2006（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q666974"
+    ],
+    "evidence": "小学館漫画賞第54回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q666974 （P31=Q21198342，P580 年份=2006） ; https://ja.wikipedia.org/w/index.php?oldid=112008923 （漫画栏「開始日」：2006）"
+  },
+  {
+    "id": "comic060",
+    "kind": "漫画",
+    "query": "SKET DANCE",
+    "target": "SKET DANCE · 篠原健太 · 2007（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q1149942"
+    ],
+    "evidence": "小学館漫画賞第55回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q1149942 （P31=Q21198342，P577 年份=2007） ; https://ja.wikipedia.org/w/index.php?oldid=109569126 （漫画栏「開始号」：2007）"
+  },
+  {
+    "id": "comic061",
+    "kind": "漫画",
+    "query": "夢色蛋糕師",
+    "target": "夢色パティシエール · 松本夏実 · 2008（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q944258"
+    ],
+    "evidence": "小学館漫画賞第56回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q944258 （P31=Q21198342，P580 年份=2008） ; https://ja.wikipedia.org/w/index.php?oldid=111284106 （漫画栏「開始号」：2008）"
+  },
+  {
+    "id": "comic062",
+    "kind": "漫画",
+    "query": "大奥",
+    "target": "大奥 · よしながふみ · 2004（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q1049771"
+    ],
+    "evidence": "小学館漫画賞第56回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q1049771 （P31=Q21198342，P580 年份=2004） ; https://ja.wikipedia.org/w/index.php?oldid=112272048 （漫画栏「開始号」：2004）"
+  },
+  {
+    "id": "comic063",
+    "kind": "漫画",
+    "query": "宇宙兄弟",
+    "target": "宇宙兄弟 · 小山宙哉 · 2007（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q39043"
+    ],
+    "evidence": "小学館漫画賞第56回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q39043 （P31=Q21198342，P580 年份=2007） ; https://ja.wikipedia.org/w/index.php?oldid=112096120 （漫画栏「開始日」：2007）"
+  },
+  {
+    "id": "comic064",
+    "kind": "漫画",
+    "query": "黑金丑岛君",
+    "target": "闇金ウシジマくん · 真鍋昌平 · 2004（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q1139009"
+    ],
+    "evidence": "小学館漫画賞第56回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q1139009 （P31=Q21198342，P580 年份=2004） ; https://ja.wikipedia.org/w/index.php?oldid=112217514 （漫画栏「開始号」：2004）"
+  },
+  {
+    "id": "comic065",
+    "kind": "漫画",
+    "query": "信长协奏曲",
+    "target": "信長協奏曲 · 石井あゆみ · 2009（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q7046197"
+    ],
+    "evidence": "小学館漫画賞第57回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q7046197 （P31=Q21198342，P580 年份=2009） ; https://ja.wikipedia.org/w/index.php?oldid=111595329 （漫画栏「開始日」：2009）"
+  },
+  {
+    "id": "comic066",
+    "kind": "漫画",
+    "query": "坂道上的阿波罗",
+    "target": "坂道のアポロン · 小玉ユキ · 2007（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q1670019"
+    ],
+    "evidence": "小学館漫画賞第57回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q1670019 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=112125420 （漫画栏「開始日」：2007） ; https://en.wikipedia.org/w/index.php?oldid=1388255732 （漫画栏 first：2007）"
+  },
+  {
+    "id": "comic067",
+    "kind": "漫画",
+    "query": "怪盜Joker",
+    "target": "怪盗ジョーカー · たかはしひでやす · 2007（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q11491698"
+    ],
+    "evidence": "小学館漫画賞第58回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q11491698 （P31=Q21198342，P580 年份=2007） ; https://ja.wikipedia.org/w/index.php?oldid=111901741 （漫画栏「開始号」：2007）"
+  },
+  {
+    "id": "comic068",
+    "kind": "漫画",
+    "query": "银之匙 Silver Spoon",
+    "target": "銀の匙 Silver Spoon · 荒川弘 · 2011（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q2626587"
+    ],
+    "evidence": "小学館漫画賞第58回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q2626587 （P31=Q21198342，P580 年份=2011） ; https://ja.wikipedia.org/w/index.php?oldid=112065015 （漫画栏「開始号」：2011）"
+  },
+  {
+    "id": "comic069",
+    "kind": "漫画",
+    "query": "絕叫學級",
+    "target": "絶叫学級 · いしかわえみ · 2008（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q4266682"
+    ],
+    "evidence": "小学館漫画賞第59回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q4266682 （P31=Q21198342，P580 年份=2008） ; https://ja.wikipedia.org/w/index.php?oldid=111787150 （漫画栏「開始日」：2008）"
+  },
+  {
+    "id": "comic070",
+    "kind": "漫画",
+    "query": "魔奇少年",
+    "target": "マギ · 大高忍 · 2009（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q761921"
+    ],
+    "evidence": "小学館漫画賞第59回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q761921 （P31=Q21198342，P580 年份=2009） ; https://ja.wikipedia.org/w/index.php?oldid=111670251 （漫画栏「開始日」：2009）"
+  },
+  {
+    "id": "comic071",
+    "kind": "漫画",
+    "query": "她愛上了我的謊",
+    "target": "カノジョは嘘を愛しすぎてる · 青木琴美 · 2009（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q6364226"
+    ],
+    "evidence": "小学館漫画賞第59回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q6364226 （P31=Q21198342，P580 年份=2009） ; https://ja.wikipedia.org/w/index.php?oldid=111718319 （漫画栏「開始」：2009）"
+  },
+  {
+    "id": "comic072",
+    "kind": "漫画",
+    "query": "鼹鼠之歌",
+    "target": "土竜の唄 · 高橋のぼる · 2005（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q3210557"
+    ],
+    "evidence": "小学館漫画賞第59回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q3210557 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=112117195 （漫画栏「開始号」：2005） ; https://en.wikipedia.org/w/index.php?oldid=1388869084 （漫画栏 first：2005）"
+  },
+  {
+    "id": "comic073",
+    "kind": "漫画",
+    "query": "薙刀社青春日記",
+    "target": "あさひなぐ · こざき亜衣 · 2011（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q11257208"
+    ],
+    "evidence": "小学館漫画賞第60回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q11257208 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=111410053 （漫画栏「開始日」：2011） ; https://en.wikipedia.org/w/index.php?oldid=1372071900 （漫画栏 first：2011）"
+  },
+  {
+    "id": "comic074",
+    "kind": "漫画",
+    "query": "排球少年！！",
+    "target": "ハイキュー!! · 古舘春一 · 2012（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q326642"
+    ],
+    "evidence": "小学館漫画賞第61回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q326642 （P31=Q21198342，P580 年份=2012） ; https://ja.wikipedia.org/w/index.php?oldid=112220771 （漫画栏「開始日」：2012）"
+  },
+  {
+    "id": "comic075",
+    "kind": "漫画",
+    "query": "海街日記",
+    "target": "海街diary · 吉田秋生 · 2006（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q7881578"
+    ],
+    "evidence": "小学館漫画賞第61回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q7881578 （P31=Q21198342，P580 年份=2006） ; https://ja.wikipedia.org/w/index.php?oldid=111734929 （漫画栏「開始号」：2006）"
+  },
+  {
+    "id": "comic076",
+    "kind": "漫画",
+    "query": "37.5℃的眼淚",
+    "target": "37.5℃の涙 · 椎名チカ · 2013（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q20020682"
+    ],
+    "evidence": "小学館漫画賞第62回获奖名单《37.5°Cの涙》 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q20020682 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=111525276 （漫画栏「開始日」：2013） ; https://en.wikipedia.org/w/index.php?oldid=1379660669 （漫画栏 first：2013）"
+  },
+  {
+    "id": "comic077",
+    "kind": "漫画",
+    "query": "BLUE GIANT 藍色巨星",
+    "target": "BLUE GIANT · 石塚真一 · 2013（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q21019487"
+    ],
+    "evidence": "小学館漫画賞第62回获奖名单 https://www.shogakukan.co.jp/mangasho/kako/ ; https://www.wikidata.org/wiki/Q21019487 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=111896015 （漫画栏「開始日」：2013） ; https://en.wikipedia.org/w/index.php?oldid=1389049237 （漫画栏 first：2013）"
+  },
+  {
+    "id": "comic078",
+    "kind": "漫画",
+    "query": "ありす、宇宙までも",
+    "target": "ありす、宇宙までも · 売野機子 · 2024（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q131930687"
+    ],
+    "evidence": "マンガ大賞 2025 年度名单 https://www.mangataisho.com/archives/2025.html ; https://www.wikidata.org/wiki/Q131930687 （P31=Q21198342，P580 年份=2024） ; https://ja.wikipedia.org/w/index.php?oldid=111996277 （漫画栏「開始日」：2024）"
+  },
+  {
+    "id": "comic079",
+    "kind": "漫画",
+    "query": "路边的藤井",
+    "target": "路傍のフジイ · 鍋倉夫 · 2023（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q126952435"
+    ],
+    "evidence": "マンガ大賞 2025 年度名单 https://www.mangataisho.com/archives/2025.html ; https://www.wikidata.org/wiki/Q126952435 （P31=Q21198342，P577 年份=2023） ; https://ja.wikipedia.org/w/index.php?oldid=111285416 （漫画栏「開始日」：2023）"
+  },
+  {
+    "id": "comic080",
+    "kind": "漫画",
+    "query": "普通輕音社",
+    "target": "ふつうの軽音部 · 原作：クワハリ／作画：出内テツオ · 2024（正式连载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q125124851"
+    ],
+    "evidence": "マンガ大賞 2025 年度名单 https://www.mangataisho.com/archives/2025.html ; https://www.wikidata.org/wiki/Q125124851 （P31=Q21198342，P580 年份=2024） ; https://ja.wikipedia.org/w/index.php?oldid=112261577 （漫画栏「開始日」：2024，取少年ジャンプ+连载版）"
+  },
+  {
+    "id": "comic081",
+    "kind": "漫画",
+    "query": "女校之星",
+    "target": "女の園の星 · 和山やま · 2020（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q106771647"
+    ],
+    "evidence": "マンガ大賞 2025 年度名单 https://www.mangataisho.com/archives/2025.html ; https://www.wikidata.org/wiki/Q106771647 （P31=Q21198342，P577 年份=2020） ; https://ja.wikipedia.org/w/index.php?oldid=111299312 （漫画栏「開始日」：2020）"
+  },
+  {
+    "id": "comic082",
+    "kind": "漫画",
+    "query": "這個世界值得為之奮鬥",
+    "target": "この世は戦う価値がある · こだまはつみ · 2023（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q132191940"
+    ],
+    "evidence": "マンガ大賞 2025 年度名单 https://www.mangataisho.com/archives/2025.html ; https://www.wikidata.org/wiki/Q132191940 （P31=Q21198342，P580 年份=2023） ; https://ja.wikipedia.org/w/index.php?oldid=112275430 （漫画栏「開始日」：2023）"
+  },
+  {
+    "id": "comic083",
+    "kind": "漫画",
+    "query": "喜欢暴食的望月小姐",
+    "target": "ドカ食いダイスキ! もちづきさん · まるよのかもめ · 2024（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q126687264"
+    ],
+    "evidence": "マンガ大賞 2025 年度名单 https://www.mangataisho.com/archives/2025.html ; https://www.wikidata.org/wiki/Q126687264 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=111198351 （漫画栏「開始日」：2024） ; https://en.wikipedia.org/w/index.php?oldid=1377265447 （漫画栏 first：2024）"
+  },
+  {
+    "id": "comic084",
+    "kind": "漫画",
+    "query": "君と宇宙を歩くために",
+    "target": "君と宇宙を歩くために · 泥ノ田犬彦 · 2023（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q125536048"
+    ],
+    "evidence": "マンガ大賞 2024 年度名单 https://www.mangataisho.com/archives/2024.html ; https://www.wikidata.org/wiki/Q125536048 （P31=Q21198342，P580 年份=2023） ; https://ja.wikipedia.org/w/index.php?oldid=111500123 （漫画栏「開始日」：2023）"
+  },
+  {
+    "id": "comic085",
+    "kind": "漫画",
+    "query": "黃泉使者",
+    "target": "黄泉のツガイ · 荒川弘 · 2021（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q111944796"
+    ],
+    "evidence": "マンガ大賞 2024 年度名单 https://www.mangataisho.com/archives/2024.html ; https://www.wikidata.org/wiki/Q111944796 （P31=Q21198342，P577 年份=2021） ; https://ja.wikipedia.org/w/index.php?oldid=112075955 （漫画栏「開始日」：2021）"
+  },
+  {
+    "id": "comic086",
+    "kind": "漫画",
+    "query": "钻石的功罪",
+    "target": "ダイヤモンドの功罪 · 平井大橋 · 2023（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q124005388"
+    ],
+    "evidence": "マンガ大賞 2024 年度名单 https://www.mangataisho.com/archives/2024.html ; https://www.wikidata.org/wiki/Q124005388 （P31=Q21198342，P580 年份=2023） ; https://ja.wikipedia.org/w/index.php?oldid=111814819 （漫画栏「開始号」：2023）"
+  },
+  {
+    "id": "comic087",
+    "kind": "漫画",
+    "query": "穹廬下的魔女",
+    "target": "天幕のジャードゥーガル · トマトスープ · 2021（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q114430089"
+    ],
+    "evidence": "マンガ大賞 2024 年度名单 https://www.mangataisho.com/archives/2024.html ; https://www.wikidata.org/wiki/Q114430089 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=112180244 （漫画栏「開始日」：2021） ; https://en.wikipedia.org/w/index.php?oldid=1387666466 （漫画栏 first：2021）"
+  },
+  {
+    "id": "comic088",
+    "kind": "漫画",
+    "query": "平屋慢生活",
+    "target": "ひらやすみ · 真造圭伍 · 2021（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q111611202"
+    ],
+    "evidence": "マンガ大賞 2024 年度名单 https://www.mangataisho.com/archives/2024.html ; https://www.wikidata.org/wiki/Q111611202 （P31=Q21198342，P577 年份=2021） ; https://ja.wikipedia.org/w/index.php?oldid=112082918 （漫画栏「開始日」：2021）"
+  },
+  {
+    "id": "comic089",
+    "kind": "漫画",
+    "query": "画完这个就去死",
+    "target": "これ描いて死ね · とよ田みのる · 2021（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q117462196"
+    ],
+    "evidence": "マンガ大賞 2023 年度名单 https://www.mangataisho.com/archives/2023.html ; https://www.wikidata.org/wiki/Q117462196 （P31=Q21198342，P580 年份=2021） ; https://ja.wikipedia.org/w/index.php?oldid=112141639 （漫画栏「開始号」：2021）"
+  },
+  {
+    "id": "comic090",
+    "kind": "漫画",
+    "query": "朱音落语",
+    "target": "あかね噺 · 原作：末永裕樹／作画：馬上鷹将 · 2022（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q111437353"
+    ],
+    "evidence": "マンガ大賞 2023 年度名单 https://www.mangataisho.com/archives/2023.html ; https://www.wikidata.org/wiki/Q111437353 （P31=Q21198342，P577 年份=2022） ; https://ja.wikipedia.org/w/index.php?oldid=112226053 （漫画栏「開始日」：2022）"
+  },
+  {
+    "id": "comic091",
+    "kind": "漫画",
+    "query": "日本三國",
+    "target": "日本三國 · 松木いっか · 2021（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q113159338"
+    ],
+    "evidence": "マンガ大賞 2023 年度名单 https://www.mangataisho.com/archives/2023.html ; https://www.wikidata.org/wiki/Q113159338 （P31=Q21198342，P577 年份=2021） ; https://ja.wikipedia.org/w/index.php?oldid=112267632 （漫画栏「開始日」：2021）"
+  },
+  {
+    "id": "comic092",
+    "kind": "漫画",
+    "query": "躲在超市後門抽菸的兩人",
+    "target": "スーパーの裏でヤニ吸うふたり · 地主 · 2022（网络初载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q113945900"
+    ],
+    "evidence": "マンガ大賞 2023 年度名单 https://www.mangataisho.com/archives/2023.html ; https://www.wikidata.org/wiki/Q113945900 （P31=Q21198342，P580 年份=2022） ; https://ja.wikipedia.org/w/index.php?oldid=112164360 （漫画栏「開始日」：2022，取网络初载）"
+  },
+  {
+    "id": "comic093",
+    "kind": "漫画",
+    "query": "章魚嗶的原罪",
+    "target": "タコピーの原罪 · タイザン5 · 2021（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q110788072"
+    ],
+    "evidence": "マンガ大賞 2023 年度名单 https://www.mangataisho.com/archives/2023.html ; https://www.wikidata.org/wiki/Q110788072 （P31=Q213369、Q21198342，P580 年份=2021） ; https://ja.wikipedia.org/w/index.php?oldid=112092015 （漫画栏「開始日」：2021）"
+  },
+  {
+    "id": "comic094",
+    "kind": "漫画",
+    "query": "光逝去的夏天",
+    "target": "光が死んだ夏 · モクモクれん · 2021（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q114494831"
+    ],
+    "evidence": "マンガ大賞 2023 年度名单 https://www.mangataisho.com/archives/2023.html ; https://www.wikidata.org/wiki/Q114494831 （P31=Q21198342、Q213369，P577 年份=2021） ; https://ja.wikipedia.org/w/index.php?oldid=111450725 （漫画栏「開始日」：2021）"
+  },
+  {
+    "id": "comic095",
+    "kind": "漫画",
+    "query": "达尔文事变",
+    "target": "ダーウィン事変 · うめざわしゅん · 2020（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q110128384"
+    ],
+    "evidence": "マンガ大賞 2022 年度名单 https://www.mangataisho.com/archives/2022.html ; https://www.wikidata.org/wiki/Q110128384 （P31=Q21198342，P577 年份=2020） ; https://ja.wikipedia.org/w/index.php?oldid=112244619 （漫画栏「開始日」：2020）"
+  },
+  {
+    "id": "comic096",
+    "kind": "漫画",
+    "query": "地。-关于地球的运动-",
+    "target": "チ。-地球の運動について- · 魚豊 · 2020（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q106575066"
+    ],
+    "evidence": "マンガ大賞 2022 年度名单《チ。―地球の運動について―》 https://www.mangataisho.com/archives/2022.html ; https://www.wikidata.org/wiki/Q106575066 （P31=Q21198342，P577 年份=2020） ; https://ja.wikipedia.org/w/index.php?oldid=111315961 （漫画栏「開始日」：2020）"
+  },
+  {
+    "id": "comic097",
+    "kind": "漫画",
+    "query": "一兆$遊戲",
+    "target": "トリリオンゲーム · 原作：稲垣理一郎／作画：池上遼一 · 2020（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q106575051"
+    ],
+    "evidence": "マンガ大賞 2022 年度名单 https://www.mangataisho.com/archives/2022.html ; https://www.wikidata.org/wiki/Q106575051 （P31=Q21198342，P577 年份=2020） ; https://ja.wikipedia.org/w/index.php?oldid=111904207 （漫画栏「開始日」：2020）"
+  },
+  {
+    "id": "comic098",
+    "kind": "漫画",
+    "query": "膽大黨",
+    "target": "ダンダダン · 龍幸伸 · 2021（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q108069627"
+    ],
+    "evidence": "マンガ大賞 2022 年度名单 https://www.mangataisho.com/archives/2022.html ; https://www.wikidata.org/wiki/Q108069627 （P31=Q21198342，P580 年份=2021） ; https://ja.wikipedia.org/w/index.php?oldid=112248395 （漫画栏「開始日」：2021）"
+  },
+  {
+    "id": "comic099",
+    "kind": "漫画",
+    "query": "【我推的孩子】",
+    "target": "【推しの子】 · 原作：赤坂アカ／作画：横槍メンゴ · 2020（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q97310775"
+    ],
+    "evidence": "マンガ大賞 2022 年度名单 https://www.mangataisho.com/archives/2022.html ; https://www.wikidata.org/wiki/Q97310775 （P31=Q21198342，P580 年份=2020） ; https://ja.wikipedia.org/w/index.php?oldid=112023314 （漫画栏「開始日」：2020）"
+  },
+  {
+    "id": "comic100",
+    "kind": "漫画",
+    "query": "海波追寻的终幕",
+    "target": "海が走るエンドロール · たらちねジョン · 2020（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q111250005"
+    ],
+    "evidence": "マンガ大賞 2022 年度名单 https://www.mangataisho.com/archives/2022.html ; https://www.wikidata.org/wiki/Q111250005 （P31=Q21198342，P580 年份=2020） ; https://ja.wikipedia.org/w/index.php?oldid=111836541 （漫画栏「開始日」：2020）"
+  },
+  {
+    "id": "comic101",
+    "kind": "漫画",
+    "query": "自行車店的高橋君",
+    "target": "自転車屋さんの高橋くん · 松虫あられ · 2019（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q113517000"
+    ],
+    "evidence": "マンガ大賞 2022 年度名单 https://www.mangataisho.com/archives/2022.html ; https://www.wikidata.org/wiki/Q113517000 （P31=Q21198342，P580 年份=2019） ; https://ja.wikipedia.org/w/index.php?oldid=112213250 （漫画栏「開始日」：2019）"
+  },
+  {
+    "id": "comic102",
+    "kind": "漫画",
+    "query": "怪獸8號",
+    "target": "怪獣8号 · 松本直也 · 2020（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q103888159"
+    ],
+    "evidence": "マンガ大賞 2021 年度名单 https://www.mangataisho.com/archives/2021.html ; https://www.wikidata.org/wiki/Q103888159 （P31=Q21198342，P577 年份=2020） ; https://ja.wikipedia.org/w/index.php?oldid=111992151 （漫画栏「開始日」：2020）"
+  },
+  {
+    "id": "comic103",
+    "kind": "漫画",
+    "query": "九龙大众浪漫",
+    "target": "九龍ジェネリックロマンス · 眉月じゅん · 2019（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q86736171"
+    ],
+    "evidence": "マンガ大賞 2021 年度名单 https://www.mangataisho.com/archives/2021.html ; https://www.wikidata.org/wiki/Q86736171 （P31=Q21198342，P580 年份=2019） ; https://ja.wikipedia.org/w/index.php?oldid=112193386 （漫画栏「開始日」：2019）"
+  },
+  {
+    "id": "comic104",
+    "kind": "漫画",
+    "query": "藍色時期",
+    "target": "ブルーピリオド · 山口つばさ · 2017（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q74458180"
+    ],
+    "evidence": "マンガ大賞 2020 年度名单 https://www.mangataisho.com/archives/2020.html ; https://www.wikidata.org/wiki/Q74458180 （P31=Q21198342，P580 年份=2017） ; https://ja.wikipedia.org/w/index.php?oldid=112244604 （漫画栏「開始日」：2017）"
+  },
+  {
+    "id": "comic105",
+    "kind": "漫画",
+    "query": "跃动青春",
+    "target": "スキップとローファー · 高松美咲 · 2018（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q65239988"
+    ],
+    "evidence": "マンガ大賞 2020 年度名单 https://www.mangataisho.com/archives/2020.html ; https://www.wikidata.org/wiki/Q65239988 （P31=Q21198342，P580 年份=2018） ; https://ja.wikipedia.org/w/index.php?oldid=112009983 （漫画栏「開始日」：2018）"
+  },
+  {
+    "id": "comic106",
+    "kind": "漫画",
+    "query": "聽我的電波吧",
+    "target": "波よ聞いてくれ · 沙村広明 · 2014（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q28689843"
+    ],
+    "evidence": "マンガ大賞 2020 年度名单 https://www.mangataisho.com/archives/2020.html ; https://www.wikidata.org/wiki/Q28689843 （P31=Q21198342，P577 年份=2014） ; https://ja.wikipedia.org/w/index.php?oldid=111177444 （漫画栏「開始日」：2014）"
+  },
+  {
+    "id": "comic107",
+    "kind": "漫画",
+    "query": "电锯人",
+    "target": "チェンソーマン · 藤本タツキ · 2018（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q65240543"
+    ],
+    "evidence": "マンガ大賞 2020 年度名单 https://www.mangataisho.com/archives/2020.html ; https://www.wikidata.org/wiki/Q65240543 （P31=Q21198342，P580 年份=2018） ; https://ja.wikipedia.org/w/index.php?oldid=112227568 （漫画栏「開始日」：2018，从第一部起算）"
+  },
+  {
+    "id": "comic108",
+    "kind": "漫画",
+    "query": "我內心的糟糕念頭",
+    "target": "僕の心のヤバイやつ · 桜井のりお · 2018（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q85876636"
+    ],
+    "evidence": "マンガ大賞 2020 年度名单 https://www.mangataisho.com/archives/2020.html ; https://www.wikidata.org/wiki/Q85876636 （P31=Q21198342，P580 年份=2018） ; https://ja.wikipedia.org/w/index.php?oldid=112096774 （漫画栏「開始日」：2018）"
+  },
+  {
+    "id": "comic109",
+    "kind": "漫画",
+    "query": "彼方的阿斯特拉",
+    "target": "彼方のアストラ · 篠原健太 · 2016（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q28683258"
+    ],
+    "evidence": "マンガ大賞 2019 年度名单 https://www.mangataisho.com/archives/2019.html ; https://www.wikidata.org/wiki/Q28683258 （P31=Q21198342，P577 年份=2016） ; https://ja.wikipedia.org/w/index.php?oldid=112250829 （漫画栏「開始日」：2016）"
+  },
+  {
+    "id": "comic110",
+    "kind": "漫画",
+    "query": "偕雲前往北北西",
+    "target": "北北西に曇と往け · 入江亜季 · 2016（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q106093823"
+    ],
+    "evidence": "マンガ大賞 2019 年度名单 https://www.mangataisho.com/archives/2019.html ; https://www.wikidata.org/wiki/Q106093823 （P31=Q21198342，P580 年份=2016） ; https://ja.wikipedia.org/w/index.php?oldid=111907929 （漫画栏「開始日」：2016）"
+  },
+  {
+    "id": "comic111",
+    "kind": "漫画",
+    "query": "迷宮飯",
+    "target": "ダンジョン飯 · 九井諒子 · 2014（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q20016948"
+    ],
+    "evidence": "マンガ大賞 2019 年度名单 https://www.mangataisho.com/archives/2019.html ; https://www.wikidata.org/wiki/Q20016948 （P31=Q21198342，P580 年份=2014） ; https://ja.wikipedia.org/w/index.php?oldid=111215065 （漫画栏「開始日」：2014）"
+  },
+  {
+    "id": "comic112",
+    "kind": "漫画",
+    "query": "鑫神奇譚",
+    "target": "ゴールデンゴールド · 堀尾省太 · 2015（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q48757382"
+    ],
+    "evidence": "マンガ大賞 2019 年度名单 https://www.mangataisho.com/archives/2019.html ; https://www.wikidata.org/wiki/Q48757382 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=111984968 （漫画栏「開始日」：2015） ; https://en.wikipedia.org/w/index.php?oldid=1374272709 （漫画栏 first：2015）"
+  },
+  {
+    "id": "comic113",
+    "kind": "漫画",
+    "query": "BEASTARS",
+    "target": "BEASTARS · 板垣巴留 · 2016（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q30924292"
+    ],
+    "evidence": "マンガ大賞 2018 年度名单 https://www.mangataisho.com/archives/2018.html ; https://www.wikidata.org/wiki/Q30924292 （P31=Q21198342，P580 年份=2016） ; https://ja.wikipedia.org/w/index.php?oldid=111829986 （漫画栏「開始日」：2016）"
+  },
+  {
+    "id": "comic114",
+    "kind": "漫画",
+    "query": "致不滅的你",
+    "target": "不滅のあなたへ · 大今良時 · 2016（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q29413107"
+    ],
+    "evidence": "マンガ大賞 2018 年度名单 https://www.mangataisho.com/archives/2018.html ; https://www.wikidata.org/wiki/Q29413107 （P31=Q21198342，P580 年份=2016） ; https://ja.wikipedia.org/w/index.php?oldid=111720870 （漫画栏「開始日」：2016）"
+  },
+  {
+    "id": "comic115",
+    "kind": "漫画",
+    "query": "請在伸展台上微笑",
+    "target": "ランウェイで笑って · 猪ノ谷言葉 · 2017（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q48761306"
+    ],
+    "evidence": "マンガ大賞 2018 年度名单 https://www.mangataisho.com/archives/2018.html ; https://www.wikidata.org/wiki/Q48761306 （P31=Q21198342，P577 年份=2017） ; https://ja.wikipedia.org/w/index.php?oldid=111178319 （漫画栏「開始日」：2017）"
+  },
+  {
+    "id": "comic116",
+    "kind": "漫画",
+    "query": "尖帽子的魔法工坊",
+    "target": "とんがり帽子のアトリエ · 白浜鴎 · 2016（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q56346242"
+    ],
+    "evidence": "マンガ大賞 2018 年度名单 https://www.mangataisho.com/archives/2018.html ; https://www.wikidata.org/wiki/Q56346242 （P31=Q21198342，P580 年份=2016） ; https://ja.wikipedia.org/w/index.php?oldid=112212381 （漫画栏「開始日」：2016）"
+  },
+  {
+    "id": "comic117",
+    "kind": "漫画",
+    "query": "来自深渊",
+    "target": "メイドインアビス · つくしあきひと · 2012（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q18335422"
+    ],
+    "evidence": "マンガ大賞 2018 年度名单 https://www.mangataisho.com/archives/2018.html ; https://www.wikidata.org/wiki/Q18335422 （P31=Q21198342，P580 年份=2012） ; https://ja.wikipedia.org/w/index.php?oldid=111439806 （漫画栏「開始日」：2012）"
+  },
+  {
+    "id": "comic118",
+    "kind": "漫画",
+    "query": "别对映像研出手！",
+    "target": "映像研には手を出すな! · 大童澄瞳 · 2016（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q65068326"
+    ],
+    "evidence": "マンガ大賞 2018 年度名单 https://www.mangataisho.com/archives/2018.html ; https://www.wikidata.org/wiki/Q65068326 （P31=Q21198342，P580 年份=2016） ; https://ja.wikipedia.org/w/index.php?oldid=111645256 （漫画栏「開始日」：2016）"
+  },
+  {
+    "id": "comic119",
+    "kind": "漫画",
+    "query": "酷愛電影的龐波小姐",
+    "target": "映画大好きポンポさん · 杉谷庄吾【人間プラモ】 · 2017（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q85793912"
+    ],
+    "evidence": "マンガ大賞 2018 年度名单 https://www.mangataisho.com/archives/2018.html ; https://www.wikidata.org/wiki/Q85793912 （P31=Q213369、Q21198342，P580 年份=2017） ; https://ja.wikipedia.org/w/index.php?oldid=112283673 （漫画栏「開始日」：2017）"
+  },
+  {
+    "id": "comic120",
+    "kind": "漫画",
+    "query": "約定的夢幻島",
+    "target": "約束のネバーランド · 原作：白井カイウ／作画：出水ぽすか · 2016（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q28682687"
+    ],
+    "evidence": "マンガ大賞 2018 年度名单 https://www.mangataisho.com/archives/2018.html ; https://www.wikidata.org/wiki/Q28682687 （P31=Q21198342，P580 年份=2016） ; https://ja.wikipedia.org/w/index.php?oldid=112075612 （漫画栏「開始日」：2016）"
+  },
+  {
+    "id": "comic121",
+    "kind": "漫画",
+    "query": "響～成為小說家的方法～",
+    "target": "響 〜小説家になる方法〜 · 柳本光晴 · 2014（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q28691665"
+    ],
+    "evidence": "マンガ大賞 2017 年度名单《響~小説家になる方法~》 https://www.mangataisho.com/archives/2017.html ; https://www.wikidata.org/wiki/Q28691665 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=112128764 （漫画栏「開始日」：2014） ; https://en.wikipedia.org/w/index.php?oldid=1371120481 （漫画栏 first：2014）"
+  },
+  {
+    "id": "comic122",
+    "kind": "漫画",
+    "query": "金之國 水之國",
+    "target": "金の国 水の国 · 岩本ナオ · 2014（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q106365659"
+    ],
+    "evidence": "マンガ大賞 2017 年度名单 https://www.mangataisho.com/archives/2017.html ; https://www.wikidata.org/wiki/Q106365659 （P31=Q21198342，P577 年份=2014） ; https://ja.wikipedia.org/w/index.php?oldid=109664628 （漫画栏「開始日」：2014）"
+  },
+  {
+    "id": "comic123",
+    "kind": "漫画",
+    "query": "炎拳",
+    "target": "ファイアパンチ · 藤本タツキ · 2016（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q28682711"
+    ],
+    "evidence": "マンガ大賞 2017 年度名单 https://www.mangataisho.com/archives/2017.html ; https://www.wikidata.org/wiki/Q28682711 （P31=Q21198342，P580 年份=2016） ; https://ja.wikipedia.org/w/index.php?oldid=111423408 （漫画栏「開始日」：2016）"
+  },
+  {
+    "id": "comic124",
+    "kind": "漫画",
+    "query": "高分少女",
+    "target": "ハイスコアガール · 押切蓮介 · 2010（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q181357"
+    ],
+    "evidence": "マンガ大賞 2017 年度名单 https://www.mangataisho.com/archives/2017.html ; https://www.wikidata.org/wiki/Q181357 （P31=Q21198342，P580 年份=2010） ; https://ja.wikipedia.org/w/index.php?oldid=111692670 （漫画栏「開始日」：2010）"
+  },
+  {
+    "id": "comic125",
+    "kind": "漫画",
+    "query": "擅長捉弄人的高木同學",
+    "target": "からかい上手の高木さん · 山本崇一朗 · 2013（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q24862454"
+    ],
+    "evidence": "マンガ大賞 2017 年度名单 https://www.mangataisho.com/archives/2017.html ; https://www.wikidata.org/wiki/Q24862454 （P31=Q21198342，P580 年份=2013） ; https://ja.wikipedia.org/w/index.php?oldid=112231127 （漫画栏「開始日」：2013）"
+  },
+  {
+    "id": "comic126",
+    "kind": "漫画",
+    "query": "東京敗犬女",
+    "target": "東京タラレバ娘 · 東村アキコ · 2014（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q22128702"
+    ],
+    "evidence": "マンガ大賞 2017 年度名单 https://www.mangataisho.com/archives/2017.html ; https://www.wikidata.org/wiki/Q22128702 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=110876092 （漫画栏「開始日」：2014） ; https://en.wikipedia.org/w/index.php?oldid=1377091178 （漫画栏 first：2014）"
+  },
+  {
+    "id": "comic127",
+    "kind": "漫画",
+    "query": "空挺ドラゴンズ",
+    "target": "空挺ドラゴンズ · 桑原太矩 · 2016（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q62072669"
+    ],
+    "evidence": "マンガ大賞 2017 年度名单 https://www.mangataisho.com/archives/2017.html ; https://www.wikidata.org/wiki/Q62072669 （P31=Q21198342，P577 年份=2016） ; https://ja.wikipedia.org/w/index.php?oldid=111665949 （漫画栏「開始日」：2016）"
+  },
+  {
+    "id": "comic128",
+    "kind": "漫画",
+    "query": "黃金神威",
+    "target": "ゴールデンカムイ · 野田サトル · 2014（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q19781419"
+    ],
+    "evidence": "マンガ大賞 2016 年度名单 https://www.mangataisho.com/archives/2016.html ; https://www.wikidata.org/wiki/Q19781419 （P31=Q21198342，P580 年份=2014） ; https://ja.wikipedia.org/w/index.php?oldid=112273401 （漫画栏「開始日」：2014）"
+  },
+  {
+    "id": "comic129",
+    "kind": "漫画",
+    "query": "只有我不存在的城市",
+    "target": "僕だけがいない街 · 三部けい · 2012（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q17230217"
+    ],
+    "evidence": "マンガ大賞 2016 年度名单 https://www.mangataisho.com/archives/2016.html ; https://www.wikidata.org/wiki/Q17230217 （P31=Q21198342，P580 年份=2012） ; https://ja.wikipedia.org/w/index.php?oldid=112075511 （漫画栏「開始日」：2012）"
+  },
+  {
+    "id": "comic130",
+    "kind": "漫画",
+    "query": "恋如雨止",
+    "target": "恋は雨上がりのように · 眉月じゅん · 2014（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q20044164"
+    ],
+    "evidence": "マンガ大賞 2016 年度名单 https://www.mangataisho.com/archives/2016.html ; https://www.wikidata.org/wiki/Q20044164 （P31=Q21198342，P580 年份=2014） ; https://ja.wikipedia.org/w/index.php?oldid=111442578 （漫画栏「開始日」：2014）"
+  },
+  {
+    "id": "comic131",
+    "kind": "漫画",
+    "query": "町田君的世界",
+    "target": "町田くんの世界 · 安藤ゆき · 2015（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q22131611"
+    ],
+    "evidence": "マンガ大賞 2016 年度名单 https://www.mangataisho.com/archives/2016.html ; https://www.wikidata.org/wiki/Q22131611 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=110541994 （漫画栏「開始日」：2015） ; https://en.wikipedia.org/w/index.php?oldid=1387999765 （漫画栏 first：2015）"
+  },
+  {
+    "id": "comic132",
+    "kind": "漫画",
+    "query": "炸猪排DJ扬太郎",
+    "target": "とんかつDJアゲ太郎 · 原案：イーピャオ／作画：小山ゆうじろう · 2014（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q21019252"
+    ],
+    "evidence": "マンガ大賞 2016 年度名单 https://www.mangataisho.com/archives/2016.html ; https://www.wikidata.org/wiki/Q21019252 （P31=Q21198342，P580 年份=2014） ; https://ja.wikipedia.org/w/index.php?oldid=110813422 （漫画栏「開始号」：2014）"
+  },
+  {
+    "id": "comic133",
+    "kind": "漫画",
+    "query": "不讓小孩子知道",
+    "target": "子供はわかってあげない · 田島列島 · 2014（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q18336936"
+    ],
+    "evidence": "マンガ大賞 2015 年度名单 https://www.mangataisho.com/archives/2015.html ; https://www.wikidata.org/wiki/Q18336936 （P31=Q21198342，P580 年份=2014） ; https://ja.wikipedia.org/w/index.php?oldid=111985131 （漫画栏「開始日」：2014）"
+  },
+  {
+    "id": "comic134",
+    "kind": "漫画",
+    "query": "舞動青春",
+    "target": "ボールルームへようこそ · 竹内友 · 2011（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q11338975"
+    ],
+    "evidence": "マンガ大賞 2015 年度名单 https://www.mangataisho.com/archives/2015.html ; https://www.wikidata.org/wiki/Q11338975 （P31=Q21198342，P580 年份=2011） ; https://ja.wikipedia.org/w/index.php?oldid=111594811 （漫画栏「開始」：2011）"
+  },
+  {
+    "id": "comic135",
+    "kind": "漫画",
+    "query": "纯真之人",
+    "target": "イノサン · 坂本眞一 · 2013（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q17193476"
+    ],
+    "evidence": "マンガ大賞 2015 年度名单 https://www.mangataisho.com/archives/2015.html ; https://www.wikidata.org/wiki/Q17193476 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=110346651 （漫画栏「開始日」：2013） ; https://en.wikipedia.org/w/index.php?oldid=1374275349 （漫画栏 first：2013）"
+  },
+  {
+    "id": "comic136",
+    "kind": "漫画",
+    "query": "我的英雄學院",
+    "target": "僕のヒーローアカデミア · 堀越耕平 · 2014（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q18047903"
+    ],
+    "evidence": "マンガ大賞 2015 年度名单 https://www.mangataisho.com/archives/2015.html ; https://www.wikidata.org/wiki/Q18047903 （P31=Q21198342，P580 年份=2014） ; https://ja.wikipedia.org/w/index.php?oldid=112075524 （漫画栏「開始日」：2014）"
+  },
+  {
+    "id": "comic137",
+    "kind": "漫画",
+    "query": "累",
+    "target": "累 · 松浦だるま · 2013（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q15782503"
+    ],
+    "evidence": "マンガ大賞 2015 年度名单《累 -かさね-》 https://www.mangataisho.com/archives/2015.html ; https://www.wikidata.org/wiki/Q15782503 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=112125547 （漫画栏「開始号」：2013） ; https://en.wikipedia.org/w/index.php?oldid=1377878233 （漫画栏 first：2013）"
+  },
+  {
+    "id": "comic138",
+    "kind": "漫画",
+    "query": "月刊少女野崎君",
+    "target": "月刊少女野崎くん · 椿いづみ · 2011（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q11515981"
+    ],
+    "evidence": "マンガ大賞 2015 年度名单 https://www.mangataisho.com/archives/2015.html ; https://www.wikidata.org/wiki/Q11515981 （P31=Q21198342、Q865484，P580 年份=2011） ; https://ja.wikipedia.org/w/index.php?oldid=111757218 （漫画栏「開始日」：2011）"
+  },
+  {
+    "id": "comic139",
+    "kind": "漫画",
+    "query": "魔法使的新娘",
+    "target": "魔法使いの嫁 · ヤマザキコレ · 2013（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q18460519"
+    ],
+    "evidence": "マンガ大賞 2015 年度名单 https://www.mangataisho.com/archives/2015.html ; https://www.wikidata.org/wiki/Q18460519 （P31=Q21198342，P580 年份=2013） ; https://ja.wikipedia.org/w/index.php?oldid=111368867 （漫画栏「開始日」：2013）"
+  },
+  {
+    "id": "comic140",
+    "kind": "漫画",
+    "query": "寶石之國",
+    "target": "宝石の国 · 市川春子 · 2012（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q17217234"
+    ],
+    "evidence": "マンガ大賞 2015 年度名单 https://www.mangataisho.com/archives/2015.html ; https://www.wikidata.org/wiki/Q17217234 （P31=Q21198342，P580 年份=2012） ; https://ja.wikipedia.org/w/index.php?oldid=112174201 （漫画栏「開始日」：2012）"
+  },
+  {
+    "id": "comic141",
+    "kind": "漫画",
+    "query": "姊嫁物語",
+    "target": "乙嫁語り · 森薫 · 2008（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q1072982"
+    ],
+    "evidence": "マンガ大賞 2014 年度名单 https://www.mangataisho.com/archives/2014.html ; https://www.wikidata.org/wiki/Q1072982 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=110441559 （漫画栏「開始日」：2008） ; https://en.wikipedia.org/w/index.php?oldid=1381148367 （漫画栏 first：2008）"
+  },
+  {
+    "id": "comic142",
+    "kind": "漫画",
+    "query": "七大罪",
+    "target": "七つの大罪 · 鈴木央 · 2012（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q9048543"
+    ],
+    "evidence": "マンガ大賞 2014 年度名单 https://www.mangataisho.com/archives/2014.html ; https://www.wikidata.org/wiki/Q9048543 （P31=Q21198342，P580 年份=2012） ; https://ja.wikipedia.org/w/index.php?oldid=111580169 （漫画栏「開始号」：2012）"
+  },
+  {
+    "id": "comic143",
+    "kind": "漫画",
+    "query": "暗杀教室",
+    "target": "暗殺教室 · 松井優征 · 2012（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q3277067"
+    ],
+    "evidence": "マンガ大賞 2013 年度名单 https://www.mangataisho.com/archives/2013.html ; https://www.wikidata.org/wiki/Q3277067 （P31=Q21198342，P580 年份=2012） ; https://ja.wikipedia.org/w/index.php?oldid=111860061 （漫画栏「開始日」：2012）"
+  },
+  {
+    "id": "comic144",
+    "kind": "漫画",
+    "query": "火星异种",
+    "target": "テラフォーマーズ · 原作：貴家悠／作画：橘賢一 · 2011（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q795118"
+    ],
+    "evidence": "マンガ大賞 2013 年度名单 https://www.mangataisho.com/archives/2013.html ; https://www.wikidata.org/wiki/Q795118 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=111709336 （漫画栏「開始号」：2011） ; https://en.wikipedia.org/w/index.php?oldid=1370061948 （漫画栏 first：2011）"
+  },
+  {
+    "id": "comic145",
+    "kind": "漫画",
+    "query": "大东京玩具箱",
+    "target": "大東京トイボックス · うめ · 2006（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q11436112"
+    ],
+    "evidence": "マンガ大賞 2012 年度名单 https://www.mangataisho.com/archives/2012.html ; https://www.wikidata.org/wiki/Q11436112 （P31=Q21198342，P580 年份=2006） ; https://ja.wikipedia.org/w/index.php?oldid=109571796 （漫画栏「開始号」：2006）"
+  },
+  {
+    "id": "comic146",
+    "kind": "漫画",
+    "query": "昭和元祿落語心中",
+    "target": "昭和元禄落語心中 · 雲田はるこ · 2010（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q17054436"
+    ],
+    "evidence": "マンガ大賞 2012 年度名单 https://www.mangataisho.com/archives/2012.html ; https://www.wikidata.org/wiki/Q17054436 （P31=Q21198342，P577 年份=2010） ; https://ja.wikipedia.org/w/index.php?oldid=111237494 （漫画栏「開始日」：2010）"
+  },
+  {
+    "id": "comic147",
+    "kind": "漫画",
+    "query": "漂流武士",
+    "target": "ドリフターズ · 平野耕太 · 2009（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q2702432"
+    ],
+    "evidence": "マンガ大賞 2012 年度名单 https://www.mangataisho.com/archives/2012.html ; https://www.wikidata.org/wiki/Q2702432 （P31=Q21198342，P580 年份=2009） ; https://ja.wikipedia.org/w/index.php?oldid=112272411 （漫画栏「開始」：2009）"
+  },
+  {
+    "id": "comic148",
+    "kind": "漫画",
+    "query": "錢進球場",
+    "target": "グラゼニ · 原作：森高夕次／作画：アダチケイジ · 2010（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q11300178"
+    ],
+    "evidence": "マンガ大賞 2012 年度名单 https://www.mangataisho.com/archives/2012.html ; https://www.wikidata.org/wiki/Q11300178 （P31=Q21198342，P577 年份=2010） ; https://ja.wikipedia.org/w/index.php?oldid=112207114 （漫画栏「開始日」：2010，从第一部起算）"
+  },
+  {
+    "id": "comic149",
+    "kind": "漫画",
+    "query": "恶之华",
+    "target": "惡の華 · 押見修造 · 2009（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q182662"
+    ],
+    "evidence": "マンガ大賞 2012 年度名单 https://www.mangataisho.com/archives/2012.html ; https://www.wikidata.org/wiki/Q182662 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=111609182 （漫画栏「発表期間」：2009） ; https://en.wikipedia.org/w/index.php?oldid=1389048279 （漫画栏 first：2009）"
+  },
+  {
+    "id": "comic150",
+    "kind": "漫画",
+    "query": "四月是你的谎言",
+    "target": "四月は君の嘘 · 新川直司 · 2011（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q11419997"
+    ],
+    "evidence": "マンガ大賞 2012 年度名单 https://www.mangataisho.com/archives/2012.html ; https://www.wikidata.org/wiki/Q11419997 （P31=Q21198342，P580 年份=2011） ; https://ja.wikipedia.org/w/index.php?oldid=111534926 （漫画栏「開始号」：2011）"
+  },
+  {
+    "id": "comic151",
+    "kind": "漫画",
+    "query": "鬼灯的冷彻",
+    "target": "鬼灯の冷徹 · 江口夏実 · 2011（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q11673513"
+    ],
+    "evidence": "マンガ大賞 2012 年度名单 https://www.mangataisho.com/archives/2012.html ; https://www.wikidata.org/wiki/Q11673513 （P31=Q21198342，P580 年份=2011） ; https://ja.wikipedia.org/w/index.php?oldid=111985086 （漫画栏「開始号」：2011）"
+  },
+  {
+    "id": "comic152",
+    "kind": "漫画",
+    "query": "邻座同学是怪咖",
+    "target": "となりの関くん · 森繁拓真 · 2010（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q4403765"
+    ],
+    "evidence": "マンガ大賞 2012 年度名单 https://www.mangataisho.com/archives/2012.html ; https://www.wikidata.org/wiki/Q4403765 （P31=Q21198342，P577 年份=2010） ; https://ja.wikipedia.org/w/index.php?oldid=112185210 （漫画栏「開始号」：2010）"
+  },
+  {
+    "id": "comic153",
+    "kind": "漫画",
+    "query": "3月的獅子",
+    "target": "3月のライオン · 羽海野チカ · 2007（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q4049046"
+    ],
+    "evidence": "マンガ大賞 2011 年度名单 https://www.mangataisho.com/archives/2011.html ; https://www.wikidata.org/wiki/Q4049046 （P31=Q21198342，P580 年份=2007） ; https://ja.wikipedia.org/w/index.php?oldid=112024188 （漫画栏「開始日」：2007）"
+  },
+  {
+    "id": "comic154",
+    "kind": "漫画",
+    "query": "失戀巧克力職人",
+    "target": "失恋ショコラティエ · 水城せとな · 2008（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q11444799"
+    ],
+    "evidence": "マンガ大賞 2011 年度名单 https://www.mangataisho.com/archives/2011.html ; https://www.wikidata.org/wiki/Q11444799 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=112282674 （漫画栏「開始号」：2008） ; https://en.wikipedia.org/w/index.php?oldid=1372934590 （漫画栏 first：2008）"
+  },
+  {
+    "id": "comic155",
+    "kind": "漫画",
+    "query": "进击的巨人",
+    "target": "進撃の巨人 · 諫山創（奖录：諌山創） · 2009（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q586025"
+    ],
+    "evidence": "マンガ大賞 2011 年度名单 https://www.mangataisho.com/archives/2011.html ; https://www.wikidata.org/wiki/Q586025 （P31=Q21198342，P580 年份=2009） ; https://ja.wikipedia.org/w/index.php?oldid=112246215 （漫画栏「開始日」：2009）"
+  },
+  {
+    "id": "comic156",
+    "kind": "漫画",
+    "query": "刻刻",
+    "target": "刻刻 · 堀尾省太 · 2008（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q11397015"
+    ],
+    "evidence": "マンガ大賞 2011 年度名单 https://www.mangataisho.com/archives/2011.html ; https://www.wikidata.org/wiki/Q11397015 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=111985117 （漫画栏「開始日」：2008） ; https://en.wikipedia.org/w/index.php?oldid=1371153870 （漫画栏 first：2008）"
+  },
+  {
+    "id": "comic157",
+    "kind": "漫画",
+    "query": "爆漫王。",
+    "target": "バクマン。 · 原作：大場つぐみ／作画：小畑健 · 2008（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q804555"
+    ],
+    "evidence": "マンガ大賞 2010 年度名单 https://www.mangataisho.com/archives/2010.html ; https://www.wikidata.org/wiki/Q804555 （P31=Q21198342，P577 年份=2008） ; https://ja.wikipedia.org/w/index.php?oldid=112112835 （漫画栏「開始日」：2008）"
+  },
+  {
+    "id": "comic158",
+    "kind": "漫画",
+    "query": "海月姬",
+    "target": "海月姫 · 東村アキコ · 2008（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q1360690"
+    ],
+    "evidence": "マンガ大賞 2010 年度名单 https://www.mangataisho.com/archives/2010.html ; https://www.wikidata.org/wiki/Q1360690 （P31=Q21198342，P580 年份=2008） ; https://ja.wikipedia.org/w/index.php?oldid=112064792 （漫画栏「開始号」：2008）"
+  },
+  {
+    "id": "comic159",
+    "kind": "漫画",
+    "query": "花牌情緣",
+    "target": "ちはやふる · 末次由紀 · 2007（开载年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q182469"
+    ],
+    "evidence": "マンガ大賞 2009 年度名单 https://www.mangataisho.com/archives/2009.html ; https://www.wikidata.org/wiki/Q182469 （P31=Q21198342，P580 年份=2007） ; https://ja.wikipedia.org/w/index.php?oldid=112182512 （漫画栏「開始日」：2007）"
+  },
+  {
+    "id": "comic160",
+    "kind": "漫画",
+    "query": "圣哥传",
+    "target": "聖☆おにいさん · 中村光 · 2006（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q2701621"
+    ],
+    "evidence": "マンガ大賞 2009 年度名单 https://www.mangataisho.com/archives/2009.html ; https://www.wikidata.org/wiki/Q2701621 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=112285013 （漫画栏「開始号」：2006） ; https://en.wikipedia.org/w/index.php?oldid=1389847551 （漫画栏 first：2006）"
+  },
+  {
+    "id": "comic161",
+    "kind": "漫画",
+    "query": "美食猎人TORIKO",
+    "target": "トリコ · 島袋光年 · 2008（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q1200095"
+    ],
+    "evidence": "マンガ大賞 2009 年度名单 https://www.mangataisho.com/archives/2009.html ; https://www.wikidata.org/wiki/Q1200095 （P31=Q21198342） ; https://ja.wikipedia.org/w/index.php?oldid=110563423 （漫画栏「開始号」：2008） ; https://en.wikipedia.org/w/index.php?oldid=1381405371 （漫画栏 first：2008）"
+  },
+  {
+    "id": "comic162",
+    "kind": "漫画",
+    "query": "豆芽小文",
+    "target": "もやしもん · 石川雅之 · 2004（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q2555837"
+    ],
+    "evidence": "マンガ大賞 2008 年度名单 https://www.mangataisho.com/archives/2008.html ; https://www.wikidata.org/wiki/Q2555837 （P31=Q21198342，P580 年份=2004） ; https://ja.wikipedia.org/w/index.php?oldid=112282137 （漫画栏「開始号」：2004）"
+  },
+  {
+    "id": "comic163",
+    "kind": "漫画",
+    "query": "昨日的美食",
+    "target": "きのう何食べた? · よしながふみ · 2007（起刊号标年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q5362533"
+    ],
+    "evidence": "マンガ大賞 2008 年度名单 https://www.mangataisho.com/archives/2008.html ; https://www.wikidata.org/wiki/Q5362533 （P31=Q21198342，P580 年份=2007） ; https://ja.wikipedia.org/w/index.php?oldid=110529173 （漫画栏「開始号」：2007）"
+  },
+  {
+    "id": "comic164",
+    "kind": "漫画",
+    "query": "Saga",
+    "target": "Saga (comics) · Brian K. Vaughan & Fiona Staples · 2012（首发年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q3790673"
+    ],
+    "evidence": "官方 Eisner Award 页面：https://imagecomics.com/comics/releases/saga-1; https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2010s/ 或 https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2020s/（Best 类别，2017 年奖，Brian K. Vaughan & Fiona Staples） ; https://www.wikidata.org/wiki/Q3790673（P31=Q14406742，P577/P580=2012） ; https://imagecomics.com/comics/releases/saga-1（首期出版页）"
+  },
+  {
+    "id": "comic165",
+    "kind": "漫画",
+    "query": "Monstress",
+    "target": "Monstress (comics) · Marjorie Liu & Sana Takeda · 2015（首发年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q21775821"
+    ],
+    "evidence": "官方 Eisner Award 页面：https://imagecomics.com/comics/releases/monstress-1; https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2010s/ 或 https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2020s/（Best 类别，2018 年奖，Marjorie Liu & Sana Takeda） ; https://www.wikidata.org/wiki/Q21775821（P31=Q14406742，P577/P580=2015） ; https://imagecomics.com/comics/releases/monstress-1（首期出版页）"
+  },
+  {
+    "id": "comic166",
+    "kind": "漫画",
+    "query": "Chew",
+    "target": "Chew (comics) · John Layman & Rob Guillory · 2009（首发年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q2055645"
+    ],
+    "evidence": "官方 Eisner Award 页面：https://imagecomics.com/comics/releases/chew-1; https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2010s/ 或 https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2020s/（Best 类别，2011 年奖，John Layman & Rob Guillory） ; https://www.wikidata.org/wiki/Q2055645（P31=Q14406742，P577/P580=2009） ; https://imagecomics.com/comics/releases/chew-1（首期出版页）"
+  },
+  {
+    "id": "comic167",
+    "kind": "漫画",
+    "query": "The Walking Dead",
+    "target": "The Walking Dead (comic book) · Robert Kirkman & Tony Moore · 2003（首发年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q340181"
+    ],
+    "evidence": "官方 Eisner Award 页面：https://imagecomics.com/comics/releases/the-walking-dead-1; https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2010s/ 或 https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2020s/（Best 类别，2010 年奖，Robert Kirkman & Tony Moore） ; https://www.wikidata.org/wiki/Q340181（P31=Q14406742，P577/P580=2003） ; https://imagecomics.com/comics/releases/the-walking-dead-1（首期出版页）"
+  },
+  {
+    "id": "comic168",
+    "kind": "漫画",
+    "query": "Southern Bastards",
+    "target": "Southern Bastards · Jason Aaron & Jason Latour · 2014（首发年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q20050066"
+    ],
+    "evidence": "官方 Eisner Award 页面：https://imagecomics.com/comics/releases/southern-bastards-1; https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2010s/ 或 https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2020s/（Best 类别，2016 年奖，Jason Aaron & Jason Latour） ; https://www.wikidata.org/wiki/Q20050066（P31=Q14406742，P577/P580=2014） ; https://imagecomics.com/comics/releases/southern-bastards-1（首期出版页）"
+  },
+  {
+    "id": "comic169",
+    "kind": "漫画",
+    "query": "Gideon Falls",
+    "target": "Gideon Falls · Jeff Lemire & Andrea Sorrentino · 2018（首发年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q65117116"
+    ],
+    "evidence": "官方 Eisner Award 页面：https://imagecomics.com/comics/releases/gideon-falls-1; https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2010s/ 或 https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2020s/（Best 类别，2019 年奖，Jeff Lemire & Andrea Sorrentino） ; https://www.wikidata.org/wiki/Q65117116（P31=Q14406742，P577/P580=2018） ; https://imagecomics.com/comics/releases/gideon-falls-1（首期出版页）"
+  },
+  {
+    "id": "comic170",
+    "kind": "漫画",
+    "query": "Sex Criminals",
+    "target": "Sex Criminals · Matt Fraction & Chip Zdarsky · 2013（首发年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q17032564"
+    ],
+    "evidence": "官方 Eisner Award 页面：https://imagecomics.com/comics/releases/sex-criminals-1; https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2010s/ 或 https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2020s/（Best 类别，2014 年奖，Matt Fraction & Chip Zdarsky） ; https://www.wikidata.org/wiki/Q17032564（P31=Q14406742，P577/P580=2013） ; https://imagecomics.com/comics/releases/sex-criminals-1（首期出版页）"
+  },
+  {
+    "id": "comic171",
+    "kind": "漫画",
+    "query": "Asterios Polyp",
+    "target": "Asterios Polyp · David Mazzucchelli · 2009（首发年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q2868403"
+    ],
+    "evidence": "官方 Eisner Award 页面：https://www.wikidata.org/wiki/Q2868403; https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2010s/ 或 https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2020s/（Best 类别，2010 年奖，David Mazzucchelli） ; https://www.wikidata.org/wiki/Q2868403（P31=Q2831984,Q1004,Q725377，P577/P580=2009）"
+  },
+  {
+    "id": "comic172",
+    "kind": "漫画",
+    "query": "This One Summer",
+    "target": "This One Summer · Mariko Tamaki & Jillian Tamaki · 2014（首发年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q21511960"
+    ],
+    "evidence": "官方 Eisner Award 页面：https://www.wikidata.org/wiki/Q21511960; https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2010s/ 或 https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2020s/（Best 类别，2015 年奖，Mariko Tamaki & Jillian Tamaki） ; https://www.wikidata.org/wiki/Q21511960（P31=Q2831984,Q725377，P577/P580=2014）"
+  },
+  {
+    "id": "comic173",
+    "kind": "漫画",
+    "query": "Building Stories",
+    "target": "Building Stories · Chris Ware · 2012（首发年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q4986509"
+    ],
+    "evidence": "官方 Eisner Award 页面：https://www.wikidata.org/wiki/Q4986509; https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2010s/ 或 https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2020s/（Best 类别，2013 年奖，Chris Ware） ; https://www.wikidata.org/wiki/Q4986509（P31=Q2831984，P577/P580=2012）"
+  },
+  {
+    "id": "comic174",
+    "kind": "漫画",
+    "query": "My Favorite Thing Is Monsters",
+    "target": "My Favorite Thing Is Monsters · Emil Ferris · 2017（首发年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q47514925"
+    ],
+    "evidence": "官方 Eisner Award 页面：https://www.wikidata.org/wiki/Q47514925; https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2010s/ 或 https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2020s/（Best 类别，2018 年奖，Emil Ferris） ; https://www.wikidata.org/wiki/Q47514925（P31=Q725377,Q1004，P577/P580=2017）"
+  },
+  {
+    "id": "comic175",
+    "kind": "漫画",
+    "query": "Black Hammer",
+    "target": "Black Hammer (comics) · Jeff Lemire & Dean Ormston · 2016（首发年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q48990106"
+    ],
+    "evidence": "官方 Eisner Award 页面：https://www.wikidata.org/wiki/Q48990106; https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2010s/ 或 https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2020s/（Best 类别，2017 年奖，Jeff Lemire & Dean Ormston） ; https://www.wikidata.org/wiki/Q48990106（P31=Q14406742，P577/P580=2016）"
+  },
+  {
+    "id": "comic176",
+    "kind": "漫画",
+    "query": "Battlepug",
+    "target": "Battlepug · Mike Norton · 2011（首发年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q4873181"
+    ],
+    "evidence": "官方 Eisner Award 页面：https://www.wikidata.org/wiki/Q4873181; https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2010s/ 或 https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2020s/（Best 类别，2012 年奖，Mike Norton） ; https://www.wikidata.org/wiki/Q4873181（P31=Q838795,Q213369，P577/P580=2011）"
+  },
+  {
+    "id": "comic177",
+    "kind": "漫画",
+    "query": "Smile",
+    "target": "Smile (comic book) · Raina Telgemeier · 2010（首发年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q7544610"
+    ],
+    "evidence": "官方 Eisner Award 页面：https://www.wikidata.org/wiki/Q7544610; https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2010s/ 或 https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2020s/（Best 类别，2011 年奖，Raina Telgemeier） ; https://www.wikidata.org/wiki/Q7544610（P31=Q725377，P577/P580=2010）"
+  },
+  {
+    "id": "comic178",
+    "kind": "漫画",
+    "query": "Sisters",
+    "target": "Sisters (graphic novel) · Raina Telgemeier · 2014（首发年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q48815861"
+    ],
+    "evidence": "官方 Eisner Award 页面：https://www.wikidata.org/wiki/Q48815861; https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2010s/ 或 https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2020s/（Best 类别，2015 年奖，Raina Telgemeier） ; https://www.wikidata.org/wiki/Q48815861（P31=Q725377,Q7725634，P577/P580=2014）"
+  },
+  {
+    "id": "comic179",
+    "kind": "漫画",
+    "query": "Ducks: Two Years in the Oil Sands",
+    "target": "Ducks: Two Years in the Oil Sands · Kate Beaton · 2022（首发年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q115818130"
+    ],
+    "evidence": "官方 Eisner Award 页面：https://www.wikidata.org/wiki/Q115818130; https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2010s/ 或 https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2020s/（Best 类别，2023 年奖，Kate Beaton） ; https://www.wikidata.org/wiki/Q115818130（P31=Q7725634,Q725377，P577/P580=2022）"
+  },
+  {
+    "id": "comic180",
+    "kind": "漫画",
+    "query": "Roaming",
+    "target": "Roaming (graphic novel) · Mariko Tamaki & Jillian Tamaki · 2023（首发年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q126164216"
+    ],
+    "evidence": "官方 Eisner Award 页面：https://www.wikidata.org/wiki/Q126164216; https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2010s/ 或 https://www.comic-con.org/awards/eisner-awards/past-recipients/past-recipenties-2020s/（Best 类别，2024 年奖，Mariko Tamaki & Jillian Tamaki） ; https://www.wikidata.org/wiki/Q126164216（P31=Q725377，P577/P580=2023）"
+  },
+  {
+    "id": "comic181",
+    "kind": "漫画",
+    "query": "守娘",
+    "target": "守娘 · 小峱峱 · 2018（首发年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q139719975"
+    ],
+    "evidence": "CCC官方作品页：首次刊载于2018年11月28日《CCC創作集9号》，作者小峱峱；页面标注金漫獎 ; https://www.creative-comic.tw/zh/comics/101 ; https://www.wikidata.org/wiki/Q139719975"
+  },
+  {
+    "id": "comic182",
+    "kind": "漫画",
+    "query": "北城百畫帖",
+    "target": "北城百畫帖 · AKRU（沈穎杰） · 2011（首发年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q19851968"
+    ],
+    "evidence": "CCC官方作品页：作者AKRU、蓋亞文化；台湾漫画基地资料称作品获2011年第2届金漫獎；维基条目版本记录漫画身份 ; https://www.creative-comic.tw/zh/comics/165 ; https://www.wikidata.org/wiki/Q19851968"
+  },
+  {
+    "id": "comic183",
+    "kind": "漫画",
+    "query": "記憶的怪物",
+    "target": "記憶的怪物 · MAE · 2015（首发年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q109342652"
+    ],
+    "evidence": "竹書房Qpa官方页列《記憶の怪物1》及作者MAE；原刊资料记录台湾《花漾》2015年12月号开始；维基资料P31=Taiwanese manhua series ; https://bl.takeshobo.co.jp/qpa/archive/4642/ ; https://www.wikidata.org/wiki/Q109342652"
+  },
+  {
+    "id": "comic184",
+    "kind": "漫画",
+    "query": "摺紙戰士",
+    "target": "摺紙戰士 · 周顯宗 · 1996（首发年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q488524"
+    ],
+    "evidence": "台湾漫画基地第1届金漫獎官方页列《摺紙戰士》/周顯宗最佳少年漫畫；维基书目表记录1996年首卷发售及漫画类型 ; https://www.tcb.tw/zh/award/1 ; https://www.wikidata.org/wiki/Q488524"
+  },
+  {
+    "id": "comic185",
+    "kind": "漫画",
+    "query": "火鳳燎原",
+    "target": "火鳳燎原 · 陳某 · 2001（首发年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q844470"
+    ],
+    "evidence": "条目漫画栏记录《少年快報》2001年第15期起刊，作者陳某，P31=Hong Kong/Chinese manhua series；本条仅采用公开版本记录，官方出版社首页未确认 ; https://zh.wikipedia.org/w/index.php?oldid=95862188 ; https://www.wikidata.org/wiki/Q844470"
+  },
+  {
+    "id": "comic186",
+    "kind": "漫画",
+    "query": "長歌行",
+    "target": "長歌行 · 夏達 · 2011（首发年） · 原作漫画（非动画版）",
+    "expected": [
+      "wikidata:item:Q10564441"
+    ],
+    "evidence": "漫画栏记录2011年8月开始；条目标注中国/日本漫画、作者夏達、集英社《Ultra Jump》日文连载；集英社图书条目链接暂受限，列为可核对条目 ; https://zh.wikipedia.org/w/index.php?oldid=95018993 ; https://www.wikidata.org/wiki/Q10564441"
+  }
+]

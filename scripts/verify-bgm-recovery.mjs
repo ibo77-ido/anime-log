@@ -91,8 +91,8 @@ try {
   assert.equal(items[1].totalEps, null)
   const subject = await get('subject?id=10')
   assert.equal(subject.totalEps, 2)
-  assert.equal(subject.airedEps, null)
-  assert.deepEqual(subject.episodes, [{ no: 1, title: '第一集' }, { no: 2, title: '第二集' }])
+  assert.equal(subject.airedEps, 1) // 未补齐第 2 集日期，不应抹掉已确认的第 1 集
+  assert.deepEqual(subject.episodes, [{ no: 1, title: '第一集', airDate: '2025-01-01' }, { no: 2, title: '第二集' }])
   const metadataOnly = await get('subject?id=20')
   assert.equal(metadataOnly.title, '测试 OVA')
   assert.equal(metadataOnly.totalEps, null)

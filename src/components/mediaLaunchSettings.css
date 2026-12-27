@@ -1,0 +1,63 @@
+.ml-settings {
+  padding-block: 16px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  color: var(--text);
+}
+.ml-settings h4 { margin: 0 0 5px; font-size: 15px; }
+.ml-settings summary { padding: 12px 0; cursor: pointer; font-weight: 600; }
+.ml-settings details + details { border-top: 1px solid var(--line); }
+.ml-settings p, .ml-settings .mls-info span {
+  margin: 3px 0 9px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+.ml-settings .ml-row { padding: 3px 0; border-top: 1px solid var(--line); }
+.ml-settings .ml-row label { display: flex; align-items: center; min-width: 0; cursor: pointer; }
+.ml-settings .ml-row input { width: 16px; height: 16px; accent-color: var(--accent); }
+.ml-settings button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 6px 11px;
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+}
+.ml-settings button:disabled { opacity: .55; cursor: default; }
+.ml-settings button:hover:not(:disabled) { border-color: currentColor; }
+.ml-settings ul { list-style: none; margin: 0; padding: 0; }
+.ml-settings li { padding: 12px 0; border-top: 1px solid var(--line); }
+.ml-settings .mls-info, .ml-settings .mls-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; }
+.ml-settings .mls-info span { margin: 0; }
+.ml-settings .mls-actions .mls-remove { margin-left: auto; }
+.ml-settings .mls-actions .mls-save { color: var(--on-accent); border-color: transparent; background: var(--accent); }
+.ml-settings .mls-replace .mls-address { margin-bottom: 0; background: var(--surface); }
+.ml-settings .mls-replace .mls-actions { justify-content: flex-end; }
+.ml-settings .mls-address {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 10px;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  user-select: text;
+}
+.ml-settings .mls-remove, .ml-settings [role='alert'] { color: var(--danger, #bc463e); }
+.ml-settings [role='status']:not(:empty) { padding: 9px 0; font-size: 13px; }
+@media (max-width: 380px) {
+  .ml-settings .mls-actions { gap: 6px; }
+  .ml-settings .mls-actions button { padding-inline: 6px; }
+}

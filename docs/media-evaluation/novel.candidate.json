@@ -1,0 +1,1102 @@
+[
+  {
+    "id": "nov001",
+    "kind": "小说",
+    "group": "热门",
+    "query": "太阳照在桑干河上",
+    "target": "太阳照在桑干河上 · 丁玲 · 1948 年（榜单年份） · 长篇小说",
+    "evidence": "https://wyb.chinawriter.com.cn/content/202206/06/content65087.html （《文艺报》百部文艺作品榜单，长篇小说条目：丁玲，1948 年） ; https://www.wikidata.org/wiki/Q10941801 （P50 缺录，中文描述署丁玲）",
+    "expected": [
+      "wikidata:item:Q10941801"
+    ]
+  },
+  {
+    "id": "nov002",
+    "kind": "小说",
+    "group": "热门",
+    "query": "林海雪原",
+    "target": "林海雪原 · 曲波 · 1957 年（榜单年份） · 长篇小说",
+    "evidence": "https://wyb.chinawriter.com.cn/content/202206/06/content65087.html （《文艺报》百部文艺作品榜单，长篇小说条目：曲波，1957 年） ; https://www.wikidata.org/wiki/Q6775955 （P50=Q6059091，P577=1957）",
+    "expected": [
+      "wikidata:item:Q6775955"
+    ]
+  },
+  {
+    "id": "nov003",
+    "kind": "小说",
+    "group": "热门",
+    "query": "青春之歌",
+    "target": "青春之歌 · 杨沫 · 1958 年（榜单年份） · 长篇小说",
+    "evidence": "https://wyb.chinawriter.com.cn/content/202206/06/content65087.html （《文艺报》百部文艺作品榜单，长篇小说条目：杨沫，1958 年） ; https://www.wikidata.org/wiki/Q15929872 （P50=Q8048434）",
+    "expected": [
+      "wikidata:item:Q15929872"
+    ]
+  },
+  {
+    "id": "nov004",
+    "kind": "小说",
+    "group": "热门",
+    "query": "红岩",
+    "target": "红岩 · 罗广斌、杨益言 · 1961 年（榜单年份） · 长篇小说",
+    "evidence": "https://wyb.chinawriter.com.cn/content/202206/06/content65087.html （《文艺报》百部文艺作品榜单，长篇小说条目：罗广斌、杨益言，1961 年） ; https://www.wikidata.org/wiki/Q7303947 （P50=Q16076630 仅罗广斌；英文描述及榜单均列两位作者，P577=1961）",
+    "expected": [
+      "wikidata:item:Q7303947"
+    ]
+  },
+  {
+    "id": "nov005",
+    "kind": "小说",
+    "group": "热门",
+    "query": "平凡的世界",
+    "target": "平凡的世界 · 路遥 · 1986—1989 年（榜单所列时段） · 长篇小说",
+    "evidence": "https://wyb.chinawriter.com.cn/content/202206/06/content65087.html （《文艺报》百部文艺作品榜单，长篇小说条目：路遥，1986—1989 年） ; https://www.wikidata.org/wiki/Q11060677 （P50=Q3369552，P577=1986）",
+    "expected": [
+      "wikidata:item:Q11060677"
+    ]
+  },
+  {
+    "id": "nov006",
+    "kind": "小说",
+    "group": "热门",
+    "query": "尘埃落定",
+    "target": "尘埃落定 · 阿来 · 1998 年（榜单年份） · 长篇小说",
+    "evidence": "https://wyb.chinawriter.com.cn/content/202206/06/content65087.html （《文艺报》百部文艺作品榜单，长篇小说条目：阿来，1998 年） ; https://www.wikidata.org/wiki/Q10931174 （P50=Q709542）",
+    "expected": [
+      "wikidata:item:Q10931174"
+    ]
+  },
+  {
+    "id": "nov007",
+    "kind": "小说",
+    "group": "热门",
+    "query": "芙蓉镇",
+    "target": "芙蓉镇 · 古华 · 1981 年（出版） · 长篇小说",
+    "evidence": "https://www.chinawriter.com.cn/n1/2019/0816/c405645-31300293.html （第一届茅盾文学奖，芙蓉镇，古华） ; https://www.chinawriter.com.cn/xdzj/288.shtml （1981 年，古华著作书目，人民文学出版社） ; https://www.wikidata.org/wiki/Q15916523 （P50=Q5353805）",
+    "expected": [
+      "wikidata:item:Q15916523"
+    ]
+  },
+  {
+    "id": "nov008",
+    "kind": "小说",
+    "group": "热门",
+    "query": "少年天子",
+    "target": "少年天子 · 凌力 · 1987 年（出版） · 长篇小说",
+    "evidence": "https://www.chinawriter.com.cn/n1/2019/0816/c405645-31300293.html （第三届茅盾文学奖，少年天子，凌力） ; https://www.chinawriter.com.cn/xdzj/570.shtml （1987 年，凌力著作书目，北京十月文艺出版社） ; https://www.wikidata.org/wiki/Q11036381 （P50=Q3369376）",
+    "expected": [
+      "wikidata:item:Q11036381"
+    ]
+  },
+  {
+    "id": "nov009",
+    "kind": "小说",
+    "group": "热门",
+    "query": "穆斯林的葬礼",
+    "target": "穆斯林的葬礼 · 霍达 · 1988 年（出版） · 长篇小说",
+    "evidence": "https://www.chinawriter.com.cn/n1/2019/0816/c405645-31300293.html （第三届茅盾文学奖，穆斯林的葬礼，霍达） ; https://www.chinawriter.com.cn/n1/2017/1011/c405170-29579414.html （1988 年，《文艺报》报道，北京十月文艺出版社） ; https://www.wikidata.org/wiki/Q15926431 （P50=Q3369425，P577=1988）",
+    "expected": [
+      "wikidata:item:Q15926431"
+    ]
+  },
+  {
+    "id": "nov010",
+    "kind": "小说",
+    "group": "热门",
+    "query": "白鹿原",
+    "target": "白鹿原 · 陈忠实 · 1993 年（单行本初版） · 长篇小说",
+    "evidence": "https://www.chinawriter.com.cn/n1/2019/0816/c405645-31300293.html （第四届茅盾文学奖，白鹿原，陈忠实，获奖版本为修订本） ; https://www.chinawriter.com.cn/n1/2021/1217/c419387-32310587.html （1993 年，人民文学出版社 6 月单行本初版；获奖的修订本于 1997 年 12 月出版） ; https://www.wikidata.org/wiki/Q15905509 （P50=Q3369454，P577=1993）",
+    "expected": [
+      "wikidata:item:Q15905509"
+    ]
+  },
+  {
+    "id": "nov011",
+    "kind": "小说",
+    "group": "热门",
+    "query": "长恨歌",
+    "target": "长恨歌 · 王安忆 · 1995 年（期刊连载） · 长篇小说",
+    "evidence": "https://www.chinawriter.com.cn/n1/2019/0816/c405645-31300293.html （第五届茅盾文学奖，长恨歌，王安忆） ; https://www.chinawriter.com.cn/n1/2018/1227/c422862-30491564.html （1995 年，《钟山》第 2—4 期连载，王安忆名下） ; https://www.wikidata.org/wiki/Q15954677 （P50=Q453321，P577=1995）",
+    "expected": [
+      "wikidata:item:Q15954677"
+    ]
+  },
+  {
+    "id": "nov012",
+    "kind": "小说",
+    "group": "热门",
+    "query": "暗算",
+    "target": "暗算 · 麦家 · 2003 年（初版） · 长篇小说",
+    "evidence": "https://www.chinawriter.com.cn/n1/2019/0816/c405645-31300293.html （第七届茅盾文学奖，暗算，麦家） ; https://www.chinawriter.com.cn/n1/2025/1110/c404030-40600239.html （2003 年，世界知识出版社 7 月初版） ; https://www.wikidata.org/wiki/Q11090368 （P50=Q8974704）",
+    "expected": [
+      "wikidata:item:Q11090368"
+    ]
+  },
+  {
+    "id": "nov013",
+    "kind": "小说",
+    "group": "热门",
+    "query": "秦腔",
+    "target": "秦腔 · 贾平凹 · 2005 年（出版） · 长篇小说",
+    "evidence": "https://www.chinawriter.com.cn/n1/2019/0816/c405645-31300293.html （第七届茅盾文学奖，秦腔，贾平凹） ; https://www.chinawriter.com.cn/n1/2016/0627/c405078-28499869.html （2005 年，中国作家网书汇，作家出版社 4 月版，ISBN 7506332175） ; https://www.wikidata.org/wiki/Q18226769 （P50=Q713478）",
+    "expected": [
+      "wikidata:item:Q18226769"
+    ]
+  },
+  {
+    "id": "nov014",
+    "kind": "小说",
+    "group": "热门",
+    "query": "额尔古纳河右岸",
+    "target": "额尔古纳河右岸 · 迟子建 · 2005 年（出版） · 长篇小说",
+    "evidence": "https://www.chinawriter.com.cn/n1/2019/0816/c405645-31300293.html （第七届茅盾文学奖，额尔古纳河右岸，迟子建） ; https://wyb.chinawriter.com.cn/content/202312/01/content72638.html （2005 年，《文艺报》选摘书目信息，北京十月文艺出版社 12 月版） ; https://www.wikidata.org/wiki/Q17160959 （P50=Q8939649）",
+    "expected": [
+      "wikidata:item:Q17160959"
+    ]
+  },
+  {
+    "id": "nov015",
+    "kind": "小说",
+    "group": "热门",
+    "query": "推拿",
+    "target": "推拿 · 毕飞宇 · 2008 年（出版） · 长篇小说",
+    "evidence": "https://image.chinawriter.com.cn/61/2011/0516/U3875P843T61D462F784DT20110516112442.pdf （第八届茅盾文学奖参评目录，《文艺报》2011-05-16，序号 125：毕飞宇，人民文学出版社 2008 年 9 月） ; https://www.wikidata.org/wiki/Q48838067 （P50=Q327407，P577=2008）",
+    "expected": [
+      "wikidata:item:Q48838067"
+    ]
+  },
+  {
+    "id": "nov016",
+    "kind": "小说",
+    "group": "热门",
+    "query": "蛙",
+    "target": "蛙 · 莫言 · 2009 年（出版） · 长篇小说",
+    "evidence": "https://image.chinawriter.com.cn/61/2011/0516/U3875P843T61D462F784DT20110516112442.pdf （第八届茅盾文学奖参评目录，《文艺报》2011-05-16，序号 42：莫言，上海文艺出版社 2009 年 12 月） ; https://www.wikidata.org/wiki/Q6709788 （P50=Q8998，P577=2009）",
+    "expected": [
+      "wikidata:item:Q6709788"
+    ]
+  },
+  {
+    "id": "nov017",
+    "kind": "小说",
+    "group": "热门",
+    "query": "一句顶一万句",
+    "target": "一句顶一万句 · 刘震云 · 2009 年（出版） · 长篇小说",
+    "evidence": "https://image.chinawriter.com.cn/61/2011/0516/U3875P843T61D462F784DT20110516112442.pdf （第八届茅盾文学奖参评目录，《文艺报》2011-05-16，序号 2：刘震云，长江文艺出版社 2009 年 3 月） ; https://www.wikidata.org/wiki/Q7093172 （P50=Q706370，P577=2009）",
+    "expected": [
+      "wikidata:item:Q7093172"
+    ]
+  },
+  {
+    "id": "nov018",
+    "kind": "小说",
+    "group": "热门",
+    "query": "生命册",
+    "target": "生命册 · 李佩甫 · 2012 年（出版） · 长篇小说",
+    "evidence": "https://www.chinawriter.com.cn/n1/2016/0707/c403963-28533609.html （第九届茅盾文学奖评奖办公室第 2 号公告，提名表第 1 项：李佩甫，作家出版社 2012年3月） ; https://www.wikidata.org/wiki/Q24837018 （P50=Q21000349）",
+    "expected": [
+      "wikidata:item:Q24837018"
+    ]
+  },
+  {
+    "id": "nov019",
+    "kind": "小说",
+    "group": "热门",
+    "query": "繁花",
+    "target": "繁花 · 金宇澄 · 2013 年（单行本） · 长篇小说",
+    "evidence": "https://www.chinawriter.com.cn/n1/2016/0707/c403963-28533609.html （第九届茅盾文学奖评奖办公室第 2 号公告，提名表第 4 项：金宇澄，上海文艺出版社 2013年3月） ; https://www.chinawriter.com.cn/n1/2018/0329/c403993-29897307.html （第 11 项列 2012 年，与 P577 同年；本条采用评奖公告的单行本出版年） ; https://www.wikidata.org/wiki/Q16690820 （P50=Q21000347，P577=2012）",
+    "expected": [
+      "wikidata:item:Q16690820"
+    ]
+  },
+  {
+    "id": "nov020",
+    "kind": "小说",
+    "group": "热门",
+    "query": "人世间",
+    "target": "人世间 · 梁晓声 · 2017 年（出版） · 长篇小说",
+    "evidence": "https://www.chinawriter.com.cn/n1/2019/0812/c403993-31290579.html （第十届茅盾文学奖评奖办公室第 2 号公告，提名表第 3 项：梁晓声，中国青年出版社 2017年11月） ; https://www.wikidata.org/wiki/Q109343069 （P50=Q8986732）",
+    "expected": [
+      "wikidata:item:Q109343069"
+    ]
+  },
+  {
+    "id": "nov021",
+    "kind": "小说",
+    "group": "热门",
+    "query": "北上",
+    "target": "北上 · 徐则臣 · 2018 年（出版） · 长篇小说",
+    "evidence": "https://www.chinawriter.com.cn/n1/2019/0812/c403993-31290579.html （第十届茅盾文学奖评奖办公室第 2 号公告，提名表第 9 项：徐则臣，北京十月文艺出版社 2018年12月） ; https://www.wikidata.org/wiki/Q136687901 （P50=Q9140495，P577=2018）",
+    "expected": [
+      "wikidata:item:Q136687901"
+    ]
+  },
+  {
+    "id": "nov022",
+    "kind": "小说",
+    "group": "热门",
+    "query": "诛仙",
+    "target": "诛仙 · 萧鼎 · 2003 年（榜单年份） · 网络小说系列",
+    "evidence": "https://www.chinawriter.com.cn/n1/2018/0329/c403993-29897307.html （中国网络文学20年20部作品，第 5 项：萧鼎，2003 年） ; https://www.chinawriter.com.cn/wxpl/2013/2013-04-25/160850.html （首卷 2003 年在台湾出版，2005 年在大陆出版，勿将地区版年混用） ; https://www.wikidata.org/wiki/Q6671467 （P31 含 Q1667921，P50=Q6718702）",
+    "expected": [
+      "wikidata:item:Q6671467"
+    ]
+  },
+  {
+    "id": "nov023",
+    "kind": "小说",
+    "group": "热门",
+    "query": "鬼吹灯",
+    "target": "鬼吹灯 · 天下霸唱 · 2006 年（榜单年份） · 网络小说系列",
+    "evidence": "https://www.chinawriter.com.cn/n1/2018/0329/c403993-29897307.html （中国网络文学20年20部作品，第 13 项：天下霸唱，2006 年） ; https://www.chinawriter.com.cn/n1/2016/0627/c405074-28500496.html （作者简介核笔名：天下霸唱，本名张牧野） ; https://www.wikidata.org/wiki/Q5557059 （P31 含 Q1667921，P50=Q9136929，P577=2006）",
+    "expected": [
+      "wikidata:item:Q5557059"
+    ]
+  },
+  {
+    "id": "nov024",
+    "kind": "小说",
+    "group": "热门",
+    "query": "斗罗大陆",
+    "target": "斗罗大陆 · 唐家三少 · 2008 年（榜单年份） · 网络小说系列",
+    "evidence": "https://www.chinawriter.com.cn/n1/2018/0329/c403993-29897307.html （中国网络文学20年20部作品，第 7 项：唐家三少，2008 年） ; https://www.wikidata.org/wiki/Q19855764 （P31 含 Q1667921，P50=Q9651540）",
+    "expected": [
+      "wikidata:item:Q19855764"
+    ]
+  },
+  {
+    "id": "nov025",
+    "kind": "小说",
+    "group": "热门",
+    "query": "全职高手",
+    "target": "全职高手 · 蝴蝶蓝 · 2011 年（榜单年份） · 网络小说系列",
+    "evidence": "https://www.chinawriter.com.cn/n1/2018/0329/c403993-29897307.html （中国网络文学20年20部作品，第 19 项：蝴蝶蓝，2011 年） ; https://www.wikidata.org/wiki/Q28416667 （P31 含 Q1667921，P50=Q19854270）",
+    "expected": [
+      "wikidata:item:Q28416667"
+    ]
+  },
+  {
+    "id": "nov026",
+    "kind": "小说",
+    "group": "近期",
+    "query": "Other Worlds Than These",
+    "target": "Other Worlds Than These · 2026 · 小说 · Other Worlds Than These",
+    "evidence": "https://en.wikipedia.org/wiki/Other_Worlds_Than_These ; https://www.wikidata.org/wiki/Q131938811（P7937=Q8261，P577 返回中最早年=2026，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q131938811"
+    ]
+  },
+  {
+    "id": "nov027",
+    "kind": "小说",
+    "group": "近期",
+    "query": "Yesteryear",
+    "target": "Yesteryear · 2026 · 小说 · Yesteryear (novel)",
+    "evidence": "https://en.wikipedia.org/wiki/Yesteryear_(novel) ; https://www.wikidata.org/wiki/Q139665999（P7937=Q8261，P577 返回中最早年=2026，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q139665999"
+    ]
+  },
+  {
+    "id": "nov028",
+    "kind": "小说",
+    "group": "近期",
+    "query": "The Things We Never Say",
+    "target": "The Things We Never Say · 2026 · 小说 · The Things We Never Say",
+    "evidence": "https://en.wikipedia.org/wiki/The_Things_We_Never_Say ; https://www.wikidata.org/wiki/Q136750253（P7937=Q8261，P577 返回中最早年=2026，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q136750253"
+    ]
+  },
+  {
+    "id": "nov029",
+    "kind": "小说",
+    "group": "近期",
+    "query": "Half His Age",
+    "target": "Half His Age · 2026 · 小说 · Half His Age",
+    "evidence": "https://en.wikipedia.org/wiki/Half_His_Age ; https://www.wikidata.org/wiki/Q138035981（P7937=Q8261，P577 返回中最早年=2026，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q138035981"
+    ]
+  },
+  {
+    "id": "nov030",
+    "kind": "小说",
+    "group": "近期",
+    "query": "An Luingeas Dorcha air Fàire",
+    "target": "An Luingeas Dorcha air Fàire · 2026 · 小说 · An Luingeas Dorcha air Fàire",
+    "evidence": "https://en.wikipedia.org/wiki/An_Luingeas_Dorcha_air_F%C3%A0ire ; https://www.wikidata.org/wiki/Q138179461（P7937=Q8261，P577 返回中最早年=2026，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q138179461"
+    ]
+  },
+  {
+    "id": "nov031",
+    "kind": "小说",
+    "group": "近期",
+    "query": "The Most Dangerous Games",
+    "target": "The Most Dangerous Games · 2026 · 小说 · The Most Dangerous Games",
+    "evidence": "https://en.wikipedia.org/wiki/The_Most_Dangerous_Games ; https://www.wikidata.org/wiki/Q141251179（P7937=Q8261，P577 返回中最早年=2026，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q141251179"
+    ]
+  },
+  {
+    "id": "nov032",
+    "kind": "小说",
+    "group": "近期",
+    "query": "Black Bag",
+    "target": "Black Bag · 2026 · 小说 · Black Bag (novel)",
+    "evidence": "https://en.wikipedia.org/wiki/Black_Bag_(novel) ; https://www.wikidata.org/wiki/Q141301665（P7937=Q8261，P577 返回中最早年=2026，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q141301665"
+    ]
+  },
+  {
+    "id": "nov033",
+    "kind": "小说",
+    "group": "近期",
+    "query": "Unrivaled",
+    "target": "Unrivaled · 2026 · 小说 · Unrivaled (novel)",
+    "evidence": "https://en.wikipedia.org/wiki/Unrivaled_(novel) ; https://www.wikidata.org/wiki/Q138028396（P7937=Q8261，P577 返回中最早年=2026，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q138028396"
+    ]
+  },
+  {
+    "id": "nov034",
+    "kind": "小说",
+    "group": "近期",
+    "query": "Operation Bounce House",
+    "target": "Operation Bounce House · 2026 · 小说 · Operation Bounce House",
+    "evidence": "https://en.wikipedia.org/wiki/Operation_Bounce_House ; https://www.wikidata.org/wiki/Q138632763（P7937=Q8261，P577 返回中最早年=2026，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q138632763"
+    ]
+  },
+  {
+    "id": "nov035",
+    "kind": "小说",
+    "group": "近期",
+    "query": "Upward Bound",
+    "target": "Upward Bound · 2026 · 小说 · Upward Bound (novel)",
+    "evidence": "https://en.wikipedia.org/wiki/Upward_Bound_(novel) ; https://www.wikidata.org/wiki/Q139078371（P7937=Q8261，P577 返回中最早年=2026，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q139078371"
+    ]
+  },
+  {
+    "id": "nov036",
+    "kind": "小说",
+    "group": "近期",
+    "query": "Contrapposto",
+    "target": "Contrapposto · 2026 · 小说 · Contrapposto (novel)",
+    "evidence": "https://en.wikipedia.org/wiki/Contrapposto_(novel) ; https://www.wikidata.org/wiki/Q139260132（P7937=Q8261，P577 返回中最早年=2026，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q139260132"
+    ]
+  },
+  {
+    "id": "nov037",
+    "kind": "小说",
+    "group": "近期",
+    "query": "Radiant Star",
+    "target": "Radiant Star · 2026 · 小说 · Radiant Star",
+    "evidence": "https://en.wikipedia.org/wiki/Radiant_Star ; https://www.wikidata.org/wiki/Q139891526（P7937=Q8261，P577 返回中最早年=2026，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q139891526"
+    ]
+  },
+  {
+    "id": "nov038",
+    "kind": "小说",
+    "group": "近期",
+    "query": "Rules of Engagement",
+    "target": "Rules of Engagement · 2026 · 小说 · Rules of Engagement (Larsen novel)",
+    "evidence": "https://en.wikipedia.org/wiki/Rules_of_Engagement_(Larsen_novel) ; https://www.wikidata.org/wiki/Q140478373（P7937=Q8261，P577 返回中最早年=2026，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q140478373"
+    ]
+  },
+  {
+    "id": "nov039",
+    "kind": "小说",
+    "group": "近期",
+    "query": "Red Dwarf: Titan",
+    "target": "Red Dwarf: Titan · 2026 · 小说 · Red Dwarf: Titan",
+    "evidence": "https://en.wikipedia.org/wiki/Red_Dwarf:_Titan ; https://www.wikidata.org/wiki/Q140606366（P7937=Q8261，P577 返回中最早年=2026，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q140606366"
+    ]
+  },
+  {
+    "id": "nov040",
+    "kind": "小说",
+    "group": "近期",
+    "query": "Darktail's Judgement",
+    "target": "Darktail's Judgement · 2026 · 小说 · Darktail's Judgement",
+    "evidence": "https://en.wikipedia.org/wiki/Darktail%27s_Judgement ; https://www.wikidata.org/wiki/Q141241334（P7937=Q8261，P577 返回中最早年=2026，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q141241334"
+    ]
+  },
+  {
+    "id": "nov041",
+    "kind": "小说",
+    "group": "近期",
+    "query": "Mythspeaker",
+    "target": "Mythspeaker · 2026 · 小说 · Mythspeaker",
+    "evidence": "https://en.wikipedia.org/wiki/Mythspeaker ; https://www.wikidata.org/wiki/Q141301818（P7937=Q8261，P577 返回中最早年=2026，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q141301818"
+    ]
+  },
+  {
+    "id": "nov042",
+    "kind": "小说",
+    "group": "近期",
+    "query": "Monsters of Ohio",
+    "target": "Monsters of Ohio · 2026 · 小说 · Monsters of Ohio",
+    "evidence": "https://en.wikipedia.org/wiki/Monsters_of_Ohio ; https://www.wikidata.org/wiki/Q141410217（P7937=Q8261，P577 返回中最早年=2026，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q141410217"
+    ]
+  },
+  {
+    "id": "nov043",
+    "kind": "小说",
+    "group": "近期",
+    "query": "Life of M",
+    "target": "Life of M · 2026 · 小说 · Life of M",
+    "evidence": "https://en.wikipedia.org/wiki/Life_of_M ; https://www.wikidata.org/wiki/Q141456646（P7937=Q8261，P577 返回中最早年=2026，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q141456646"
+    ]
+  },
+  {
+    "id": "nov044",
+    "kind": "小说",
+    "group": "近期",
+    "query": "200 Monas",
+    "target": "200 Monas · 2026 · 小说 · 200 Monas",
+    "evidence": "https://en.wikipedia.org/wiki/200_Monas ; https://www.wikidata.org/wiki/Q141488368（P7937=Q8261，P577 返回中最早年=2026，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q141488368"
+    ]
+  },
+  {
+    "id": "nov045",
+    "kind": "小说",
+    "group": "近期",
+    "query": "The Rouse",
+    "target": "The Rouse · 2026 · 小说 · The Rouse (Miéville novel)",
+    "evidence": "https://en.wikipedia.org/wiki/The_Rouse_(Mi%C3%A9ville_novel) ; https://www.wikidata.org/wiki/Q141525986（P7937=Q8261，P577 返回中最早年=2026，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q141525986"
+    ]
+  },
+  {
+    "id": "nov046",
+    "kind": "小说",
+    "group": "长尾",
+    "query": "魔王都市",
+    "target": "魔王都市 · 2023 · 小说 · 魔王都市",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%AD%94%E7%8E%8B%E9%83%BD%E5%B8%82 ; https://www.wikidata.org/wiki/Q131912554（P31=Q104213567，P577 返回中最早年=2023，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q131912554"
+    ]
+  },
+  {
+    "id": "nov047",
+    "kind": "小说",
+    "group": "长尾",
+    "query": "怪物中毒",
+    "target": "怪物中毒 · 2022 · 小说 · 怪物中毒",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%80%AA%E7%89%A9%E4%B8%AD%E6%AF%92 ; https://www.wikidata.org/wiki/Q124803362（P31=Q104213567，P577 返回中最早年=2022，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q124803362"
+    ]
+  },
+  {
+    "id": "nov048",
+    "kind": "小说",
+    "group": "长尾",
+    "query": "纸袋里的纸山同学",
+    "target": "纸袋里的纸山同学 · 2020 · 小说 · 纸袋里的纸山同学",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%BA%B8%E8%A2%8B%E9%87%8C%E7%9A%84%E7%BA%B8%E5%B1%B1%E5%90%8C%E5%AD%A6 ; https://www.wikidata.org/wiki/Q137727327（P31=Q104213567，P577 返回中最早年=2020，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q137727327"
+    ]
+  },
+  {
+    "id": "nov049",
+    "kind": "小说",
+    "group": "长尾",
+    "query": "铁铲无双",
+    "target": "铁铲无双 · 2019 · 小说 · 鐵鏟無雙",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%90%B5%E9%8F%9F%E7%84%A1%E9%9B%99 ; https://www.wikidata.org/wiki/Q99656426（P31=Q104213567，P577 返回中最早年=2019，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q99656426"
+    ]
+  },
+  {
+    "id": "nov050",
+    "kind": "小说",
+    "group": "长尾",
+    "query": "绝不可能爱上你",
+    "target": "绝不可能爱上你 · 2017 · 小说 · 絕不可能愛上你",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%B5%95%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%84%9B%E4%B8%8A%E4%BD%A0 ; https://www.wikidata.org/wiki/Q111548720（P31=Q104213567，P577 返回中最早年=2017，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q111548720"
+    ]
+  },
+  {
+    "id": "nov051",
+    "kind": "小说",
+    "group": "长尾",
+    "query": "转生竹中半兵卫！和一起转生的不知名武将一起在战国乱世活下去",
+    "target": "转生竹中半兵卫！和一起转生的不知名武将一起在战国乱世活下去 · 2016 · 小说 · 转生竹中半兵卫！和一起转生的不知名武将一起在战国乱世活下去",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%BD%AC%E7%94%9F%E7%AB%B9%E4%B8%AD%E5%8D%8A%E5%85%B5%E5%8D%AB%EF%BC%81%E5%92%8C%E4%B8%80%E8%B5%B7%E8%BD%AC%E7%94%9F%E7%9A%84%E4%B8%8D%E7%9F%A5%E5%90%8D%E6%AD%A6%E5%B0%86%E4%B8%80%E8%B5%B7%E5%9C%A8%E6%88%98%E5%9B%BD%E4%B9%B1%E4%B8%96%E6%B4%BB%E4%B8%8B%E5%8E%BB ; https://www.wikidata.org/wiki/Q120021919（P31=Q104213567，P577 返回中最早年=2016，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q120021919"
+    ]
+  },
+  {
+    "id": "nov052",
+    "kind": "小说",
+    "group": "长尾",
+    "query": "败犬之牙",
+    "target": "败犬之牙 · 2014 · 小说 · 敗犬之牙",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%95%97%E7%8A%AC%E4%B9%8B%E7%89%99 ; https://www.wikidata.org/wiki/Q21010923（P31=Q104213567，P577 返回中最早年=2014，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q21010923"
+    ]
+  },
+  {
+    "id": "nov053",
+    "kind": "小说",
+    "group": "长尾",
+    "query": "公主心",
+    "target": "公主心 · 2007 · 小说 · 公主心",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%85%AC%E4%B8%BB%E5%BF%83 ; https://www.wikidata.org/wiki/Q10892569（P31=Q104213567，P577 返回中最早年=2007，站点链接数=1；待独立复核）",
+    "expected": [
+      "wikidata:item:Q10892569"
+    ]
+  },
+  {
+    "id": "nov054",
+    "kind": "小说",
+    "group": "长尾",
+    "query": "明日，裸足前来。",
+    "target": "明日，裸足前来。 · 2022 · 小说 · 明日，裸足前來。",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%98%8E%E6%97%A5%EF%BC%8C%E8%A3%B8%E8%B6%B3%E5%89%8D%E4%BE%86%E3%80%82 ; https://www.wikidata.org/wiki/Q122235630（P31=Q104213567，P577 返回中最早年=2022，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q122235630"
+    ]
+  },
+  {
+    "id": "nov055",
+    "kind": "小说",
+    "group": "长尾",
+    "query": "关于我帮助迷路小女孩后，隔壁的美少女留学生开始来家里玩这件事",
+    "target": "关于我帮助迷路小女孩后，隔壁的美少女留学生开始来家里玩这件事 · 2022 · 小说 · 關於我幫助迷路小女孩後，隔壁的美少女留學生開始來家裡玩這件事",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%97%9C%E6%96%BC%E6%88%91%E5%B9%AB%E5%8A%A9%E8%BF%B7%E8%B7%AF%E5%B0%8F%E5%A5%B3%E5%AD%A9%E5%BE%8C%EF%BC%8C%E9%9A%94%E5%A3%81%E7%9A%84%E7%BE%8E%E5%B0%91%E5%A5%B3%E7%95%99%E5%AD%B8%E7%94%9F%E9%96%8B%E5%A7%8B%E4%BE%86%E5%AE%B6%E8%A3%A1%E7%8E%A9%E9%80%99%E4%BB%B6%E4%BA%8B ; https://www.wikidata.org/wiki/Q126689507（P31=Q104213567，P577 返回中最早年=2022，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q126689507"
+    ]
+  },
+  {
+    "id": "nov056",
+    "kind": "小说",
+    "group": "长尾",
+    "query": "在男女比1：5的世界里你以为还能正常生活吗？ ～当感情浓烈的女孩们被无自觉男生耍得团团转～",
+    "target": "在男女比1：5的世界里你以为还能正常生活吗？ ～当感情浓烈的女孩们被无自觉男生耍得团团转～ · 2022 · 小说 · 在男女比1：5的世界里你以为还能正常生活吗？ ～当感情浓烈的女孩们被无自觉男生耍得团团转～",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%9C%A8%E7%94%B7%E5%A5%B3%E6%AF%941%EF%BC%9A5%E7%9A%84%E4%B8%96%E7%95%8C%E9%87%8C%E4%BD%A0%E4%BB%A5%E4%B8%BA%E8%BF%98%E8%83%BD%E6%AD%A3%E5%B8%B8%E7%94%9F%E6%B4%BB%E5%90%97%EF%BC%9F_%EF%BD%9E%E5%BD%93%E6%84%9F%E6%83%85%E6%B5%93%E7%83%88%E7%9A%84%E5%A5%B3%E5%AD%A9%E4%BB%AC%E8%A2%AB%E6%97%A0%E8%87%AA%E8%A7%89%E7%94%B7%E7%94%9F%E8%80%8D%E5%BE%97%E5%9B%A2%E5%9B%A2%E8%BD%AC%EF%BD%9E ; https://www.wikidata.org/wiki/Q135277747（P31=Q104213567，P577 返回中最早年=2022，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q135277747"
+    ]
+  },
+  {
+    "id": "nov057",
+    "kind": "小说",
+    "group": "长尾",
+    "query": "一点都不想相亲的我设下高门槛条件，结果同班同学成了婚约对象！？",
+    "target": "一点都不想相亲的我设下高门槛条件，结果同班同学成了婚约对象！？ · 2020 · 小说 · 一點都不想相親的我設下高門檻條件，結果同班同學成了婚約對象！？",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%B8%80%E9%BB%9E%E9%83%BD%E4%B8%8D%E6%83%B3%E7%9B%B8%E8%A6%AA%E7%9A%84%E6%88%91%E8%A8%AD%E4%B8%8B%E9%AB%98%E9%96%80%E6%AA%BB%E6%A2%9D%E4%BB%B6%EF%BC%8C%E7%B5%90%E6%9E%9C%E5%90%8C%E7%8F%AD%E5%90%8C%E5%AD%B8%E6%88%90%E4%BA%86%E5%A9%9A%E7%B4%84%E5%B0%8D%E8%B1%A1%EF%BC%81%EF%BC%9F ; https://www.wikidata.org/wiki/Q113159257（P31=Q104213567，P577 返回中最早年=2020，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q113159257"
+    ]
+  },
+  {
+    "id": "nov058",
+    "kind": "小说",
+    "group": "长尾",
+    "query": "即将永别的异世界、仍将来临的明天",
+    "target": "即将永别的异世界、仍将来临的明天 · 2020 · 小说 · 即將永別的異世界、仍將來臨的明天",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%8D%B3%E5%B0%87%E6%B0%B8%E5%88%A5%E7%9A%84%E7%95%B0%E4%B8%96%E7%95%8C%E3%80%81%E4%BB%8D%E5%B0%87%E4%BE%86%E8%87%A8%E7%9A%84%E6%98%8E%E5%A4%A9 ; https://www.wikidata.org/wiki/Q97219349（P31=Q104213567，P577 返回中最早年=2020，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q97219349"
+    ]
+  },
+  {
+    "id": "nov059",
+    "kind": "小说",
+    "group": "长尾",
+    "query": "狼不会入眠",
+    "target": "狼不会入眠 · 2019 · 小说 · 狼不會入眠",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%8B%BC%E4%B8%8D%E6%9C%83%E5%85%A5%E7%9C%A0 ; https://www.wikidata.org/wiki/Q106104588（P31=Q104213567，P577 返回中最早年=2019，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q106104588"
+    ]
+  },
+  {
+    "id": "nov060",
+    "kind": "小说",
+    "group": "长尾",
+    "query": "乃木坂明日夏的秘密",
+    "target": "乃木坂明日夏的秘密 · 2018 · 小说 · 乃木坂明日夏的祕密",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%B9%83%E6%9C%A8%E5%9D%82%E6%98%8E%E6%97%A5%E5%A4%8F%E7%9A%84%E7%A5%95%E5%AF%86 ; https://www.wikidata.org/wiki/Q107015684（P31=Q104213567，P577 返回中最早年=2018，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q107015684"
+    ]
+  },
+  {
+    "id": "nov061",
+    "kind": "小说",
+    "group": "长尾",
+    "query": "虽然稍微比我年长一点，但可以当我女友吗？",
+    "target": "虽然稍微比我年长一点，但可以当我女友吗？ · 2018 · 小说 · 雖然稍微比我年長一點，但可以當我女友嗎？",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%9B%96%E7%84%B6%E7%A8%8D%E5%BE%AE%E6%AF%94%E6%88%91%E5%B9%B4%E9%95%B7%E4%B8%80%E9%BB%9E%EF%BC%8C%E4%BD%86%E5%8F%AF%E4%BB%A5%E7%95%B6%E6%88%91%E5%A5%B3%E5%8F%8B%E5%97%8E%EF%BC%9F ; https://www.wikidata.org/wiki/Q60988246（P31=Q104213567，P577 返回中最早年=2018，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q60988246"
+    ]
+  },
+  {
+    "id": "nov062",
+    "kind": "小说",
+    "group": "长尾",
+    "query": "见面一戳绝顶除灵！",
+    "target": "见面一戳绝顶除灵！ · 2017 · 小说 · 見面一戳絕頂除靈！",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%A6%8B%E9%9D%A2%E4%B8%80%E6%88%B3%E7%B5%95%E9%A0%82%E9%99%A4%E9%9D%88%EF%BC%81 ; https://www.wikidata.org/wiki/Q60997673（P31=Q104213567，P577 返回中最早年=2017，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q60997673"
+    ]
+  },
+  {
+    "id": "nov063",
+    "kind": "小说",
+    "group": "长尾",
+    "query": "难得拿到外挂转生至异世界，就想要随心所欲过生活",
+    "target": "难得拿到外挂转生至异世界，就想要随心所欲过生活 · 2017 · 小说 · 難得拿到外掛轉生至異世界，就想要隨心所欲過生活",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%9B%A3%E5%BE%97%E6%8B%BF%E5%88%B0%E5%A4%96%E6%8E%9B%E8%BD%89%E7%94%9F%E8%87%B3%E7%95%B0%E4%B8%96%E7%95%8C%EF%BC%8C%E5%B0%B1%E6%83%B3%E8%A6%81%E9%9A%A8%E5%BF%83%E6%89%80%E6%AC%B2%E9%81%8E%E7%94%9F%E6%B4%BB ; https://www.wikidata.org/wiki/Q65235002（P31=Q104213567，P577 返回中最早年=2017，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q65235002"
+    ]
+  },
+  {
+    "id": "nov064",
+    "kind": "小说",
+    "group": "长尾",
+    "query": "异世界建国记",
+    "target": "异世界建国记 · 2017 · 小说 · 異世界建國記",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%95%B0%E4%B8%96%E7%95%8C%E5%BB%BA%E5%9C%8B%E8%A8%98 ; https://www.wikidata.org/wiki/Q85882519（P31=Q104213567，P577 返回中最早年=2017，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q85882519"
+    ]
+  },
+  {
+    "id": "nov065",
+    "kind": "小说",
+    "group": "长尾",
+    "query": "重生勇者面露冷笑，步上复仇之路",
+    "target": "重生勇者面露冷笑，步上复仇之路 · 2016 · 小说 · 重生勇者面露冷笑，步上復仇之路",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%87%8D%E7%94%9F%E5%8B%87%E8%80%85%E9%9D%A2%E9%9C%B2%E5%86%B7%E7%AC%91%EF%BC%8C%E6%AD%A5%E4%B8%8A%E5%BE%A9%E4%BB%87%E4%B9%8B%E8%B7%AF ; https://www.wikidata.org/wiki/Q60997347（P31=Q104213567，P577 返回中最早年=2016，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q60997347"
+    ]
+  },
+  {
+    "id": "nov066",
+    "kind": "小说",
+    "group": "长尾",
+    "query": "乃木若叶是勇者",
+    "target": "乃木若叶是勇者 · 2015 · 小说 · 乃木若葉是勇者",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%B9%83%E6%9C%A8%E8%8B%A5%E8%91%89%E6%98%AF%E5%8B%87%E8%80%85 ; https://www.wikidata.org/wiki/Q20816907（P31=Q104213567，P577 返回中最早年=2015，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q20816907"
+    ]
+  },
+  {
+    "id": "nov067",
+    "kind": "小说",
+    "group": "长尾",
+    "query": "实现之星",
+    "target": "实现之星 · 2014 · 小说 · 實現之星",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%AF%A6%E7%8F%BE%E4%B9%8B%E6%98%9F ; https://www.wikidata.org/wiki/Q18336761（P31=Q104213567，P577 返回中最早年=2014，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q18336761"
+    ]
+  },
+  {
+    "id": "nov068",
+    "kind": "小说",
+    "group": "长尾",
+    "query": "Only Sense Online 绝对神境",
+    "target": "Only Sense Online 绝对神境 · 2014 · 小说 · Only Sense Online 絕對神境",
+    "evidence": "https://zh.wikipedia.org/wiki/Only_Sense_Online_%E7%B5%95%E5%B0%8D%E7%A5%9E%E5%A2%83 ; https://www.wikidata.org/wiki/Q22099996（P31=Q104213567，P577 返回中最早年=2014，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q22099996"
+    ]
+  },
+  {
+    "id": "nov069",
+    "kind": "小说",
+    "group": "长尾",
+    "query": "华氏9999",
+    "target": "华氏9999 · 2014 · 小说 · 華氏9999",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%8F%AF%E6%B0%8F9999 ; https://www.wikidata.org/wiki/Q22128889（P31=Q104213567，P577 返回中最早年=2014，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q22128889"
+    ]
+  },
+  {
+    "id": "nov070",
+    "kind": "小说",
+    "group": "长尾",
+    "query": "我将在明日逝去，而妳将死而复生",
+    "target": "我将在明日逝去，而妳将死而复生 · 2013 · 小说 · 我將在明日逝去，而妳將死而復生",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%88%91%E5%B0%87%E5%9C%A8%E6%98%8E%E6%97%A5%E9%80%9D%E5%8E%BB%EF%BC%8C%E8%80%8C%E5%A6%B3%E5%B0%87%E6%AD%BB%E8%80%8C%E5%BE%A9%E7%94%9F ; https://www.wikidata.org/wiki/Q106365368（P31=Q104213567，P577 返回中最早年=2013，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q106365368"
+    ]
+  },
+  {
+    "id": "nov071",
+    "kind": "小说",
+    "group": "别名",
+    "query": "刀劍神域",
+    "target": "刀剑神域 · 2009 · 小说 · 刀劍神域",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%88%80%E5%8A%8D%E7%A5%9E%E5%9F%9F ; https://www.wikidata.org/wiki/Q27863（P31=Q104213567，P577 返回中最早年=2009，站点链接数=52；待独立复核）",
+    "expected": [
+      "wikidata:item:Q27863"
+    ]
+  },
+  {
+    "id": "nov072",
+    "kind": "小说",
+    "group": "别名",
+    "query": "波特萊爾大遇險",
+    "target": "波特莱尔大遇险 · 2020 · 小说 · 波特萊爾大遇險",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%B3%A2%E7%89%B9%E8%90%8A%E7%88%BE%E5%A4%A7%E9%81%87%E9%9A%AA ; https://www.wikidata.org/wiki/Q213841（P31=Q1667921，P577 返回中最早年=2020，站点链接数=47；待独立复核）",
+    "expected": [
+      "wikidata:item:Q213841"
+    ]
+  },
+  {
+    "id": "nov073",
+    "kind": "小说",
+    "group": "别名",
+    "query": "黑塔系列小說",
+    "target": "黑塔系列小说 · 1982 · 小说 · 黑塔系列小說",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%BB%91%E5%A1%94%E7%B3%BB%E5%88%97%E5%B0%8F%E8%AA%AA ; https://www.wikidata.org/wiki/Q280898（P31=Q1667921，P577 返回中最早年=1982，站点链接数=36；待独立复核）",
+    "expected": [
+      "wikidata:item:Q280898"
+    ]
+  },
+  {
+    "id": "nov074",
+    "kind": "小说",
+    "group": "别名",
+    "query": "阿特米斯奇幻歷險",
+    "target": "阿特米斯奇幻历险 · 2001 · 小说 · 阿特米斯奇幻歷險",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%98%BF%E7%89%B9%E7%B1%B3%E6%96%AF%E5%A5%87%E5%B9%BB%E6%AD%B7%E9%9A%AA ; https://www.wikidata.org/wiki/Q325283（P31=Q1667921，P577 返回中最早年=2001，站点链接数=35；待独立复核）",
+    "expected": [
+      "wikidata:item:Q325283"
+    ]
+  },
+  {
+    "id": "nov075",
+    "kind": "小说",
+    "group": "别名",
+    "query": "Re:從零開始的異世界生活",
+    "target": "Re:从零开始的异世界生活 · 2014 · 小说 · Re:從零開始的異世界生活",
+    "evidence": "https://zh.wikipedia.org/wiki/Re:%E5%BE%9E%E9%9B%B6%E9%96%8B%E5%A7%8B%E7%9A%84%E7%95%B0%E4%B8%96%E7%95%8C%E7%94%9F%E6%B4%BB ; https://www.wikidata.org/wiki/Q20718351（P31=Q104213567，P577 返回中最早年=2014，站点链接数=32；待独立复核）",
+    "expected": [
+      "wikidata:item:Q20718351"
+    ]
+  },
+  {
+    "id": "nov076",
+    "kind": "小说",
+    "group": "别名",
+    "query": "遺產四部曲",
+    "target": "遗产四部曲 · 2002 · 小说 · 遺產四部曲",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%81%BA%E7%94%A2%E5%9B%9B%E9%83%A8%E6%9B%B2 ; https://www.wikidata.org/wiki/Q2699024（P31=Q1667921，P577 返回中最早年=2002，站点链接数=32；待独立复核）",
+    "expected": [
+      "wikidata:item:Q2699024"
+    ]
+  },
+  {
+    "id": "nov077",
+    "kind": "小说",
+    "group": "别名",
+    "query": "為美好的世界獻上祝福！",
+    "target": "为美好的世界献上祝福！ · 2013 · 小说 · 為美好的世界獻上祝福！",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%82%BA%E7%BE%8E%E5%A5%BD%E7%9A%84%E4%B8%96%E7%95%8C%E7%8D%BB%E4%B8%8A%E7%A5%9D%E7%A6%8F%EF%BC%81 ; https://www.wikidata.org/wiki/Q19750843（P31=Q104213567，P577 返回中最早年=2013，站点链接数=30；待独立复核）",
+    "expected": [
+      "wikidata:item:Q19750843"
+    ]
+  },
+  {
+    "id": "nov078",
+    "kind": "小说",
+    "group": "别名",
+    "query": "驚爆危機",
+    "target": "惊爆危机 · 1998 · 小说 · 驚爆危機",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%A9%9A%E7%88%86%E5%8D%B1%E6%A9%9F ; https://www.wikidata.org/wiki/Q482478（P31=Q104213567，P577 返回中最早年=1998，站点链接数=30；待独立复核）",
+    "expected": [
+      "wikidata:item:Q482478"
+    ]
+  },
+  {
+    "id": "nov079",
+    "kind": "小说",
+    "group": "别名",
+    "query": "NO GAME NO LIFE 遊戲人生",
+    "target": "NO GAME NO LIFE 游戏人生 · 2012 · 小说 · NO GAME NO LIFE 遊戲人生",
+    "evidence": "https://zh.wikipedia.org/wiki/NO_GAME_NO_LIFE_%E9%81%8A%E6%88%B2%E4%BA%BA%E7%94%9F ; https://www.wikidata.org/wiki/Q11325839（P31=Q104213567，P577 返回中最早年=2012，站点链接数=28；待独立复核）",
+    "expected": [
+      "wikidata:item:Q11325839"
+    ]
+  },
+  {
+    "id": "nov080",
+    "kind": "小说",
+    "group": "别名",
+    "query": "混血營英雄",
+    "target": "混血营英雄 · 2010 · 小说 · 混血營英雄",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%B7%B7%E8%A1%80%E7%87%9F%E8%8B%B1%E9%9B%84 ; https://www.wikidata.org/wiki/Q1276821（P31=Q1667921，P577 返回中最早年=2010，站点链接数=27；待独立复核）",
+    "expected": [
+      "wikidata:item:Q1276821"
+    ]
+  },
+  {
+    "id": "nov081",
+    "kind": "小说",
+    "group": "别名",
+    "query": "物語系列",
+    "target": "物语系列 · 2005 · 小说 · 物語系列",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%89%A9%E8%AA%9E%E7%B3%BB%E5%88%97 ; https://www.wikidata.org/wiki/Q4773554（P31=Q104213567，P577 返回中最早年=2005，站点链接数=26；待独立复核）",
+    "expected": [
+      "wikidata:item:Q4773554"
+    ]
+  },
+  {
+    "id": "nov082",
+    "kind": "小说",
+    "group": "别名",
+    "query": "約會大作戰",
+    "target": "约会大作战 · 2011 · 小说 · 約會大作戰",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%B4%84%E6%9C%83%E5%A4%A7%E4%BD%9C%E6%88%B0 ; https://www.wikidata.org/wiki/Q182548（P31=Q104213567，P577 返回中最早年=2011，站点链接数=25；待独立复核）",
+    "expected": [
+      "wikidata:item:Q182548"
+    ]
+  },
+  {
+    "id": "nov083",
+    "kind": "小说",
+    "group": "别名",
+    "query": "無職轉生～到了異世界就拿出真本事～",
+    "target": "无职转生～到了异世界就拿出真本事～ · 2014 · 小说 · 無職轉生～到了異世界就拿出真本事～",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%84%A1%E8%81%B7%E8%BD%89%E7%94%9F%EF%BD%9E%E5%88%B0%E4%BA%86%E7%95%B0%E4%B8%96%E7%95%8C%E5%B0%B1%E6%8B%BF%E5%87%BA%E7%9C%9F%E6%9C%AC%E4%BA%8B%EF%BD%9E ; https://www.wikidata.org/wiki/Q19840456（P31=Q104213567，P577 返回中最早年=2014，站点链接数=25；待独立复核）",
+    "expected": [
+      "wikidata:item:Q19840456"
+    ]
+  },
+  {
+    "id": "nov084",
+    "kind": "小说",
+    "group": "别名",
+    "query": "歡迎來到實力至上主義的教室",
+    "target": "欢迎来到实力至上主义的教室 · 2015 · 小说 · 歡迎來到實力至上主義的教室",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%AD%A1%E8%BF%8E%E4%BE%86%E5%88%B0%E5%AF%A6%E5%8A%9B%E8%87%B3%E4%B8%8A%E4%B8%BB%E7%BE%A9%E7%9A%84%E6%95%99%E5%AE%A4 ; https://www.wikidata.org/wiki/Q24874162（P31=Q104213567，P577 返回中最早年=2015，站点链接数=25；待独立复核）",
+    "expected": [
+      "wikidata:item:Q24874162"
+    ]
+  },
+  {
+    "id": "nov085",
+    "kind": "小说",
+    "group": "别名",
+    "query": "狼與辛香料",
+    "target": "狼与辛香料 · 2006 · 小说 · 狼與辛香料",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%8B%BC%E8%88%87%E8%BE%9B%E9%A6%99%E6%96%99 ; https://www.wikidata.org/wiki/Q385228（P31=Q104213567，P577 返回中最早年=2006，站点链接数=25；待独立复核）",
+    "expected": [
+      "wikidata:item:Q385228"
+    ]
+  },
+  {
+    "id": "nov086",
+    "kind": "小说",
+    "group": "版本",
+    "query": "谎言游戏 2019",
+    "target": "谎言游戏 · 2019 · 小说 · 謊言遊戲 (小說)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E8%AC%8A%E8%A8%80%E9%81%8A%E6%88%B2_(%E5%B0%8F%E8%AA%AA) ; https://www.wikidata.org/wiki/Q106126351（P31=Q104213567，P577 返回中最早年=2019，站点链接数=10；待独立复核）",
+    "expected": [
+      "wikidata:item:Q106126351"
+    ]
+  },
+  {
+    "id": "nov087",
+    "kind": "小说",
+    "group": "版本",
+    "query": "红 2005",
+    "target": "红 · 2005 · 小说 · 紅 (小說)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%B4%85_(%E5%B0%8F%E8%AA%AA) ; https://www.wikidata.org/wiki/Q1793032（P31=Q104213567，P577 返回中最早年=2005，站点链接数=10；待独立复核）",
+    "expected": [
+      "wikidata:item:Q1793032"
+    ]
+  },
+  {
+    "id": "nov088",
+    "kind": "小说",
+    "group": "版本",
+    "query": "魔道祖师 2015",
+    "target": "魔道祖师 · 2015 · 小说 · 魔道祖师 (小说)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%AD%94%E9%81%93%E7%A5%96%E5%B8%88_(%E5%B0%8F%E8%AF%B4) ; https://www.wikidata.org/wiki/Q67932442（P31=Q1667921，P577 返回中最早年=2015，站点链接数=10；待独立复核）",
+    "expected": [
+      "wikidata:item:Q67932442"
+    ]
+  },
+  {
+    "id": "nov089",
+    "kind": "小说",
+    "group": "版本",
+    "query": "我的奋斗 2009",
+    "target": "我的奋斗 · 2009 · 小说 · 我的奋斗 (克瑙斯高)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%88%91%E7%9A%84%E5%A5%8B%E6%96%97_(%E5%85%8B%E7%91%99%E6%96%AF%E9%AB%98) ; https://www.wikidata.org/wiki/Q16325203（P31=Q1667921，P577 返回中最早年=2009，站点链接数=7；待独立复核）",
+    "expected": [
+      "wikidata:item:Q16325203"
+    ]
+  },
+  {
+    "id": "nov090",
+    "kind": "小说",
+    "group": "版本",
+    "query": "人生 2012",
+    "target": "人生 · 2012 · 小说 · 人生 (輕小說)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E4%BA%BA%E7%94%9F_(%E8%BC%95%E5%B0%8F%E8%AA%AA) ; https://www.wikidata.org/wiki/Q16257353（P31=Q104213567，P577 返回中最早年=2012，站点链接数=4；待独立复核）",
+    "expected": [
+      "wikidata:item:Q16257353"
+    ]
+  },
+  {
+    "id": "nov091",
+    "kind": "小说",
+    "group": "版本",
+    "query": "阴阳师 1988",
+    "target": "阴阳师 · 1988 · 小说 · 陰陽師 (小說)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%99%B0%E9%99%BD%E5%B8%AB_(%E5%B0%8F%E8%AA%AA) ; https://www.wikidata.org/wiki/Q11658263（P31=Q1667921，P577 返回中最早年=1988，站点链接数=3；待独立复核）",
+    "expected": [
+      "wikidata:item:Q11658263"
+    ]
+  },
+  {
+    "id": "nov092",
+    "kind": "小说",
+    "group": "版本",
+    "query": "幸运☆星 2007",
+    "target": "幸运☆星 · 2007 · 小说 · 幸運☆星 (小說)",
+    "evidence": "https://zh.wikipedia.org/wiki/%E5%B9%B8%E9%81%8B%E2%98%86%E6%98%9F_(%E5%B0%8F%E8%AA%AA) ; https://www.wikidata.org/wiki/Q6139571（P31=Q104213567，P577 返回中最早年=2007，站点链接数=3；待独立复核）",
+    "expected": [
+      "wikidata:item:Q6139571"
+    ]
+  },
+  {
+    "id": "nov093",
+    "kind": "小说",
+    "group": "版本",
+    "query": "DDD 2007",
+    "target": "DDD · 2007 · 小说 · DDD (小说)",
+    "evidence": "https://zh.wikipedia.org/wiki/DDD_(%E5%B0%8F%E8%AF%B4) ; https://www.wikidata.org/wiki/Q10264676（P31=Q104213567，P577 返回中最早年=2007，站点链接数=2；待独立复核）",
+    "expected": [
+      "wikidata:item:Q10264676"
+    ]
+  },
+  {
+    "id": "nov094",
+    "kind": "小说",
+    "group": "版本",
+    "query": "魔戒 1954",
+    "target": "魔戒 · 1954 · 小说 · 魔戒",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%AD%94%E6%88%92 ; https://www.wikidata.org/wiki/Q15228（P31=Q1667921，P577 返回中最早年=1954，站点链接数=150；待独立复核）",
+    "expected": [
+      "wikidata:item:Q15228"
+    ]
+  },
+  {
+    "id": "nov095",
+    "kind": "小说",
+    "group": "版本",
+    "query": "黑暗元素三部曲 1995",
+    "target": "黑暗元素三部曲 · 1995 · 小说 · 黑暗元素三部曲",
+    "evidence": "https://zh.wikipedia.org/wiki/%E9%BB%91%E6%9A%97%E5%85%83%E7%B4%A0%E4%B8%89%E9%83%A8%E6%9B%B2 ; https://www.wikidata.org/wiki/Q129240（P31=Q1667921，P577 返回中最早年=1995，站点链接数=42；待独立复核）",
+    "expected": [
+      "wikidata:item:Q129240"
+    ]
+  },
+  {
+    "id": "nov096",
+    "kind": "小说",
+    "group": "版本",
+    "query": "紫罗兰永恒花园 2015",
+    "target": "紫罗兰永恒花园 · 2015 · 小说 · 紫罗兰永恒花园",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%B4%AB%E7%BD%97%E5%85%B0%E6%B0%B8%E6%81%92%E8%8A%B1%E5%9B%AD ; https://www.wikidata.org/wiki/Q22101190（P31=Q104213567，P577 返回中最早年=2015，站点链接数=32；待独立复核）",
+    "expected": [
+      "wikidata:item:Q22101190"
+    ]
+  },
+  {
+    "id": "nov097",
+    "kind": "小说",
+    "group": "版本",
+    "query": "TIGER×DRAGON！ 2006",
+    "target": "TIGER×DRAGON！ · 2006 · 小说 · TIGER×DRAGON！",
+    "evidence": "https://zh.wikipedia.org/wiki/TIGER%C3%97DRAGON%EF%BC%81 ; https://www.wikidata.org/wiki/Q483150（P31=Q104213567，P577 返回中最早年=2006，站点链接数=32；待独立复核）",
+    "expected": [
+      "wikidata:item:Q483150"
+    ]
+  },
+  {
+    "id": "nov098",
+    "kind": "小说",
+    "group": "版本",
+    "query": "灼眼的夏娜 2002",
+    "target": "灼眼的夏娜 · 2002 · 小说 · 灼眼的夏娜",
+    "evidence": "https://zh.wikipedia.org/wiki/%E7%81%BC%E7%9C%BC%E7%9A%84%E5%A4%8F%E5%A8%9C ; https://www.wikidata.org/wiki/Q119534（P31=Q104213567，P577 返回中最早年=2002，站点链接数=29；待独立复核）",
+    "expected": [
+      "wikidata:item:Q119534"
+    ]
+  },
+  {
+    "id": "nov099",
+    "kind": "小说",
+    "group": "版本",
+    "query": "情色漫画老师 2013",
+    "target": "情色漫画老师 · 2013 · 小说 · 情色漫畫老師",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%83%85%E8%89%B2%E6%BC%AB%E7%95%AB%E8%80%81%E5%B8%AB ; https://www.wikidata.org/wiki/Q21015198（P31=Q104213567，P577 返回中最早年=2013，站点链接数=24；待独立复核）",
+    "expected": [
+      "wikidata:item:Q21015198"
+    ]
+  },
+  {
+    "id": "nov100",
+    "kind": "小说",
+    "group": "版本",
+    "query": "果然我的青春恋爱喜剧搞错了。 2011",
+    "target": "果然我的青春恋爱喜剧搞错了。 · 2011 · 小说 · 果然我的青春戀愛喜劇搞錯了。",
+    "evidence": "https://zh.wikipedia.org/wiki/%E6%9E%9C%E7%84%B6%E6%88%91%E7%9A%84%E9%9D%92%E6%98%A5%E6%88%80%E6%84%9B%E5%96%9C%E5%8A%87%E6%90%9E%E9%8C%AF%E4%BA%86%E3%80%82 ; https://www.wikidata.org/wiki/Q217982（P31=Q104213567，P577 返回中最早年=2011，站点链接数=24；待独立复核）",
+    "expected": [
+      "wikidata:item:Q217982"
+    ]
+  }
+]

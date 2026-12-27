@@ -1,6 +1,97 @@
 import { useEffect, useRef, useState } from 'react'
-import { addModelUsage, checkModelConnection, emptyTurnUsage, formatModelCache, getAssistantStatus, parseModelUsage, readModelSettings, saveModelSettings, updateAssistantCloudSettings, type AssistantCloudSettings, type ModelConnection } from '@/lib/assistantModels'
+import { addModelUsage, assistantLocalOnly, checkModelConnection, emptyTurnUsage, formatModelCache, getAssistantStatus, parseModelUsage, readModelSettings, saveModelSettings, updateAssistantCloudSettings, type AssistantCloudSettings, type ModelConnection } from '@/lib/assistantModels'
+import { assistantBudgetState, clearBudgetReport, maxModelCalls, privacyLabels, readBudgetReport, saveAssistantBudget,
+  subscribeAssistantBudget, switchLabels, type AssistantBudget } from '@/lib/assistantBudget'
 import './assistantPanel.css'
+
+const groupStyle = { border: '1px solid var(--line)', borderRadius: 12, padding: '10px 14px', minWidth: 0 }
+const controlStyle = { minHeight: 44, cursor: 'pointer', color: 'var(--text)' }
+const limitFields = [
+  ['maxCalls', '模型请求次数上限', 1, maxModelCalls], ['cloudCalls', '其中允许的云端请求次数', 0, maxModelCalls],
+  ['maxSeconds', '本轮总时长（秒）', 1, 120], ['maxTokens', '累计 Token 停止线', 0, 10_000_000],
+] as const
+
+function PrivacyAndBudget({ busy }: { busy: boolean }) {
+  const [state, setState] = useState(assistantBudgetState)
+  const [draft, setDraft] = useState(state.value)
+  const [status, setStatus] = useState<{ text: string; error?: boolean }>()
+  const [report, setReport] = useState(readBudgetReport)
+  useEffect(() => subscribeAssistantBudget(() => {
+    const current = assistantBudgetState()
+    setState(current); setDraft(current.value); setStatus(undefined)
+  }), [])
+  useEffect(() => { if (!busy) setReport(readBudgetReport()) }, [busy])
+
+  function toggles(group: 'privacy' | 'switches') {
+    return Object.entries(group === 'privacy' ? privacyLabels : switchLabels).map(([name, label]) =>
+      <label key={name} style={controlStyle} className="assistant-setting-check">
+        <input type="checkbox" style={{ width: 18, height: 18, flex: 'none', accentColor: 'var(--accent)' }} disabled={busy}
+          checked={(draft[group] as Record<string, boolean>)[name]} onChange={e => {
+            setDraft({ ...draft, [group]: { ...draft[group], [name]: e.target.checked } }); setStatus(undefined)
+          }} />{label}
+      </label>)
+  }
+  function commit(value: AssistantBudget) {
+    try {
+      saveAssistantBudget(value)
+      setStatus({ text: '已保存到此设备。新设置适用于接下来的提问。' })
+    } catch (error) { setStatus({ error: true, text: error instanceof Error ? error.message : '保存失败。' }) }
+  }
+  function clearReport() {
+    try { clearBudgetReport(); setReport(null); setStatus({ text: '已清除最近一轮用量，不影响对话历史。' }) }
+    catch (error) { setStatus({ error: true, text: error instanceof Error ? error.message : '清除失败。' }) }
+  }
+  const usage = report?.usage
+  return <form className="assistant-settings" aria-label="本机隐私与预算" style={{ marginTop: 22 }}
+    onSubmit={event => { event.preventDefault(); commit(draft) }}>
+    <div><h4>本机隐私与用量</h4><p>仅此设备生效，不随番库备份、配对或同步。关闭模型不影响本地规则。</p></div>
+    {state.error && <p role="alert">{state.error}</p>}
+    <section style={groupStyle} aria-label="模型使用范围">
+      <strong>模型使用范围</strong>
+      <p>使用模型时会发送本轮问题。以下资料按需附带，不发送完整番库、密钥或完整观看日志。</p>
+      {toggles('privacy')}
+      <p>历史不回填私人回答。每次番库查证最多 8 项。联网查证包括公开目录、网页及放送排期，不会改用别的模型。</p>
+    </section>
+    <section style={{ ...groupStyle, display: 'grid', gap: 9 }} aria-label="单轮预算与费用保护">
+      <strong>单轮预算与费用保护</strong>
+      <p>首次请求、纠错和最后整理都计次，最多查证 5 次。云端设为 0 禁止云端请求，设为 1 不自动追加；调高即允许在限额内继续调用。</p>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: 12 }}>
+        {limitFields.map(([field, label, min, max]) => <label key={field}>{label}
+          <input type="number" inputMode="numeric" required min={min} max={max} step={1} disabled={busy} style={{ minHeight: 44, minWidth: 0 }}
+            value={Number.isFinite(draft[field]) ? draft[field] : ''} onChange={event => {
+              setDraft({ ...draft, [field]: event.target.valueAsNumber }); setStatus(undefined)
+            }} />
+          <small>{min.toLocaleString('zh-CN')} – {max.toLocaleString('zh-CN')}</small>
+        </label>)}
+      </div>
+      <p>Token 设为 0 不限制。启用后，实报输入与输出合计达到停止线或用量缺失时，不再追加调用。单次请求仍可能超过停止线。</p>
+      <p>费用未知，不推算单价或承诺金额上限。已发出的请求即使停止也可能计费。文字与图片连接测试各算独立一轮。</p>
+    </section>
+    <details style={groupStyle}>
+      <summary style={{ ...controlStyle, lineHeight: '44px' }}>助手功能开关</summary>
+      {toggles('switches')}
+      <p>开关彼此独立，不删除数据，不修改作品订阅，也不替代原生确认。</p>
+    </details>
+    <div className="assistant-settings-actions">
+      <button className="data-btn primary" type="submit" disabled={busy} style={{ minHeight: 44 }}>保存隐私与预算</button>
+      <button className="data-btn" type="button" disabled={busy} style={{ minHeight: 44 }} onClick={() => {
+        setDraft(state.value); setStatus(undefined)
+      }}>取消更改</button>
+    </div>
+    {status && <p role={status.error ? 'alert' : 'status'}>{status.text}</p>}
+    <section style={{ ...groupStyle, display: 'grid', gap: 6 }} aria-label="最近一轮用量">
+      <strong>最近一轮用量</strong>
+      {usage && report ? <>
+        <p>{new Date(report.finishedAt).toLocaleString('zh-CN')} · {report.mode === 'cloud' ? '云端模型' : '本机模型'} · {report.outcome}</p>
+        <div>{usage.calls} 次请求 · {report.milliseconds.toLocaleString('zh-CN')} ms · 费用未知</div>
+        <p>{usage.reported ? `输入 ${usage.input.toLocaleString('zh-CN')} / 输出 ${usage.output.toLocaleString('zh-CN')} tokens` : '输入 / 输出未知'}
+          {usage.reported < usage.calls && ` · ${usage.calls - usage.reported} 次未报告用量`}</p>
+        <p>{formatModelCache(usage)}</p>
+        <div><button type="button" className="data-btn" style={{ minHeight: 44 }} disabled={busy} onClick={clearReport}>清除本轮统计</button></div>
+      </> : <p>暂无可读取的请求统计。没有报告的用量和费用不会按零计算。</p>}
+    </section>
+  </form>
+}
 
 export default function AssistantModelSettings() {
   const [settings, setSettings] = useState(readModelSettings)
@@ -100,7 +191,8 @@ export default function AssistantModelSettings() {
     } finally { request.current = null; setBusy(null) }
   }
 
-  return <form className="assistant-settings" onSubmit={event => { event.preventDefault(); void commit() }}>
+  if (assistantLocalOnly) return <><p>此设备仅支持本地规则，不能使用电脑的模型连接。</p><PrivacyAndBudget busy={false} /></>
+  return <><form className="assistant-settings" onSubmit={event => { event.preventDefault(); void commit() }}>
     <div><h4>模型与连接</h4><p>选择由哪个模型理解请求。模型和番账的执行逻辑分开，不会自动切换到云端。</p></div>
     {access && <p role="status">{access}。规则指令仍可使用。</p>}
     <label>使用方式<select value={settings.mode} disabled={!!busy} onChange={event => {
@@ -166,5 +258,5 @@ export default function AssistantModelSettings() {
         <button type="button" className="data-btn" disabled={!!busy} onClick={() => void commit(true)}>{busy === 'clear' ? '正在清除…' : '清除本机云端配置'}</button>}
     </div>
     {result && <p role={result.error ? 'alert' : 'status'}>{result.text}</p>}
-  </form>
+  </form><PrivacyAndBudget busy={!!busy} /></>
 }

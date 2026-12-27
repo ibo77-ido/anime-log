@@ -1,0 +1,174 @@
+/* 顶栏在文档流中，底栏只在窄屏固定。主区直接减去这两个含安全区的值。 */
+#root:has(.r7-nav) {
+  --r7-head: calc(max(56px, 3.5rem) + env(safe-area-inset-top));
+  --r7-foot: 0px;
+}
+
+.r7-nav {
+  container: r7-header / inline-size;
+  font-size: 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: var(--r7-head);
+  padding-top: env(safe-area-inset-top);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.r7-nav-inner {
+  margin-inline: auto;
+  max-width: 2000px;
+  padding-inline: clamp(16px, 1.4vw, 26px);
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.4vw, 44px);
+}
+
+.r7-nav button, .r7-categories button {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  position: relative;
+  border-radius: 10px;
+  color: var(--text-2);
+  font-size: .9375rem;
+  font-weight: 550;
+  line-height: 1.3;
+  touch-action: manipulation;
+}
+
+.r7-nav .r7-brand {
+  font-size: 1.1875rem;
+  font-weight: 750;
+  letter-spacing: .035em;
+  color: var(--text);
+  white-space: nowrap;
+}
+.r7-brand img { border-radius: 23%; }
+.r7-nav button svg { flex: none; }
+.r7-area-title { display: none; white-space: nowrap; }
+
+.r7-destinations, .r7-nav-tools { display: flex; gap: 4px; }
+.r7-destinations { align-self: stretch; }
+.r7-destinations button { padding-inline: clamp(10px, 1.1vw, 20px); border-radius: 0; }
+.r7-nav-tools { margin-inline-start: auto; }
+.r7-nav-tools button { padding-inline: 12px; font-size: .875rem; }
+.r7-nav-tools .r7-ask { color: var(--accent); }
+.r7-ask::before {
+  content: '';
+  position: absolute;
+  inset: 4px 0;
+  z-index: -1;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--accent-soft) 72%, var(--surface));
+}
+
+.r7-categories {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(44px, 1fr));
+  width: min(100%, 23rem);
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+.r7-categories button { font-size: .875rem; padding: 4px 0; }
+.r7-categories [aria-pressed='true'], .r7-destinations [aria-current] {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* 标记属于按钮本身，不用一次测量推算所有按钮的偏移。 */
+.r7-destinations [aria-current]::after, .r7-categories [aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  margin-inline: auto;
+  height: 3px;
+  width: min(75%, 2.25rem);
+  background: currentColor;
+  border-radius: 3px;
+}
+.r7-categories [aria-pressed='true']::after { bottom: 3px; width: min(78%, 2em); }
+
+@media (width < 760px) {
+  #root:has(.r7-nav) {
+    --r7-head: calc(max(50px, 3.125rem) + env(safe-area-inset-top));
+    --r7-foot: calc(max(58px, 3.625rem) + env(safe-area-inset-bottom));
+  }
+  .r7-nav-inner { padding-inline: 14px 8px; gap: 10px; }
+  .r7-nav .r7-brand { font-size: 1rem; }
+  .r7-brand img { width: 24px; height: 24px; }
+  .r7-area-title {
+    display: block;
+    padding-left: 10px;
+    border-left: 1px solid var(--line-strong);
+    font-size: 1rem;
+    font-weight: 650;
+    line-height: 1.15;
+  }
+  .r7-nav-tools button { padding-inline: 8px; gap: 5px; }
+  .r7-nav-tools button:not(.r7-ask) span { display: none; }
+  .r7-destinations {
+    position: fixed;
+    inset: auto 0 0;
+    height: var(--r7-foot);
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -4px 16px color-mix(in srgb, var(--text) 4%, transparent);
+  }
+  .r7-destinations button { flex-direction: column; gap: 3px; padding: 0; font-size: .8125rem; }
+  .r7-destinations svg { width: 20px; height: 20px; }
+  .r7-destinations [aria-current]::after { bottom: auto; top: 0; }
+  .r7-destinations [aria-current] svg { stroke-width: 2.4; }
+  .r7-categories { width: 100%; }
+}
+
+@container r7-header (width < 19em) {
+  .r7-nav-tools .r7-ask span { display: none; }
+}
+
+@container r7-header (width < 15em) {
+  .r7-brand img { display: none; }
+  .r7-nav-inner { padding-inline: 8px 4px; gap: 6px; }
+}
+@media (width >= 760px) {
+  @container r7-header (width < 39em) {
+    .r7-nav-tools button span, .r7-destinations button svg { display: none; }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .r7-nav button:hover, .r7-categories button:hover {
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 7%, transparent);
+  }
+}
+.r7-nav button:active, .r7-categories button:active { background: var(--accent-soft); }
+.r7-nav button:focus-visible, .r7-categories button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .r7-nav button, .r7-categories button { transition: background-color .14s ease, color .14s ease; }
+  .r7-nav button svg { transition: transform .16s var(--ease); }
+  .r7-nav button:active svg { transform: scale(.92); }
+  .r7-destinations [aria-current]::after, .r7-categories [aria-pressed='true']::after {
+    animation: r7-mark .18s var(--ease);
+  }
+  @keyframes r7-mark { from { transform: scaleX(.55); } }
+}
+
+@media (forced-colors: active) {
+  .r7-nav button:focus-visible, .r7-categories button:focus-visible { outline-color: Highlight; }
+  .r7-destinations [aria-current]::after, .r7-categories [aria-pressed='true']::after { background: Highlight; }
+}

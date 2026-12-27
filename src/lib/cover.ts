@@ -10,7 +10,8 @@ export function hueOf(seed: string): number {
 /** 取用于色块封面的首字，跳过书名号之类的符号 */
 export function initialOf(title: string): string {
   const cleaned = title.replace(/^[《「『【（(\s]+/, '').trim()
-  return cleaned[0] ?? '?'
+  const first = cleaned.codePointAt(0)
+  return first == null ? '?' : String.fromCodePoint(first)
 }
 
 /**

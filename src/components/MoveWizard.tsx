@@ -1,3 +1,6 @@
+import AskAssistant from '@/components/AskAssistant'
+import { journalLabels } from '@/lib/migration'
+import { journalKeys } from '../../shared/journal.mjs'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowDownToLine, ArrowUpFromLine } from 'lucide-react'
 import { buildSnapshot, type Snapshot } from '@/lib/backup'
@@ -24,7 +27,7 @@ interface Props {
 function BackupScope() {
   return <details className="move-details">
     <summary>备份包含哪些数据？</summary>
-    <p>作品、季度、观看记录、续看位置、手动更新日、已移入回收站的作品及删除记录随文件迁移。</p>
+    <p>作品、季度、观看记录、续看位置、手动更新日、影视与阅读进度、已核实的平台作品页、已移入回收站的作品及删除记录随文件迁移。</p>
     <p>单季回收站里的恢复副本、月计划、抽卡、周历手选列表、导入草稿、B 站登录和同步口令留在原设备。</p>
   </details>
 }
@@ -32,7 +35,7 @@ function BackupScope() {
 function Counts({ snapshot }: { snapshot: Snapshot }) {
   const { active, trash } = backupCounts(snapshot)
   return <>
-    <p className="move-counts">{active.works} 部作品 · {active.seasons} 个季度 · {active.logs} 条观看记录</p>
+    <p className="move-counts">{active.works} 部作品 · {active.seasons} 个季度 · {active.logs} 条观看记录 · {active.mediaShelf} 条影视 / 阅读记录</p>
     {trash.works > 0 && <p className="move-muted">另有 {trash.works} 部回收站作品、{trash.seasons} 个关联季度、{trash.logs} 条关联观看记录。</p>}
   </>
 }
@@ -149,7 +152,7 @@ export default function MoveWizard({ start, onClose, onOpenLibrary }: Props) {
     <header className="move-head">
       <div>
         {step !== 'choose' && <p className="move-step">{STEP_LABELS[step]}</p>}
-        <h2 id="move-title" tabIndex={-1} ref={heading}>{TITLES[step]}</h2>
+        <AskAssistant modal scope={{kind:'native',label:`搬家 · ${TITLES[step]}`,ids:[]}} /><h2 id="move-title" tabIndex={-1} ref={heading}>{TITLES[step]}</h2>
       </div>
       <button className="merge-close" type="button" aria-label="关闭搬家向导" disabled={busy} onClick={close}>×</button>
     </header>
@@ -206,7 +209,8 @@ export default function MoveWizard({ start, onClose, onOpenLibrary }: Props) {
       <p className="move-muted move-file">{selected?.name}</p>
       <table className="move-table" aria-label="恢复预览">
         <thead><tr><th scope="col">项目</th><th scope="col">备份里</th><th scope="col">本机已有</th><th scope="col">恢复后预计</th></tr></thead>
-        <tbody>{LIBRARY_ROWS.map(({ key, label }) => <tr key={key}><th scope="row">{label}</th><td>{plan.sourceCounts[key]}</td><td>{plan.beforeCounts[key]}</td><td>{plan.targetCounts[key]}</td></tr>)}</tbody>
+        <tbody>{LIBRARY_ROWS.map(({ key, label }) => <tr key={key}><th scope="row">{label}</th><td>{plan.sourceCounts[key]}</td><td>{plan.beforeCounts[key]}</td><td>{plan.targetCounts[key]}</td></tr>)}{plan.expected.journal && journalKeys.map(key => <tr key={key}><th scope="row">{journalLabels[key]}</th>
+          <td>{plan.incoming.journal?.[key].length ?? 0}</td><td>{plan.before.journal?.[key].length ?? 0}</td><td>{plan.expected.journal?.[key].length ?? 0}</td></tr>)}</tbody>
       </table>
       {!plan.empty && <p className="move-muted">同一记录按原有同步规则合并。来源重复的条目会保留，供你核对。</p>}
       <Details title="保留本机观看进度" entries={plan.keptProgress.map(({ name, incoming, final }) =>
@@ -214,6 +218,7 @@ export default function MoveWizard({ start, onClose, onOpenLibrary }: Props) {
       <Details title="移入回收站的作品" entries={removed?.works ?? []} />
       <Details title="移除的季度" entries={removed?.seasons ?? []} />
       <Details title="移除的观看记录" entries={removed?.logs ?? []} />
+      <Details title="移除的影视与阅读记录" entries={removed?.mediaShelf ?? []} />
       <Details title="合并后未进入在库清单" entries={plan.excluded.map(({ name }) => name)} />
       <Details title="删除冲突" entries={plan.conflicts.map(({ name }) => name)} />
       <BackupScope />
@@ -234,7 +239,7 @@ export default function MoveWizard({ start, onClose, onOpenLibrary }: Props) {
         <p role="status">{busy ? '已写入，正在重新读取番库…' : '已写入，尚未核对。'}</p>
         {!busy && <div className="move-actions"><button className="data-btn primary" onClick={() => void run(() => verify(plan))}>重试核对</button></div>}
       </> : <>
-        <p className={hasDifferences ? 'move-warning' : 'move-success'} role="status">{hasDifferences ? '恢复完成，有项目待核对。请先保留旧设备数据。' : '搬家完成 · 作品、季度和观看记录已核对'}</p>
+        <p className={hasDifferences ? 'move-warning' : 'move-success'} role="status">{hasDifferences ? '恢复完成，有项目待核对。请先保留旧设备数据。' : '搬家完成 · 作品、季度、观看记录与影视 / 阅读进度已核对'}</p>
         <table className="move-table" aria-label="搬家核对结果">
           <thead><tr><th scope="col">项目</th><th scope="col">本次新增</th><th scope="col">现在库</th><th scope="col">备份已核对</th></tr></thead>
           <tbody>{LIBRARY_ROWS.map(({ key, label }) => <tr key={key}><th scope="row">{label}</th><td>{plan.added[key]}</td><td>{audit.actualCounts[key]}</td><td>{audit.verifiedCounts[key]} / {plan.sourceCounts[key]}</td></tr>)}</tbody>

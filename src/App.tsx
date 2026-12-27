@@ -1,8 +1,34 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { deferredView } from '@/components/deferredView'
+import ShelfStart from '@/components/ShelfStart'
+import LibraryFilters from '@/components/LibraryFilters'
+import { LibrarySearchHost, LibrarySearchSlot } from '@/components/LibrarySearchSlot'
+import R7Nav, { CategoryBar } from '@/components/R7Nav'
+import CrossLibrary, { RecordTools } from '@/components/CrossLibrary'
+import WorkActions, { PlanEditor } from '@/components/WorkActions'
+import Discovery from '@/components/Discovery'
+import RecordAssistant from '@/components/RecordAssistant'
+import { categoryOf, type Area, type Category, type LocalKey } from '@/lib/r7'
+import { useWorkNetwork, nextPath } from '@/lib/useWorkNetwork'
+import { queryIssue } from '@/lib/discovery'
+import { useBookmarks, useWorkspaceBack } from '@/lib/useWorkspace'
+import { loadLibrarySession } from '@/lib/crossLibraryView'
+import { defaultView } from '@/lib/crossLibrary'
+import { removed } from '@/lib/mediaShelf'
+import '@/components/r7Polish.css'
+import '@/components/r7Shell.css'
+import type { MediaKind } from '../shared/media-discovery.mjs'
+import MediaResume from '@/components/MediaResume'
+import LibraryOverview, { ScopePreview } from '@/components/LibraryOverview'
+import { ChevronDown, SlidersHorizontal, LayoutGrid, List, MonitorCog, Moon, Search, Sun } from 'lucide-react'
+import type { ShelfRecord } from '@/lib/mediaShelf'
+import { readAssistantSwitches, subscribeAssistantBudget } from '@/lib/assistantBudget'
+import { AssistantSubscriptionsMonitor } from '@/components/AssistantSubscriptionsMonitor'
+import { AskContext, assistantLayout, inPublicScope, type AssistantEntry, type PageScope } from '@/lib/assistantContext'
+import { Activity, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import {
   createWork,
-  db,
+  db, uid,
   purgeExpiredTrash,
   repairIqiyiAired,
   repairSeasonLabels,
@@ -14,8 +40,8 @@ import {
 } from '@/db'
 import { applyProgress, completeProgress, setResumePoint, setSeasonStatus, setTotalEps, undoLog, type ApplyResult, type ProgressCompletion } from '@/lib/progress'
 import { guessMeta } from '@/lib/guess'
-import { coverSrc, hueOf, initialOf } from '@/lib/cover'
-import { fullyAired, progressBitsForSeason, workPercent, workProgress } from '@/lib/runstate'
+import { WallCover } from '@/components/WallCover'
+import { progressBitsForSeason, workPercent, workProgress } from '@/lib/runstate'
 import { planBangumiRetry, recoverBangumiRetry, searchFallback, rankByRelevance } from '@/lib/query'
 import { parseSearchEdition, scopeRelation, searchEditionGrade, searchItemScope, searchScope } from '@/lib/searchScope'
 import {
@@ -33,9 +59,9 @@ import {
 import { useBiliSearch } from '@/lib/useBiliSearch'
 import { mergeWorks, relinkWork } from '@/lib/relink'
 import { enrichExternalItem, enrichItem, previewSearchItem } from '@/lib/enrich'
-import { adoptSourceTotal, needsSeasonDetails, refreshLinkedSeason } from '@/lib/seasonDetails'
+import { adoptSourceTotal, canRefreshLinkedSeason, needsSeasonDetails, refreshLinkedSeason, shouldPollSeasonDetails } from '@/lib/seasonDetails'
 import { isStandaloneItem } from '@/lib/standalone'
-import { detailPath, externalPage, sourceIdOf, sourceItemKey, sourceName, sourceOf, tencentCidOf, youkuDetailPath } from '@/lib/source'
+import { externalPage, sourceIdOf, sourceItemKey, sourceName, sourceOf, tencentCidOf, youkuDetailPath } from '@/lib/source'
 import { backfillRegion } from '@/lib/backfillRegion'
 import { backfillSourceId } from '@/lib/backfillSourceId'
 import { crossSourceDetails, matchSearchItems, prioritizeSeasonCoverage, seasonCoverage } from '@/lib/crossSource'
@@ -63,23 +89,19 @@ import { bindingKeys, findShortcut, formatShortcut, readShortcuts, SHORTCUT_PREF
 import type { ShortcutId, ShortcutMap } from '@/lib/shortcuts'
 import { useSwipePick } from '@/lib/useSwipePick'
 import { clearHistory, readHistory, rememberQuery } from '@/lib/history'
-import { THEME_ICON, THEME_LABEL, useTheme } from '@/lib/useTheme'
+import { THEME_LABEL, useTheme } from '@/lib/useTheme'
 import type { BiliItem, MediaType, Region, Season, SeasonRow, Status, Work } from '@/types'
 import { REGION_LABEL, STATUS_LABEL, TYPE_LABEL } from '@/types'
 import Row from '@/components/Row'
 import CandidateCover from '@/components/CandidateCover'
-import EntryTabs from '@/components/EntryTabs'
-import AssistantPanel from '@/components/AssistantPanel'
 import type { AuditFlow, BatchValue, DataFlow, QueueOp, ShortcutControl } from '../shared/assistant-app-actions.mjs'
 import { DEFAULT_ORDER, getSourceOrder, setSourceOrder } from '@/lib/sourcePrefs'
 import type { AssistantDestination } from '@/lib/assistantRegistry'
 import { pendingAssistantReceipts, type AssistantReceipt } from '@/lib/assistantReceipt'
-import BangumiPage from '@/pages/BangumiPage'
-import WeeklyCalendar from '@/pages/WeeklyCalendar'
 import TabBar, { TAB_ORDER, type TabKey } from '@/components/TabBar'
 import Toast, { type ToastState } from '@/components/Toast'
 import DetailSheet from '@/components/DetailSheet'
-import SettingsSheet, { type SettingsTab } from '@/components/SettingsSheet'
+import type { SettingsTab } from '@/components/SettingsSheet'
 import MoveWizard, { type MoveStart } from '@/components/MoveWizard'
 import ImportJobPill from '@/components/ImportJobPill'
 import DoctorSheet from '@/components/DoctorSheet'
@@ -100,6 +122,14 @@ import { startBackgroundImport, getImportJob, type ImportJobSummary } from '@/li
 import { useImportJob } from '@/lib/useImportJob'
 import { readImportFile } from '@/lib/importFile'
 import type { ParsedRow } from '@/lib/importer'
+
+const WorkNetwork = deferredView('作品关系网', () => import('@/components/WorkNetwork'), p => p.onClose)
+const AssistantPanel = deferredView('AI 助手', () => import('@/components/AssistantPanel'), p => p.open ? p.onClose : undefined)
+const SettingsSheet = deferredView('设置', () => import('@/components/SettingsSheet'), p => p.onClose)
+const BangumiPage = deferredView('Bangumi 专区', () => import('@/pages/BangumiPage'), p => p.onBack)
+const WeeklyCalendar = deferredView('日程', () => import('@/pages/WeeklyCalendar'))
+const Trail = deferredView('足迹', () => import('@/pages/Trail'))
+const MediaShelfPanel = deferredView('书架详情', () => import('@/components/MediaShelfPanel'), p => p.close)
 
 /** 启动检查只在一次会话里跑一次；放模块作用域是因为 StrictMode 会把 effect 跑两遍 */
 let startupChecked = false
@@ -130,30 +160,84 @@ function itemKey(it: BiliItem): string {
   return sourceItemKey(it)
 }
 
-const WIDE_LAYOUT = '(min-width: 940px)'
-
 export default function App() {
-  const [wide, setWide] = useState(() => window.matchMedia(WIDE_LAYOUT).matches)
+  const frameRef = useRef<HTMLDivElement>(null)
+  const [assistantWidth, setAssistantWidth] = useState(() => document.documentElement.clientWidth)
+  const wide = assistantWidth >= 760
+  const [searchHost, setSearchHost] = useState<HTMLDivElement | null>(null)
+  useLayoutEffect(() => {
+    // 测整块可用区域，不测停靠后已被助手挤窄的番库，否则临界宽度会来回切换。
+    const frame = frameRef.current!
+    const measure = () => {
+      const { width, right } = frame.getBoundingClientRect()
+      if (!width) return
+      frame.style.setProperty('--ai-width', `${width}px`)
+      frame.style.setProperty('--ai-right', `${Math.max(0, document.documentElement.clientWidth - right)}px`)
+      setAssistantWidth(Math.floor(width))
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(frame)
+    window.addEventListener('resize', measure)
+    return () => { observer.disconnect(); window.removeEventListener('resize', measure) }
+  }, [])
   const [fullscreen, setFullscreen] = useState(false)
   const libraryScrollRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const media = window.matchMedia(WIDE_LAYOUT)
-    const layoutChanged = () => setWide(media.matches)
     const fullscreenChanged = () => setFullscreen(document.fullscreenElement === document.documentElement)
-    layoutChanged()
     fullscreenChanged()
-    media.addEventListener('change', layoutChanged)
     document.addEventListener('fullscreenchange', fullscreenChanged)
     return () => {
-      media.removeEventListener('change', layoutChanged)
       document.removeEventListener('fullscreenchange', fullscreenChanged)
     }
   }, [])
   const [tab, setTab] = useState<TabKey>('watching')
   /** 最上方的站内入口 */
-  const [entryView, setEntryView] = useState<'home' | 'weekly' | 'bangumi'>('home')
+  type Screen = Area | 'bangumi' | 'quick'
+  const [entryView, setEntryView] = useState<Screen>('home')
+  const [homeCategory, setHomeCategory] = useState<Category>(() => readPref('anime-log:r7:home', 'anime', ['anime', 'all', 'novel', 'manga', 'screen']))
+  const [discoverCategory, setDiscoverCategory] = useState<Category>('all')
+  const [discoverQuery, setDiscoverQuery] = useState('')
+  const [quickQuery, setQuickQuery] = useState('')
+  const quick = entryView === 'quick'
+  const area: Area = entryView === 'bangumi' || entryView === 'quick' ? 'discover' : entryView
+  const [graphRoot, graphAt] = useState<LocalKey>()
+  const [plan, editPlan] = useState<{ target: LocalKey; day?: string }>()
+  const [askingRecords, askRecords] = useState<string[]>()
+  // 跳到事实或日程只挂起当前会话，不复制问答、私链或进度进路由。
+  type Visit = { screen: Screen }
+  const areaHistory = useRef<Visit[]>([])
+  const [trailEditor, setTrailEditor] = useState<{ back: () => void }>()
+  const [assistantTrip, setAssistantTrip] = useState<{
+    kind: 'records' | 'anime'; destination: 'weekly' | 'detail'; origin: Screen; originPath: LocalKey[]; ticket?: Visit
+  }>()
+  const recordsVisible = !!askingRecords && assistantTrip?.kind !== 'records'
+  const [shelfQuery, setShelfQuery] = useState('')
+  const [visited, markVisited] = useState<Set<Screen>>(new Set())
+  const path = useRef<LocalKey[]>([])
+  const areaDetails = useRef(new Map<string, LocalKey[]>())
+  const [returnToGraph, pauseGraph] = useState<LocalKey>()
+  const graphPath = useRef<LocalKey[]>([])
+  const [discoverFrom, setDiscoverFrom] = useState<{ category: Category; query: string }>()
+  const [returnGraphPage, setReturnGraphPage] = useState<Screen>()
+  const [graphHidden, hideGraph] = useState(false)
   const weekly = entryView === 'weekly'
+  // 只有从助手打开的那次日程能回到原对话。再次从主导航进入的日程使用自己的上一步。
+  const calendarTrip = weekly && assistantTrip?.destination === 'weekly' && assistantTrip.ticket === areaHistory.current.at(-1)
+    ? assistantTrip : undefined
+  const [switches,setSwitches]=useState(readAssistantSwitches)
+  useEffect(()=>subscribeAssistantBudget(()=>setSwitches(readAssistantSwitches())),[])
   const [assistantOpen, setAssistantOpen] = useState(false)
+  const [assistantEntry, setAssistantEntry] = useState<AssistantEntry>()
+  // 临时选取只借用番库的行、勾选和键盘操作，不写回视图偏好或原页面的选择。
+  const [pickReturn, setPickReturn] = useState<{
+    selected: Set<string>; mode: boolean; anchor: string | null; cursor: string | null
+    tab: TabKey; scope: string; top: number; suggestHidden: boolean
+    sort: Record<TabKey, SortKey>; type: Record<TabKey, TypeFilter>; region: RegionFilter
+  } | null>(null)
+  const [pickQuery, setPickQuery] = useState('')
+  const restorePick = useRef<typeof pickReturn>(null)
+  const returnFromSettings = useRef(false)
   const [assistantCalendarDate, setAssistantCalendarDate] = useState<{ date?: string; request: number }>()
   const [assistantWeeklyTarget, setAssistantWeeklyTarget] = useState<{ page: 'month_plan' | 'draw' | 'draw_one' | 'popular' | 'picker'; seasonId?: string; operation?: QueueOp; seed: number }>()
   const [assistantDetailTarget, setAssistantDetailTarget] = useState<{ editor: 'source' | 'refresh' | 'delete' | 'related'; seasonId: string; seed: number }>()
@@ -186,7 +270,9 @@ export default function App() {
   const listRef = useRef<HTMLDivElement | null>(null)
   const flipPrev = useRef(new Map<string, number>())
   const flipTab = useRef<TabKey | null>(null)
-  const [q, setQ] = useState('')
+  const [homeQuery, setHomeQuery] = useState('')
+  const q = quick ? quickQuery : homeQuery
+  const setQ = quick ? setQuickQuery : setHomeQuery
   const [toast, setToast] = useState<(ToastState & { completion?: ProgressCompletion }) | null>(null)
   /** 全库里「没有季度的作品」那一栏的二次确认 */
   const [confirmEmptyId, setConfirmEmptyId] = useState<string | null>(null)
@@ -204,6 +290,8 @@ export default function App() {
    * 免得每个入口都各写一遍 setState 漏掉一个。
    */
   const openWork = useCallback((workId: string, seasonId?: string) => {
+    path.current = [seasonId ? `season:${seasonId}` : `work:${workId}`]
+    setShelfOpen(false)
     setOpenWorkId(workId)
     setOpenSeasonId(seasonId ?? null)
   }, [])
@@ -246,11 +334,11 @@ export default function App() {
   const typeFilter = typeByTab[tab]
   const setSortKey = (key: SortKey) => {
     setSortByTab((prev) => ({ ...prev, [tab]: key }))
-    writePref(`anime-log-sort:${tab}`, key)
+    if (!pickReturn) writePref(`anime-log-sort:${tab}`, key)
   }
   const setTypeFilter = (filter: TypeFilter) => {
     setTypeByTab((prev) => ({ ...prev, [tab]: filter }))
-    writePref(`anime-log-type:${tab}`, filter)
+    if (!pickReturn) writePref(`anime-log-type:${tab}`, filter)
   }
   /*
    * 产地筛选。
@@ -261,9 +349,10 @@ export default function App() {
   const [regionFilter, setRegionFilter] = useState<RegionFilter>(() =>
     readPref('anime-log-region', 'all', ['all', 'cn', 'jp', 'other', 'none'])
   )
-  const [view, setView] = useState<'list' | 'wall'>(() =>
+  const [preferredView, setView] = useState<'list' | 'wall'>(() =>
     readPref('anime-log-view', 'list', ['list', 'wall'])
   )
+  const view = pickReturn ? 'list' : preferredView
   /**
    * 收起的系列（按 work id 记）。
    * 收起来只留第一季那一行当代表，组头还在，随时点开。
@@ -287,7 +376,34 @@ export default function App() {
    * 以前「导入」「数据」「快捷键」各自一个 boolean，三个全屏面板能叠在一起；
    * 现在只有 settingsOpen + settingsTab，一处开关决定停在哪页，不会重复渲染。
    */
+  const [shelfOpen, setShelfOpen] = useState<false | MediaKind | ShelfRecord>(false)
+  const [labMode, setLabMode] = useState<'new' | 'enabled' | 'hidden'>(() => {
+    try {
+      const saved = localStorage.getItem('anime-log:media:lab:1')
+      return saved === '1' ? 'enabled' : saved === '0' ? 'hidden' : 'new'
+    } catch { return 'new' }
+  })
+  const mediaLab = labMode === 'enabled'
+  const category = !mediaLab ? 'anime' : area === 'discover' ? discoverCategory : homeCategory
+  const animeList = (entryView === 'home' && category === 'anime') || quick
+  const inlineDetail = wide && animeList
+  function changeMediaLab(enabled: boolean) {
+    setLabMode(enabled ? 'enabled' : 'hidden')
+    if (!enabled) {
+      setShelfOpen(false); setShelfQuery(''); graphAt(undefined); pauseGraph(undefined); editPlan(undefined); askRecords(undefined)
+      setAssistantTrip(undefined)
+      setHomeCategory('anime'); setDiscoverQuery(''); setDiscoverCategory('all')
+      writePref('anime-log:r7:home', 'anime')
+      path.current = []; graphPath.current = []; areaDetails.current.clear()
+      hideGraph(false); setReturnGraphPage(undefined); setDiscoverFrom(undefined)
+    }
+    try { localStorage.setItem('anime-log:media:lab:1', enabled ? '1' : '0') }
+    catch { setToast({ message: '本次设置有效，浏览器未能保存开关。', logId: null }) }
+  }
   const [settingsOpen, setSettingsOpen] = useState(false)
+  useEffect(() => {
+    if (!settingsOpen && returnFromSettings.current) { returnFromSettings.current = false; setAssistantOpen(true) }
+  }, [settingsOpen])
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('shortcuts')
   const [moveStart, setMoveStart] = useState<MoveStart | null>(null)
   const [importSession, setImportSession] = useState(0)
@@ -353,6 +469,8 @@ export default function App() {
   }
   const shortcutLabel = (id: ShortcutId) => formatShortcut(bindingKeys(shortcuts, id)[0])
   const [history, setHistory] = useState<string[]>(() => readHistory())
+  const [filtersOpen, showFilters] = useState(false)
+  const [mobileSearch, revealSearch] = useState(false)
   const [searchFocus, setSearchFocus] = useState(false)
   /**
    * 搜索浮层默认盖在列表上（absolute + z-index），而列表里恰好是「库内搜到的作品」。
@@ -391,12 +509,12 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    writePref('anime-log-region', regionFilter)
-  }, [regionFilter])
+    if (!pickReturn) writePref('anime-log-region', regionFilter)
+  }, [regionFilter, pickReturn])
 
   useEffect(() => {
-    writePref('anime-log-view', view)
-  }, [view])
+    writePref('anime-log-view', preferredView)
+  }, [preferredView])
 
   // 修一次历史数据里残留书名号的季名；顺手清掉回收站里过期的
   useEffect(() => {
@@ -419,16 +537,19 @@ export default function App() {
     []
   )
   const { mode, cycle, setMode } = useTheme()
+  const ThemeIcon = { auto: MonitorCog, light: Sun, dark: Moon }[mode]
 
   const works = useLive(() => db.works.filter((w) => !w.deletedAt).toArray())
   const seasons = useLive(() => db.seasons.toArray())
   /** 读库失败时不能装作「没有数据」，见 useLive.ts */
   const dbError = useLiveError()
 
-  const { items: remote, loading: remoteLoading, error: remoteError, usedQuery: remoteUsed, cooldown: biliCooldown, retry: retryBili } = useBiliSearch(q)
-  const { items: bgmItems, loading: bgmTrying, error: bgmError, usedQuery: bgmUsed, cooldown: bgmCooldown, retry: retryBgm } = useBiliSearch(q, 'bgm')
-  const { items: iqItems, loading: iqTrying, error: iqError, usedQuery: iqUsed, cooldown: iqCooldown, retry: retryIq } = useBiliSearch(q, 'iqiyi')
-  const { items: qqItems, loading: qqTrying, error: qqError, usedQuery: qqUsed, cooldown: qqCooldown, retry: retryQq } = useBiliSearch(q, 'tencent')
+  const searchWarning = queryIssue(q)
+  const externalQuery = quick && !pickReturn && !searchWarning ? q : ''
+  const { items: remote, loading: remoteLoading, error: remoteError, usedQuery: remoteUsed, cooldown: biliCooldown, retry: retryBili } = useBiliSearch(externalQuery)
+  const { items: bgmItems, loading: bgmTrying, error: bgmError, usedQuery: bgmUsed, cooldown: bgmCooldown, retry: retryBgm } = useBiliSearch(externalQuery, 'bgm')
+  const { items: iqItems, loading: iqTrying, error: iqError, usedQuery: iqUsed, cooldown: iqCooldown, retry: retryIq } = useBiliSearch(externalQuery, 'iqiyi')
+  const { items: qqItems, loading: qqTrying, error: qqError, usedQuery: qqUsed, cooldown: qqCooldown, retry: retryQq } = useBiliSearch(externalQuery, 'tencent')
   const [iqDetails, setIqDetails] = useState<{ items: BiliItem[]; enriched: BiliItem[] }>()
 
   useEffect(() => {
@@ -441,14 +562,14 @@ export default function App() {
   }, [iqItems, iqTrying])
 
   const bgmRetry = useMemo(() => {
-    if (remoteLoading || bgmTrying || iqTrying || qqTrying || bgmCooldown) return
+    if (!externalQuery || remoteLoading || bgmTrying || iqTrying || qqTrying || bgmCooldown) return
     const retry = planBangumiRetry(q, { items: bgmItems, usedQuery: bgmUsed, error: bgmError }, [
       { items: remote, usedQuery: remoteUsed, error: remoteError },
       { items: qqItems, usedQuery: qqUsed, error: qqError },
       { items: iqItems, usedQuery: iqUsed, error: iqError },
     ])
     if (retry) return { keyword: q, retry }
-  }, [q, remoteLoading, bgmTrying, iqTrying, qqTrying, bgmCooldown,
+  }, [externalQuery, q, remoteLoading, bgmTrying, iqTrying, qqTrying, bgmCooldown,
     remote, remoteUsed, remoteError, qqItems, qqUsed, qqError, iqItems, iqUsed, iqError, bgmItems, bgmUsed, bgmError])
   const [bgmRetryResult, setBgmRetryResult] = useState<{ plan: typeof bgmRetry; item: BiliItem }>()
   const recoveredBgmItem = bgmRetryResult?.plan === bgmRetry ? bgmRetryResult?.item : undefined
@@ -479,7 +600,7 @@ export default function App() {
   const coverage = useMemo(() => seasonCoverage(rankedRemote, q, matchDetails), [rankedRemote, q, matchDetails])
   const allRemote = useMemo(() => prioritizeSeasonCoverage(rankedRemote, coverage), [rankedRemote, coverage])
   useEffect(() => {
-    if (!matchInput?.length) return
+    if (!externalQuery || !matchInput?.length) return
     const pending = crossSourceDetails(rankByRelevance(dedupeRemote(matchInput), q), q)
     if (!pending.length) return
     const controller = new AbortController()
@@ -490,7 +611,7 @@ export default function App() {
       if (details.size) setMatchCheck({ input: matchInput, details })
     })
     return () => controller.abort()
-  }, [matchInput, q])
+  }, [matchInput, q, externalQuery])
 
 
   // 每季一行，不是每部作品一行
@@ -552,8 +673,16 @@ export default function App() {
   /** 给 commit 用的最新一份可见列表（commit 的依赖是空的，不能直接闭包 visible） */
   const visibleRef = useRef<SeasonRow[]>([])
 
-  const keyword = q.trim().toLowerCase()
+  const localQuery = pickReturn ? pickQuery : q
+  const keyword = localQuery.trim().toLowerCase()
   const searching = keyword.length > 0
+  const readShelf = mediaLab && !dbError
+  const loadedShelf = useLive<ShelfRecord[] | null>(() => readShelf ? db.mediaShelf.toArray() : null, [readShelf])
+  // 列表挂载时会消费返回锚点。三路订阅未全部就绪前，不能把暂时的 [] 当成筛选结果。
+  const libraryReady = !!(works && seasons && readShelf && loadedShelf)
+  // useLive 在订阅切换时会暂留上次的值；权限必须在每次投影前判断。
+  const shelf = useMemo(() => readShelf && loadedShelf ? loadedShelf : [], [readShelf, loadedShelf])
+  const graph = useWorkNetwork(rows, shelf, !!(openWorkId || shelfOpen || graphRoot || plan), mediaLab)
 
   const visible = useMemo(() => {
     let list = rows
@@ -611,10 +740,10 @@ export default function App() {
   const [autoRegion, setAutoRegion] = useState<{ phase: 'id' | 'region'; done: number; total: number } | null>(null)
   const autoRegionRan = useRef(false)
   const noneRef = useRef(0)
-  noneRef.current = (works ?? []).filter((w) => !w.origin && !w.originManual).length
+  noneRef.current = (works ?? []).filter((w) => !w.origin && !w.originManual && !w.skipAutoLookup).length
 
   useEffect(() => {
-    if (autoRegionRan.current) return
+    if (autoRegionRan.current || pickReturn) return
     if (tab !== 'library' || searching) return
     // rows 还没加载完时 none 也是 0，这时候不能把「跑过了」的标记置上
     if (rows.length === 0 || noneRef.current === 0) return
@@ -656,7 +785,7 @@ export default function App() {
       ctrl.abort()
       setAutoRegion(null)
     }
-  }, [tab, searching, rows.length])
+  }, [tab, searching, rows.length, pickReturn])
 
   /*
    * 勾选只在「眼前这一批行」里算数。
@@ -664,8 +793,9 @@ export default function App() {
    * 底栏的「已选 N」和批量删除就会打到看不见的行上。
    * 之前只在换 tab 的那一处清，切封面墙、搜关键词都没盖到——统一收到这里。
    */
-  const pickScope = `${tab}|${view}|${q}|${typeFilter}|${regionFilter}`
+  const pickScope = `${tab}|${view}|${localQuery}|${typeFilter}|${regionFilter}`
   const pickScopeRef = useRef(pickScope)
+  const savedPicks = useRef(new Map<boolean, { scope: string; ids: Set<string>; mode: boolean }>())
   useEffect(() => {
     if (pickScopeRef.current === pickScope) return
     pickScopeRef.current = pickScope
@@ -707,7 +837,10 @@ export default function App() {
   // 行位置变化时平滑滑过去（FLIP）。切 tab 时清空基准，交给 rowsSlide 处理
   useLayoutEffect(() => {
     const root = listRef.current
-    if (!root) return
+    if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      flipPrev.current.clear()
+      return
+    }
     if (flipTab.current !== tab) {
       flipTab.current = tab
       flipPrev.current = new Map()
@@ -718,13 +851,17 @@ export default function App() {
     const moves: { node: HTMLElement; delta: number }[] = []
     const scrollY = (wide ? libraryScrollRef.current?.scrollTop : window.scrollY) ?? 0
 
+    const pane = wide ? libraryScrollRef.current?.getBoundingClientRect() : undefined
+    const start = pane?.top ?? 0
+    const end = pane?.bottom ?? window.innerHeight
     for (const n of nodes) {
       const key = n.dataset.key
       if (!key) continue
-      const top = n.getBoundingClientRect().top + scrollY
+      const box = n.getBoundingClientRect()
+      const top = box.top + scrollY
       next.set(key, top)
       const prev = flipPrev.current.get(key)
-      if (prev != null && Math.abs(prev - top) > 1) {
+      if (prev != null && Math.abs(prev - top) > 1 && box.bottom > start && box.top < end) {
         moves.push({ node: n, delta: prev - top })
       }
     }
@@ -947,7 +1084,8 @@ export default function App() {
 
   const commit = useCallback(async (row: SeasonRow, value: number, absolute = false) => {
     const result = await applyProgress({
-      seasonId: row.season.id,
+      seasonId: row.season.id, commandId: uid('tap_'),
+      expectedVersion: absolute ? row.season.progressAt ?? row.season.updatedAt : undefined,
       ...(absolute ? { toEp: value } : { delta: value }),
       source: absolute ? 'input' : Math.abs(value) > 1 ? 'hold' : 'tap',
     })
@@ -958,7 +1096,8 @@ export default function App() {
     if (freezeTimer.current) window.clearTimeout(freezeTimer.current)
     freezeTimer.current = window.setTimeout(() => setFrozenIds(null), 2500)
 
-    setToast({ message: `已记为第 ${result.to} 集`, logId: result.logId })
+    const target = row.multi ? row.work.title + ' · ' + displayLabel(row.season) : row.work.title
+    setToast({ target, message: `已记为第 ${result.to} 集`, logId: result.logId })
     scheduleProgressCompletion(result, completion => {
       const { next, workId, label, logId } = completion
       setToast(current => current?.logId !== logId ? current : {
@@ -981,6 +1120,8 @@ export default function App() {
   const handleCreate = useCallback(async (requestedTitle?: string) => {
     const title = (requestedTitle ?? q).trim()
     if (!title) return
+    const issue = queryIssue(title)
+    if (issue) { setToast({ message: issue, logId: null }); return }
     remember(title)
 
     const key = seriesKey(title) || title
@@ -1162,11 +1303,10 @@ export default function App() {
         message = added ? `已加入「想看」· ${item.title}` : `「${item.title}」已经收录了`
       }
       setCollectionPreview(null)
-      setQ((current) => current === q ? '' : current)
-      const firstCollection = addedToWish && tab === 'watching' && works?.length === 0
+      const firstCollection = entryView === 'home' && addedToWish && tab === 'watching' && works?.length === 0
       if (firstCollection) changeTab('wish')
       setToast({ message, logId: null, action: addedToWish && !firstCollection && tab !== 'wish'
-        ? { label: '去想看', run: () => changeTab('wish') } : undefined })
+        ? { label: '去想看', run: () => { selectEntry('home'); setHomeCategory('anime'); setHomeQuery(''); changeTab('wish') } } : undefined })
     } catch (e) {
       setCollectError(`收录失败：${String(e)}`)
     } finally {
@@ -1513,8 +1653,8 @@ export default function App() {
 
   /** 有弹层在，键盘就先交给弹层（比如 ESC 关弹窗），别去改进度 */
   const anyOverlay = !!(
-    review || ((!wide || weekly) && opened) || editWorkId || seasonWorkId || doctorOpen || historyOpen || trashOpen ||
-    batchMode || dragOver || ovWorkId || collectionPreview || settingsOpen
+    filtersOpen || review || (!inlineDetail && opened) || (graphRoot && !graphHidden) || plan || recordsVisible || editWorkId || seasonWorkId || doctorOpen || historyOpen || trashOpen ||
+    batchMode || dragOver || ovWorkId || collectionPreview || settingsOpen || shelfOpen
   )
 
   const pickRow = useCallback((seasonId: string, range: boolean) => {
@@ -1524,11 +1664,12 @@ export default function App() {
 
   // 换分类 / 换搜索词，光标归零
   useEffect(() => {
+    if (restorePick.current) return
     setCursorId(null)
     // 换了关键词就重新把浮层打开：上一次是用户为了看库内结果手动收起的，
     // 不该一路带到下一个搜索词上
     setSuggestHidden(false)
-  }, [tab, q])
+  }, [tab, localQuery])
 
   /*
    * 点浮层外面就收起。
@@ -1538,7 +1679,7 @@ export default function App() {
    * 收起后同一次点击正好落在下面那一行上，不会废掉一次点击。
    */
   useEffect(() => {
-    if (!searching || suggestHidden || collectionPreview) return
+    if (!searching || suggestHidden || collectionPreview || pickReturn) return
     const onDown = (e: MouseEvent) => {
       const el = e.target as Element | null
       if (!el) return
@@ -1547,7 +1688,7 @@ export default function App() {
     }
     document.addEventListener('mousedown', onDown)
     return () => document.removeEventListener('mousedown', onDown)
-  }, [searching, suggestHidden, collectionPreview])
+  }, [searching, suggestHidden, collectionPreview, pickReturn])
 
   /*
    * 换分类等于换了一屏内容：滚动位置必须归零。
@@ -1556,6 +1697,7 @@ export default function App() {
    * 列表/封面墙互换同理。
    */
   useEffect(() => {
+    if (restorePick.current) return
     if (libraryScrollRef.current) libraryScrollRef.current.scrollTop = 0
     if (window.scrollY > 0) window.scrollTo(0, 0)
   }, [tab, view])
@@ -1567,9 +1709,37 @@ export default function App() {
 
   // 移动后保证还在视口里
   useEffect(() => {
-    if (!cursorId) return
+    if (!cursorId || restorePick.current) return
     listRef.current?.querySelector('.row.cursor:not([inert] .row)')?.scrollIntoView({ block: 'nearest' })
   }, [cursorId])
+
+  const returnFromPicking = useCallback(() => {
+    if (!pickReturn) return
+    restorePick.current = pickReturn
+    pickScopeRef.current = pickReturn.scope
+    pickAnchor.current = pickReturn.anchor
+    setCursorId(pickReturn.cursor)
+    setPickedRows(pickReturn.selected)
+    setSelectMode(pickReturn.mode)
+    setTab(pickReturn.tab)
+    setSortByTab(pickReturn.sort)
+    setTypeByTab(pickReturn.type)
+    setRegionFilter(pickReturn.region)
+    setSuggestHidden(pickReturn.suggestHidden)
+    setPickReturn(null)
+    setAssistantOpen(true)
+  }, [pickReturn])
+  // 在普通换页归零和光标跟随后恢复；返回封面墙时列表的高度已经换回。
+  useEffect(() => {
+    if (pickReturn) {
+      pickbarRef.current?.querySelector<HTMLElement>('[data-cancel-pick]')?.focus({ preventScroll: true })
+    } else if (restorePick.current) {
+      const { top } = restorePick.current
+      restorePick.current = null
+      if (wide && libraryScrollRef.current) libraryScrollRef.current.scrollTop = top
+      else window.scrollTo(0, top)
+    }
+  }, [pickReturn, wide])
 
   /**
    * 按层级从上往下关：先关掉视觉上在最上面的那层。
@@ -1580,6 +1750,77 @@ export default function App() {
    * 之前是凭「大概哪层后打开」写的，结果在「数据 → 观看记录 → 点进详情」
    * 这种叠了两层的情况下，ESC 会把下面的记录页关掉，详情还留着。
    */
+  const unavailable = useCallback(() => setToast({ message: '原作品已移除或不在当前范围，已返回可用位置', logId: null }), [])
+  const saveBookmark = useBookmarks(entryView + ':' + (entryView === 'home' ? category : ''), inlineDetail, unavailable)
+  const displayTarget = useCallback((key?: LocalKey) => {
+    const record = key?.startsWith('record:') && shelf.find(x => x.id === key.slice(7) && !removed(x))
+    const row = key && rows.find(x => key === `season:${x.season.id}` || key === `work:${x.work.id}`)
+    if (key && !row && !record) return false
+    setShelfOpen(record || false)
+    setOpenWorkId(row?.work.id ?? null)
+    setOpenSeasonId(row?.season.id ?? null)
+    return true
+  }, [rows, shelf])
+  const restorePath = useCallback((keys: LocalKey[]) => {
+    const valid = [...keys]
+    while (!displayTarget(valid.at(-1))) valid.pop()
+    if (valid.length !== keys.length) unavailable()
+    path.current = valid
+  }, [displayTarget, unavailable])
+  const resumeAssistant = useCallback(() => {
+    if (!assistantTrip) return
+    setAssistantTrip(undefined)
+    restorePath(assistantTrip.originPath)
+    if (assistantTrip.kind === 'anime') setAssistantOpen(true)
+  }, [assistantTrip, restorePath])
+  const closeDetail = useCallback(() => {
+    if (returnToGraph && !returnGraphPage && path.current.length <= 1) {
+      restorePath(graphPath.current); pauseGraph(undefined); hideGraph(false)
+    } else if (assistantTrip?.destination === 'detail' && path.current.length <= 1) resumeAssistant()
+    else restorePath(path.current.slice(0, -1))
+  }, [returnToGraph, returnGraphPage, restorePath, assistantTrip, resumeAssistant])
+  const openTarget = useCallback((key: LocalKey) => {
+    if (displayTarget(key)) {
+      path.current = nextPath(path.current, key)
+      return
+    }
+    // 刚创建的新版本可能先于 liveQuery 到达；只接受同一 ID 的有效记录。
+    if (!key.startsWith('record:') || !mediaLab) return unavailable()
+    const origin = path.current
+    void db.mediaShelf.get(key.slice(7)).then(row => {
+      if (path.current !== origin) return
+      if (!row || removed(row)) return unavailable()
+      path.current = nextPath(origin, key)
+      setOpenWorkId(null); setOpenSeasonId(null); setShelfOpen(row)
+    }).catch(unavailable)
+  }, [displayTarget, mediaLab, unavailable])
+  function startGraph(key: LocalKey) {
+    if (returnToGraph === key) { closeDetail(); return }
+    graphPath.current = nextPath(path.current, key)
+    path.current = graphPath.current
+    pauseGraph(undefined); hideGraph(false); setReturnGraphPage(undefined); graphAt(key)
+  }
+  function fromGraph(key: LocalKey) {
+    if (!displayTarget(key)) return unavailable()
+    if (key === graphRoot) { graphAt(undefined); return }
+    path.current = [key]
+    pauseGraph(graphRoot); hideGraph(true)
+  }
+  function openHistory(seasonId?: string) {
+    setAssistantHistoryTarget({ seasonId }); setHistoryOpen(true)
+  }
+  function addPlan(target: LocalKey, day?: string) { editPlan({ target, day }) }
+  function askTarget(key: LocalKey) {
+    if (assistantTrip) dismissTrip()
+    if (key.startsWith('record:')) {
+      if (mediaLab && shelf.some(x => !removed(x) && key === `record:${x.id}`)) askRecords([key.slice(7)])
+      else unavailable()
+      return
+    }
+    const row = rows.find(r => key === `season:${r.season.id}` || key === `work:${r.work.id}`)
+    if (!row) return unavailable()
+    showAssistant({ kind: 'season', label: row.work.title + ' · ' + displayLabel(row.season), ids: [row.season.id] }, true)
+  }
   const closeAnyOverlay = useCallback((): boolean => {
     // 95：逐条确认清单。z-index 最高，压在所有面板上面，所以最先关。
     if (review) { setReview(null); return true }
@@ -1595,14 +1836,14 @@ export default function App() {
     // 85：季度总览（复用 merge-confirm-mask 那层，从列表组头直接开，跟详情不叠）
     if (ovWorkId) { setOvWorkId(null); return true }
     // 40：详情
-    if (openWorkId) { setOpenWorkId(null); setOpenSeasonId(null); return true }
+    if (openWorkId) { closeDetail(); return true }
     return false
-  }, [review, batchMode, doctorOpen, historyOpen, trashOpen, seasonWorkId, editWorkId, openWorkId, ovWorkId])
+  }, [review, batchMode, doctorOpen, historyOpen, trashOpen, seasonWorkId, editWorkId, openWorkId, ovWorkId, closeDetail])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       // Bangumi 发现页有自己的焦点和弹层，别让后台番库快捷键继续吃键
-      if (entryView === 'bangumi') return
+      if (e.defaultPrevented || (entryView === 'bangumi' && !opened) || document.querySelector('dialog[open]:modal')) return
       const el = e.target as HTMLElement | null
       const typing = !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable)
       if (settingsOpen || el?.closest('.move-wizard, .assistant-dialog') || e.defaultPrevented || e.isComposing || e.keyCode === 229) return
@@ -1615,6 +1856,7 @@ export default function App() {
       if (e.key === 'Escape') {
         if (document.fullscreenElement) return
         if (collectionPreview || (weekly && el?.closest('dialog[open]'))) return // 由预览的原生 dialog 处理，焦点也留在预览内
+        if (pickReturn && !anyOverlay) { returnFromPicking(); e.preventDefault(); return }
         if (selectMode && !anyOverlay && !typing) { endSelection(); e.preventDefault(); return }
         if (closeAnyOverlay()) { e.preventDefault(); return }
         // 组头菜单不是弹层，排在这里：没有面板开着时按 Esc 先收它
@@ -1624,12 +1866,13 @@ export default function App() {
         return
       }
 
-      if (entryView !== 'home' || typing || anyOverlay || menuWorkId) return
+      if (!animeList || typing || anyOverlay || menuWorkId) return
       const match = findShortcut(shortcuts, shortcutKey(e))
       if (!match || document.querySelector('.cover-viewer')) return
       const { id, extend } = match
       if ((e.key === 'Enter' || e.key === ' ') && el?.closest('button, a[href]')) return
       const targetTab = TAB_ORDER.find((tab) => tab === id)
+      if (pickReturn && id === 'help') return
       if (id === 'help' || targetTab) {
         if (extend || e.repeat) return
         e.preventDefault()
@@ -1640,7 +1883,12 @@ export default function App() {
       if (el?.closest('.inline-detail')) return
       if (id === 'search') {
         e.preventDefault()
-        searchRef.current?.focus()
+        // 常显搜索框应当场接住下一次输入，只有窄屏尚未展开时才等渲染。
+        if (searchRef.current?.getClientRects().length) searchRef.current.focus()
+        else {
+          revealSearch(true)
+          requestAnimationFrame(() => searchRef.current?.focus())
+        }
         return
       }
       if (view === 'wall' || !visible.length) return
@@ -1701,7 +1949,7 @@ export default function App() {
 
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [visible, cursorIdx, cursorRow, anyOverlay, collectionPreview, commit, closeAnyOverlay, cursorId, view, menuWorkId, selectMode, openWork, addRange, pickRow, endSelection, shortcuts, settingsOpen, openSettings, changeTab, entryView, weekly])
+  }, [visible, cursorIdx, cursorRow, anyOverlay, collectionPreview, commit, closeAnyOverlay, cursorId, view, menuWorkId, selectMode, openWork, addRange, pickRow, endSelection, shortcuts, settingsOpen, openSettings, changeTab, entryView, weekly, pickReturn, returnFromPicking, animeList, opened])
 
   /*
    * 启动后补一次缺封面。
@@ -1716,7 +1964,7 @@ export default function App() {
 
     const run = async () => {
       const list = (await db.works.toArray())
-        .filter((w) => !w.deletedAt && !w.coverUrl)
+        .filter((w) => !w.deletedAt && !w.coverUrl && !w.skipAutoLookup)
         .slice(0, 8)
       if (!list.length) return
 
@@ -1757,21 +2005,16 @@ export default function App() {
     let cancelled = false
 
     const run = async () => {
-      const all = await db.seasons.toArray()
-      const todo = all
-        .filter(
-          (s) =>
-            s.status === 'watching' &&
-            detailPath(s) != null &&
-            needsSeasonDetails(s)
-        )
-        .slice(0, 8)
+      const [all, works] = await Promise.all([db.seasons.toArray(), db.works.toArray()])
+      const titleOf = new Map(works.filter((w) => !w.deletedAt).map((w) => [w.id, w.title]))
+      const todo = all.filter((s) => titleOf.has(s.workId) &&
+        shouldPollSeasonDetails(s, s.sourceTitle || s.entryTitle || titleOf.get(s.workId))).slice(0, 8)
 
       let changed = 0
       for (const s of todo) {
         if (cancelled) return
         try {
-          const result = await refreshLinkedSeason(s)
+          const result = await refreshLinkedSeason(s, s.sourceTitle || s.entryTitle || titleOf.get(s.workId))
           if (cancelled) return
           if (result?.aired != null && result.aired > (s.airedEps ?? 0)) changed += 1
         } catch {
@@ -1812,12 +2055,14 @@ export default function App() {
       airedPollBusy.current = true
       try {
         const s = await db.seasons.get(seasonId)
-        if (!s || s.status !== 'watching' || detailPath(s) == null) return
+        if (!s || s.status !== 'watching') return
         // 刚问过就别重复问：打开详情时 refreshViewed 已经查过一轮
         if (s.syncedAt && Date.now() - s.syncedAt < ACTIVE_AIRED_POLL_MS - 5_000) return
         const w = await db.works.get(s.workId)
+        const title = s.sourceTitle || s.entryTitle || w?.title
+        if (!w || w.deletedAt || !canRefreshLinkedSeason(s, title)) return
         const before = s.airedEps
-        const result = await refreshLinkedSeason(s, w?.title)
+        const result = await refreshLinkedSeason(s, title)
         if (!cancelled && result?.aired != null && (before == null || result.aired > before)) {
           setToast({
             message: `《${w?.title ?? '这一季'}》已更新到第 ${result.aired} 集`,
@@ -1853,14 +2098,10 @@ export default function App() {
       airedPollBusy.current = true
       try {
         const [all, works] = await Promise.all([db.seasons.toArray(), db.works.toArray()])
-        const titleOf = new Map(works.map((w) => [w.id, w.title]))
-        const eligible = all.filter(
-          (s) =>
-            s.status === 'watching' &&
-            detailPath(s) != null &&
-            !fullyAired(s) &&
-            needsSeasonDetails(s)
-        )
+        const titleOf = new Map(works.filter((w) => !w.deletedAt).map((w) => [w.id, w.title]))
+        // 不能用旧的「已播 = 总集数」永久排除在追作品（有些源会边播边扩充总集数）。
+        const eligible = all.filter((s) => titleOf.has(s.workId) &&
+          shouldPollSeasonDetails(s, s.sourceTitle || s.entryTitle || titleOf.get(s.workId)))
         if (!eligible.length) return
 
         // 从上次停下的地方接着来，别每次都只看前 12 部
@@ -1871,7 +2112,7 @@ export default function App() {
 
         for (const s of batch) {
           if (cancelled) return
-          await refreshLinkedSeason(s, titleOf.get(s.workId))
+          await refreshLinkedSeason(s, s.sourceTitle || s.entryTitle || titleOf.get(s.workId))
           await new Promise((r) => setTimeout(r, 500))
         }
       } finally {
@@ -1921,7 +2162,7 @@ export default function App() {
        * 拿标题去 Bangumi 找一条同名且有封面的，补上就打 syncedAt 不再试。
        * 「我的英雄学院」这种 B 站没版权的番就是靠这条路径配图的。
        */
-      if (s.coverUrl || s.syncedAt) return
+      if (opened.skipAutoLookup || s.coverUrl || s.syncedAt) return
       if (triedSeason.current.has(s.id)) return
       triedSeason.current.add(s.id)
       const w = opened
@@ -1965,14 +2206,19 @@ export default function App() {
   const detail = opened && activeSeason && (
     <DetailSheet
       key={activeSeason.id}
-      inline={wide && !weekly}
+      inline={inlineDetail}
+      connections={<WorkActions graph={graph} target={`season:${activeSeason.id}`} onOpen={openTarget}
+        onGraph={startGraph} onPlan={addPlan} onHistory={() => openHistory(activeSeason.id)} />}
       seasons={openedSeasons}
-      onSelectSeason={setOpenSeasonId}
+      onSelectSeason={id => {
+        setOpenSeasonId(id)
+        path.current = nextPath(path.current.slice(0, -1), `season:${id}`)
+      }}
       onSetResume={(point) => setResumePoint(activeSeason.id, point)}
       work={opened}
       season={activeSeason}
       multi={openedSeasons.length > 1}
-      onClose={() => { setOpenWorkId(null); setOpenSeasonId(null); setAssistantDetailTarget(undefined) }}
+      onClose={closeDetail}
       onStatus={(s) => handleStatus(activeSeason, s)}
       onSetProgress={(n) => commit(
         { work: opened, season: activeSeason, multi: openedSeasons.length > 1 },
@@ -2001,19 +2247,196 @@ export default function App() {
     />
   )
 
-  const selectEntry = (key: string) => {
-    if (key === 'assistant') { setAssistantOpen(true); return }
-    if (key !== 'home' && key !== 'weekly' && key !== 'bangumi') return
-    if (key === entryView) return
-    if (key !== 'weekly') { setAssistantCalendarDate(undefined); setAssistantWeeklyTarget(undefined) }
-    setOpenWorkId(null)
-    setOpenSeasonId(null)
+  const allScope: PageScope = {kind:'all',label:'全部番剧',ids:rows.map(r => r.season.id)}
+  const listScope: PageScope = {kind:'list', label:q ? '搜索结果 · 本机' : `当前列表 · ${tab === 'library' ? '全库' : STATUS_LABEL[tab]}`, ids:visible.map(r => r.season.id),filters:`${tab} / ${typeFilter} / ${regionFilter} / ${sortKey}`}
+  const selectionScope: PageScope = {kind:'selection',label:'已选',ids:pickedSeasonIds}
+  const seasonScope: PageScope | undefined = activeSeason && opened ? {kind:'season',label:`${opened.title} · ${displayLabel(activeSeason)}`,ids:[activeSeason.id]} : undefined
+  const pageScope = !animeList ? seasonScope ?? assistantEntry?.scope ?? allScope : selectMode ? selectionScope : seasonScope ?? (q ? listScope : allScope)
+  const layout = assistantLayout(assistantWidth,animeList ? 'home' : entryView,!!detail,assistantEntry?.modal || !switches.layout)
+  const dock = assistantOpen && (layout === 'dock' || layout === 'triple')
+  function dismissTrip() {
+    if (assistantTrip?.kind === 'records') askRecords(undefined)
+    setAssistantTrip(undefined)
+  }
+  function showAssistant(scope?:PageScope,modal=false) {
+    if (assistantTrip) dismissTrip()
+    if (scope?.kind === 'public') scope = {...scope,ids:inPublicScope(scope,rows).map(row => row.season.id)}
+    setAssistantEntry({scope,direct:!!scope,modal}); setAssistantOpen(true)
+  }
+  function startPicking() {
+    setPickReturn({
+      selected: pickedRows, mode: selectMode, anchor: pickAnchor.current, cursor: cursorId,
+      tab, scope: pickScope, top: wide ? libraryScrollRef.current?.scrollTop ?? 0 : window.scrollY,
+      sort: sortByTab, type: typeByTab, region: regionFilter, suggestHidden,
+    })
+    setPickQuery(q)
     setMenuWorkId(null)
-    setSuggestHidden(true)
-    setCursorId(null)
-    endSelection()
+    setAssistantOpen(false)
+    setSelectMode(true)
+  }
+  function acceptPicking() {
+    if (!pickReturn || !pickedSeasonIds.length) return
+    setAssistantEntry({ scope: selectionScope, direct: true, modal: false })
+    returnFromPicking()
+  }
+  function detailScope(key: Screen, kind = homeCategory) {
+    return key === 'home' ? key + ':' + kind : key
+  }
+  function switchArea(key: Screen, back = false) {
+    if (key === entryView) return
+    // 日程和作品库共用快记回执；足迹有逐项核对流程，不能叠放两套撤销。
+    if (key !== 'home' && key !== 'weekly') setToast(current => current?.logId ? null : current)
+    saveBookmark()
+    if (pickReturn) returnFromPicking()
+    if ((key === 'quick') !== quick && !pickReturn) {
+      savedPicks.current.set(quick, { scope: pickScope, ids: pickedRows, mode: selectMode })
+      const target = key === 'quick'
+      const scope = [tab, view, target ? quickQuery : homeQuery, typeFilter, regionFilter].join('|')
+      const saved = savedPicks.current.get(target)
+      const restore = saved?.scope === scope ? saved : undefined
+      pickScopeRef.current = scope
+      pickAnchor.current = null
+      setSelectMode(restore?.mode ?? false)
+      setPickedRows(restore?.ids ?? new Set())
+      setBatchMode(null)
+    }
+    if (!back) {
+      areaHistory.current = [...areaHistory.current.slice(-15), { screen: entryView }]
+      if (assistantTrip?.ticket && !areaHistory.current.includes(assistantTrip.ticket)) dismissTrip()
+    }
+    if (key !== 'weekly') { setAssistantCalendarDate(undefined); setAssistantWeeklyTarget(undefined) }
+    areaDetails.current.set(detailScope(entryView), openWorkId || typeof shelfOpen === 'object' ? path.current : [])
+    restorePath(areaDetails.current.get(detailScope(key)) ?? [])
+    if (key === returnGraphPage) {
+      restorePath(graphPath.current); pauseGraph(undefined); hideGraph(false); setReturnGraphPage(undefined)
+    }
+    if (entryView === 'discover' && key !== 'quick' && key !== 'bangumi' && discoverFrom) {
+      setDiscoverCategory(discoverFrom.category); setDiscoverQuery(discoverFrom.query); setDiscoverFrom(undefined)
+    }
+    setMenuWorkId(null)
+    setSuggestHidden(key !== 'quick' && !homeQuery)
+    markVisited(prev => new Set(prev).add(key))
     setEntryView(key)
   }
+  function selectEntry(key: string) {
+    if (key === 'assistant') { if (pickReturn) returnFromPicking(); else if (assistantOpen) setAssistantOpen(false); else showAssistant(); return }
+    if (key === 'home' || key === 'discover' || key === 'weekly' || key === 'trail' || key === 'bangumi' || key === 'quick') switchArea(key)
+  }
+  function previousArea() {
+    if (calendarTrip) {
+      if (calendarTrip.origin !== 'weekly') {
+        areaHistory.current.pop()
+        switchArea(calendarTrip.origin, true)
+      }
+      resumeAssistant()
+      return
+    }
+    if (entryView === 'discover' && returnGraphPage === 'discover') {
+      if (discoverFrom) { setDiscoverCategory(discoverFrom.category); setDiscoverQuery(discoverFrom.query); setDiscoverFrom(undefined) }
+      restorePath(graphPath.current); pauseGraph(undefined); hideGraph(false); setReturnGraphPage(undefined)
+      return
+    }
+    const last = areaHistory.current.pop()
+    switchArea(last?.screen ?? (quick || entryView === 'bangumi' ? 'discover' : 'home'), true)
+  }
+  function chooseCategory(value: Category) {
+    if (value === category) return
+    saveBookmark()
+    if (area === 'discover') { setDiscoverCategory(value); return }
+    if (pickReturn) returnFromPicking()
+    areaDetails.current.set(detailScope('home'), openWorkId || typeof shelfOpen === 'object' ? path.current : [])
+    restorePath(areaDetails.current.get(detailScope('home', value)) ?? [])
+    setHomeCategory(value)
+    writePref('anime-log:r7:home', value)
+  }
+  function discover(query: string, kind: Category) {
+    if (graphRoot && !graphHidden) {
+      pauseGraph(graphRoot); hideGraph(true); setReturnGraphPage(entryView)
+    }
+    if (!discoverFrom) setDiscoverFrom({ category: discoverCategory, query: discoverQuery })
+    setDiscoverQuery(query); setDiscoverCategory(mediaLab ? kind : 'anime')
+    switchArea('discover')
+    restorePath([])
+  }
+  function quickSearch(title: string) {
+    setQuickQuery(title); switchArea('quick'); setSuggestHidden(false)
+    requestAnimationFrame(() => searchRef.current?.focus())
+  }
+  function searchAll(title: string) {
+    const session = loadLibrarySession('all')
+    session.view = { ...defaultView, query: title, everywhere: true }
+    session.anchor = undefined
+    chooseCategory('all')
+  }
+  function goCalendar(date?: string) {
+    setAssistantCalendarDate({ date, request: Date.now() })
+    editPlan(undefined)
+    switchArea('weekly')
+    restorePath([])
+  }
+  function visitFromAssistant(kind: 'records' | 'anime', key?: LocalKey, date?: string) {
+    const originPath = openWorkId || typeof shelfOpen === 'object' ? path.current : []
+    if (key) {
+      if (!displayTarget(key)) return unavailable()
+      path.current = [key]
+    } else goCalendar(date)
+    setAssistantTrip({ kind, destination: key ? 'detail' : 'weekly', origin: entryView, originPath,
+      ticket: key ? undefined : areaHistory.current.at(-1) })
+    setAssistantOpen(false)
+  }
+  function assistantCalendar(date?: string) {
+    visitFromAssistant(recordsVisible ? 'records' : 'anime', undefined, date)
+  }
+  function findRecord(kind: MediaKind, query = '') {
+    path.current = []; setShelfQuery(query); setShelfOpen(kind)
+  }
+  function collectCandidate(item: BiliItem) {
+    setCollectError(null)
+    setCollectionPreview({ items: [item], initialKey: itemKey(item), series: false })
+  }
+  const libraryScope = useRef<LocalKey[]>([])
+  const readScope = useCallback((keys: LocalKey[]) => { libraryScope.current = keys }, [])
+  function askHere() {
+    if (calendarTrip) return previousArea()
+    if (assistantTrip) dismissTrip()
+    if (assistantOpen || pickReturn) return selectEntry('assistant')
+    if (mediaLab && area === 'home' && category !== 'anime' && !opened) {
+      const keys = libraryScope.current
+      const records = keys.filter(k => k.startsWith('record:')).map(k => k.slice(7))
+      if (records.length || !keys.length || category !== 'all') return askRecords(records)
+      return askFilteredAnime()
+    }
+    if (animeList) return showAssistant(selectMode ? selectionScope : seasonScope ?? (q || typeFilter !== 'all' || regionFilter !== 'all' ? listScope : undefined))
+    showAssistant(seasonScope ?? { kind: 'list', ids: [], label: '尚未选择作品' })
+  }
+  function askFilteredAnime() {
+    askRecords(undefined)
+    const keys = new Set(area === 'home' && !shelfOpen ? libraryScope.current : [])
+    showAssistant({ kind: 'list', label: '当前范围 · 番剧', ids: rows.filter(r => keys.has(`season:${r.season.id}`)).map(r => r.season.id) })
+  }
+  const planWork = graph.nodes.find(n => n.id === plan?.target)
+  const layerCount = [filtersOpen, plan, recordsVisible, trailEditor, pickReturn,
+    assistantTrip && (assistantTrip.destination === 'detail' || assistantTrip.origin === 'weekly'), graphRoot && !graphHidden, assistantOpen, settingsOpen, moveStart,
+    historyOpen, doctorOpen, trashOpen, seasonWorkId, editWorkId, ovWorkId, review, collectionPreview, batchMode].filter(Boolean).length
+    + (openWorkId || shelfOpen ? Math.max(1, path.current.length) : 0) + Number(!!returnToGraph && !returnGraphPage)
+    + Number(returnGraphPage === 'discover' && entryView === 'discover')
+  useWorkspaceBack(areaHistory.current.length + layerCount, () => {
+    const modal = document.activeElement?.closest<HTMLDialogElement>('dialog[open]:modal')
+      ?? [...document.querySelectorAll<HTMLDialogElement>('dialog[open]:modal')].at(-1)
+    if (modal) {
+      // 原生退栈在短时间重复时会给出不可取消的 cancel；离开确认必须可阻止。
+      if (modal.dispatchEvent(new Event('cancel', { cancelable: true }))) modal.close()
+      return
+    }
+    if (moveStart) { setMoveStart(null); return }
+    if (settingsOpen) { closeSettings(); return }
+    if (assistantOpen) { setAssistantOpen(false); return }
+    if (shelfOpen) { closeDetail(); return }
+    if (closeAnyOverlay()) return
+    if (trailEditor) return trailEditor.back()
+    if (pickReturn) returnFromPicking()
+    else previousArea()
+  })
 
   const openAssistantDestination = (destination: AssistantDestination) => {
     setAssistantOpen(false)
@@ -2031,7 +2454,7 @@ export default function App() {
     }
     if (destination.kind === 'queue') {
       const { operation, seasonId } = destination
-      selectEntry('weekly')
+      assistantCalendar()
       setAssistantWeeklyTarget({ page: operation.startsWith('calendar_') ? 'picker' : operation === 'draw_one' ? 'draw_one' : 'draw', seasonId, operation, seed: Date.now() })
       return
     }
@@ -2068,7 +2491,7 @@ export default function App() {
     if (destination.kind === 'editor') {
       const { editor, row } = destination
       if (editor === 'calendar_follow') {
-        selectEntry('weekly')
+        assistantCalendar()
         setAssistantWeeklyTarget({ page: 'picker', seasonId: row.season.id, seed: Date.now() })
       } else {
         selectEntry('home')
@@ -2086,10 +2509,9 @@ export default function App() {
     }
     const { feature, date, title } = destination
     setAssistantDataOperation(undefined)
-    if (feature === 'discovery') { selectEntry('bangumi'); return }
+    if (feature === 'discovery') { selectEntry('discover'); return }
     if (feature === 'calendar' || feature === 'month_plan' || feature === 'draw' || feature === 'draw_one' || feature === 'popular') {
-      selectEntry('weekly')
-      if (feature === 'calendar') setAssistantCalendarDate({ date, request: Date.now() })
+      assistantCalendar(feature === 'calendar' ? date : undefined)
       setAssistantWeeklyTarget(feature === 'calendar' ? undefined : { page: feature, seed: Date.now() })
       return
     }
@@ -2101,7 +2523,7 @@ export default function App() {
         if (title) setAssistantManualTitle(title)
         else { setQ(''); requestAnimationFrame(() => searchRef.current?.focus()) }
         return
-      case 'theme': requestAnimationFrame(() => themeButton.current?.focus()); return
+      case 'theme': showFilters(true); requestAnimationFrame(() => themeButton.current?.focus()); return
       case 'doctor': setAssistantAudit(undefined); setDoctorOpen(true); return
       case 'trash': setAssistantTrash(undefined); setTrashOpen(true); return
       case 'history': case 'stats': setAssistantHistoryTarget({ review: feature === 'stats' }); setHistoryOpen(true); return
@@ -2116,95 +2538,141 @@ export default function App() {
     }
   }
 
-  return <>
-    {entryView === 'bangumi'  ? <BangumiPage onBack={() => selectEntry('home')} /> :
-    <div
-      className={`app${weekly ? ' weekly-app' : `${wide ? ' split-layout' : ''}${selectMode ? ' selecting' : ''}`}`}
-    >
-      {weekly ? (
+  const regionActive = tab === 'library' && regionFilter !== 'all'
+  const filterLabel = [searching ? '匹配' : tab === 'library' ? '全库' : STATUS_LABEL[tab],
+    typeFilter !== 'all' && TYPE_LABEL[typeFilter],
+    regionActive && (regionFilter === 'none' ? '未标注' : REGION_LABEL[regionFilter]),
+    sortKey !== 'title' && SORT_LABEL[sortKey] + '优先',
+  ].filter(Boolean).join(' · ')
+  const filtersButton = <button type="button" className="r7-filter-trigger" aria-label="筛选和排序"
+    aria-description={filterLabel + '，' + visible.length + ' 季'} aria-haspopup="dialog" aria-expanded={filtersOpen}
+    data-active={typeFilter !== 'all' || regionActive || sortKey !== 'title'}
+    onClick={() => showFilters(true)} title={'筛选和排序：' + filterLabel}>
+    <SlidersHorizontal size={16} aria-hidden="true" /><span>{filterLabel}</span>
+    <b>{visible.length}</b><ChevronDown size={15} aria-hidden="true" />
+  </button>
+
+  return <AskContext.Provider value={showAssistant}>
+    {switches.messages && <AssistantSubscriptionsMonitor rows={rows} />}
+    <LibrarySearchHost.Provider value={mediaLab && wide && entryView === 'home' && !pickReturn ? searchHost : null}>
+    <div className="assistant-frame" ref={frameRef}>
+    <div className={`assistant-host${dock ? ' has-dock' : ''}`} data-layout={layout}>
+    {dbError && (
+      <div className="db-error" role="alert">
+        <b>本地数据库读不出来</b>
+        <span>{dbError}</span>
+        <i>先别录入新数据，点「设置 → 数据」导出一份备份。</i>
+        <button onClick={clearLiveError}>知道了</button>
+      </div>
+    )}
+    <R7Nav area={area} onArea={selectEntry} onAsk={askHere} onSettings={() => openSettings('shortcuts')} />
+    {mediaLab && (entryView === 'home' || entryView === 'discover') && <div className="r7-category-wrap">
+      <CategoryBar category={category} onCategory={chooseCategory} />
+      <div className="r7-search-host" ref={setSearchHost} />
+    </div>}
+    {entryView === 'bangumi' && <BangumiPage rows={rows} onBack={previousArea} onOpen={openTarget} onCollect={collectCandidate} />}
+    <div className={`app${weekly ? ' weekly-app' : animeList ? `${wide ? ' split-layout' : ''}${selectMode ? ' selecting' : ''}` : ' r7-main'}`}
+      data-area={entryView}>
+      {entryView === 'home' && category !== 'anime' && mediaLab && !libraryReady && !dbError &&
+        <p className="cl-empty" role="status">正在读取作品库…</p>}
+      {entryView === 'home' && category !== 'anime' && libraryReady && <CrossLibrary rows={rows} shelf={shelf} category={category}
+        onScope={readScope} onOpen={openTarget} onAdd={findRecord} onDiscover={discover} onBump={id => {
+          const row = rows.find(r => r.season.id === id)
+          if (row) void commit(row, 1)
+          else unavailable()
+        }} />}
+      {entryView === 'discover' && <>
+        {discoverFrom && <div className="r7-backline"><button onClick={previousArea}>← 返回原任务</button></div>}
+        <Discovery key={String(mediaLab)} rows={rows} shelf={shelf} mediaLab={mediaLab} category={category} query={discoverQuery}
+          onOpen={openTarget} onCategory={chooseCategory} onSearch={findRecord} onAnime={quickSearch} onBangumi={() => selectEntry('bangumi')} />
+      </>}
+      {visited.has('trail') && <Activity mode={entryView === 'trail' ? 'visible' : 'hidden'}>
+        <Trail onEditor={setTrailEditor} rows={rows} shelf={shelf} mediaLab={mediaLab} onOpen={openTarget} onHistory={openHistory} onAsk={askTarget} />
+      </Activity>}
+      {visited.has('weekly') && <Activity mode={weekly ? 'visible' : 'hidden'}>
+        {calendarTrip && <div className="r7-backline"><button type="button" onClick={previousArea}>← 返回{calendarTrip.kind === 'records' ? '书架' : 'AI '}助手</button></div>}
         <WeeklyCalendar
+          onAsk={scope => showAssistant(scope)}
           rows={rows}
           requestedDate={assistantCalendarDate}
           requestedPanel={assistantWeeklyTarget}
           onPanelHandled={seed => setAssistantWeeklyTarget(current => current?.seed === seed ? undefined : current)}
           loading={!works || !seasons}
-          onSelectEntry={selectEntry}
+          onOpenTarget={openTarget} onPlan={addPlan} shelf={mediaLab ? shelf : undefined}
           onOpen={(row) => openWork(row.work.id, row.season.id)}
           onAdvance={(row) => commit(row, 1)}
-          onCollect={(item) => {
-            setCollectError(null)
-            setCollectionPreview({ items: [item], initialKey: itemKey(item), series: false })
-          }}
+          onCollect={collectCandidate}
           onNotice={(message) => setToast({ message, logId: null })}
         />
-      ) : <>
+      </Activity>}
+      {animeList && <>
       <div className="library-pane">
       <div className="library-scroll" ref={libraryScrollRef}>
-      {dbError && (
-        <div className="db-error" role="alert">
-          <b>本地数据库读不出来</b>
-          <span>{dbError}</span>
-          <i>先别录入新数据，点「设置 → 数据」导出一份备份。</i>
-          <button onClick={clearLiveError}>知道了</button>
-        </div>
-      )}
-      <div className="topbar">
-        <EntryTabs
-          activeKey="home"
-          onSelect={selectEntry}
-        />
-        <div className="stats">
-          <span>在追 <b key={counts.watching}>{counts.watching}</b></span>
-          <i className="split" aria-hidden="true" />
-          <button className="head-link" aria-pressed={selectMode} onClick={() => {
-            if (selectMode) { endSelection(); return }
-            pickAnchor.current = null
-            setSelectMode(true)
-            // 墙上没有勾选框：点了「选择」就切回列表，别让人对着一屏封面找勾
-            if (view === 'wall') setView('list')
-          }}>
-            {selectMode ? '取消' : '选择'}
-          </button>
-          {/* 导入、数据都收进了这一枚里，窄屏顶栏不再挤三个入口 */}
-          <button className="head-link" onClick={() => openSettings('shortcuts')} title={`设置：快捷键、数据、导入（${shortcutLabel('help')}）`}>设置</button>
-          {(wide || fullscreen) && document.fullscreenEnabled && (
-            <button className="head-link" onClick={() => void toggleFullscreen()}>
-              {fullscreen ? '退出全屏' : '进入全屏'}
+      {!quick && !searching && !selectMode && tab === 'watching' && typeFilter === 'all' &&
+        <MediaResume shelf={[]} rows={rows} openShelf={setShelfOpen} openWork={openWork}/>}
+      <div className="topbar r7-list-head">
+        <div hidden={!!pickReturn}>
+          <div className="stats">
+            {quick && <button className="head-link r7-find-back" onClick={previousArea}>← 返回</button>}
+            {filtersButton}
+            {!quick && !localQuery && <button className="head-link r7-toggle-search" aria-label={mobileSearch ? '收起搜索' : '搜索本机番库'}
+              aria-controls="anime-search" aria-expanded={mobileSearch} onClick={() => {
+                revealSearch(!mobileSearch)
+                if (!mobileSearch) requestAnimationFrame(() => searchRef.current?.focus())
+              }}><Search size={18} /></button>}
+            <button className="head-link" aria-pressed={selectMode} onClick={() => {
+              if (selectMode) { endSelection(); return }
+              pickAnchor.current = null
+              setSelectMode(true)
+              // 墙上没有勾选框：点了「选择」就切回列表，别让人对着一屏封面找勾
+              if (view === 'wall') setView('list')
+            }}>
+              {selectMode ? '取消' : '选择'}
             </button>
-          )}
-          <button
-            ref={themeButton}
-            className="theme-btn"
-            onClick={cycle}
-            title={`主题：${THEME_LABEL[mode]}`}
-            aria-label={`主题：${THEME_LABEL[mode]}，点击切换`}
-          >
-            {THEME_ICON[mode]}
-          </button>
-        </div>
+            {rows.length > 0 && <button type="button" className="head-link r7-view"
+              onClick={() => setView(view === 'list' ? 'wall' : 'list')}
+              aria-label={view === 'list' ? '切换到封面墙' : '切换到列表'}
+              title={view === 'list' ? '封面墙' : '列表'}>
+              {view === 'list' ? <LayoutGrid size={18} aria-hidden="true" /> : <List size={18} aria-hidden="true" />}
+            </button>}
+          </div>
 
-        <div className="searchwrap">
+        </div>
+        {pickReturn && <div className="scope-pick-heading">{filtersButton}<span>选择提问范围</span>
+          <button type="button" onClick={returnFromPicking}>取消选取</button>
+        </div>}
+        <LibrarySearchSlot input={searchRef}>
+        <div className="searchwrap" id="anime-search" data-compact={!quick && !pickReturn && !localQuery && !mobileSearch}>
+          <Search className="library-search-icon" size={17} aria-hidden="true" />
           <input
             ref={searchRef}
+            aria-label={quick ? '搜索番库与来源' : '仅搜索本机番库'}
             className="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder={
+            value={localQuery}
+            onChange={(e) => (pickReturn ? setPickQuery : setQ)(e.target.value)}
+            placeholder={pickReturn ? '仅搜索本机番库' :
               tab === 'library'
                 ? '搜全库，不分状态'
                 : '搜番名，例如「葬送的芙莉莲」'
             }
             enterKeyHint="search"
-            onFocus={() => setSearchFocus(true)}
-            onBlur={() => setSearchFocus(false)}
+            onFocus={() => { setSearchFocus(true); if (wide && !quick && mediaLab) revealSearch(true) }}
+            onBlur={() => { setSearchFocus(false); if (wide && !quick) revealSearch(false) }}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && q.trim()) remember(q)
+              if (!pickReturn && e.key === 'Enter' && !searchWarning) remember(q)
+              if (e.key === 'Escape' && !quick && !pickReturn && mobileSearch && !q) {
+                revealSearch(false)
+                e.preventDefault()
+                if (wide) searchRef.current?.blur()
+                else document.querySelector<HTMLButtonElement>('.r7-toggle-search')?.focus()
+              }
             }}
           />
-          {q && (
-            <button className="search-clear" onClick={() => setQ('')} aria-label="清空">×</button>
+          {!localQuery && !searchFocus && !anyOverlay && <kbd className="library-search-key" aria-hidden="true">{shortcutLabel('search')}</kbd>}
+          {localQuery && (
+            <button className="search-clear" onClick={() => (pickReturn ? setPickQuery : setQ)('')} aria-label="清空">×</button>
           )}
-          {searchFocus && !q && history.length > 0 && (
+          {!pickReturn && searchFocus && !q && history.length > 0 && (
             <div className="suggest hist">
               <div className="hist-head">
                 <span>最近搜过</span>
@@ -2229,7 +2697,7 @@ export default function App() {
               </div>
             </div>
           )}
-          {searching && !suggestHidden && (
+          {!pickReturn && searching && !suggestHidden && (
             <div className="suggest">
               {/*
                * 库内结果放最上面。
@@ -2276,7 +2744,13 @@ export default function App() {
                   ))}
                 </div>
               )}
-              {allRemote.length > 0 && (remoteLoading || bgmTrying || iqTrying || qqTrying) && (
+              {!quick && !searchWarning && <div className="r7-search-links" onMouseDown={e => e.preventDefault()}>
+                {mediaLab && <button onClick={() => searchAll(q)}>搜全部收藏</button>}
+                <button onClick={() => discover(q, 'anime')}>到发现查找</button>
+                <button onClick={() => quickSearch(q)}>动画快速搜索</button>
+              </div>}
+              {searchWarning && <div role="status" className="suggest-hint">只在本机查找。{searchWarning}</div>}
+              {quick && !!externalQuery && <>{allRemote.length > 0 && (remoteLoading || bgmTrying || iqTrying || qqTrying) && (
                 <div className="suggest-hint" role="status">已显示部分结果，仍在检索…</div>
               )}
               {remoteLoading && !allRemote.length && (
@@ -2331,8 +2805,8 @@ export default function App() {
 
                 return renderSearchEntry(row.entry)
               })}
-              {/* 自动都无果时才让手动兜底 */}
-              {!exists && !remoteLoading && !bgmTrying && !iqTrying && !qqTrying && allRemote.length === 0 && (
+              </>}
+              {!exists && !searchWarning && (!quick || (!remoteLoading && !bgmTrying && !iqTrying && !qqTrying && !allRemote.length)) && (
                 <button className="suggest-add" onClick={() => void handleCreate()}>
                   ＋ 手动添加「{q.trim()}」
                 </button>
@@ -2340,6 +2814,7 @@ export default function App() {
             </div>
           )}
         </div>
+        </LibrarySearchSlot>
       </div>
 
       {cursorRow && view === 'list' && !anyOverlay && !selectMode && (
@@ -2352,73 +2827,58 @@ export default function App() {
         </div>
       )}
 
-      <div className="list">
-        {rows.length > 0 && (
-        <div className="listtools">
-          <div className="lt-scroll">
-          <div className="lt-group">
-            {SORT_ORDER.map((k) => (
-              <button
-                key={k}
-                className={`lt-chip${sortKey === k ? ' on' : ''}`}
-                onClick={() => setSortKey(k)}
-              >
-                {SORT_LABEL[k]}
-              </button>
-            ))}
-          </div>
-          <i className="lt-sep" aria-hidden="true" />
-          <div className="lt-group">
+      {filtersOpen && <LibraryFilters count={visible.length} onClose={() => showFilters(false)}
+        onReset={() => { setTypeFilter('all'); setSortKey('title'); if (tab === 'library') setRegionFilter('all') }}>
+        {searching ? <p>按关键词搜索全库，不限收藏状态。</p> : <>
+          <h4>收藏状态</h4>
+          <TabBar
+            active={tab}
+            counts={counts}
+            libraryCount={(works ?? []).length}
+            onChange={changeTab}
+          />
+        </>}
+        <h4>排序方式</h4>
+        <div className="lt-group lt-sort" role="group" aria-label="排序方式">
+          {SORT_ORDER.map((k) => (
             <button
-              className={`lt-chip${typeFilter === 'all' ? ' on' : ''}`}
-              onClick={() => setTypeFilter('all')}
+              key={k}
+              className={`lt-chip${sortKey === k ? ' on' : ''}`}
+              aria-pressed={sortKey === k}
+              onClick={() => setSortKey(k)}
             >
-              全部
+              {SORT_LABEL[k]}
             </button>
-            {TYPE_ORDER.map((t) => (
-              <button
-                key={t}
-                className={`lt-chip${typeFilter === t ? ' on' : ''}`}
-                onClick={() => setTypeFilter(t)}
-              >
-                {TYPE_LABEL[t]}
-              </button>
-            ))}
-          </div>
-          </div>
-          <button
-            className="lt-view"
-            onClick={() => setView(view === 'list' ? 'wall' : 'list')}
-            aria-label={view === 'list' ? '切换到封面墙' : '切换到列表'}
-            title={view === 'list' ? '封面墙' : '列表'}
-          >
-            {view === 'list' ? '▦' : '☰'}
-          </button>
+          ))}
         </div>
-        )}
-
-        {tab === 'library' && !searching && (
-          <div className="libhead">
-            <span>
-              全库 · {(works ?? []).length} 部作品 · {rows.length} 个季度
-            </span>
-            <button className="libhead-trash" onClick={() => setTrashOpen(true)}>
-              回收站{trashCount > 0 && <b>{trashCount}</b>}
+        <h4>作品类型</h4>
+        <div className="lt-group lt-types choice-track" role="group" aria-label="作品类型"
+          style={{ '--slots': TYPE_ORDER.length + 1, '--slot': typeFilter === 'all' ? 0 : TYPE_ORDER.indexOf(typeFilter) + 1 } as CSSProperties}>
+          <button
+            className={`lt-chip${typeFilter === 'all' ? ' on' : ''}`}
+            aria-pressed={typeFilter === 'all'}
+            onClick={() => setTypeFilter('all')}
+          >
+            全部
+          </button>
+          {TYPE_ORDER.map((t) => (
+            <button
+              key={t}
+              className={`lt-chip${typeFilter === t ? ' on' : ''}`}
+              aria-pressed={typeFilter === t}
+              aria-label={TYPE_LABEL[t]}
+              onClick={() => setTypeFilter(t)}
+            >
+              {t === 'movie' ? '电影' : t === 'comic' ? '漫剧' : TYPE_LABEL[t]}
             </button>
-          </div>
-        )}
-
-        {/*
-         * 产地筛选只放在「全库」这一页，不塞进上面的工具行。
-         *
-         * 工具行已经有 10 个 chip（排序 4 + 类型 6），横向只能显示 364px，
-         * 再挂 5 个产地，实测 scrollWidth 773px——「国产」「日本」全在屏幕外，
-         * 做了跟没做一样。单独一行放得下，也正好对应「全库」这个浏览场景。
-         */}
-        {tab === 'library' && !searching && (
+          ))}
+        </div>
+        {tab === 'library' && <>
+          <h4>产地</h4>
           <div className="regionbar" role="group" aria-label="按产地筛选">
             <button
               className={`rb-chip${regionFilter === 'all' ? ' on' : ''}`}
+              aria-pressed={regionFilter === 'all'}
               onClick={() => setRegionFilter('all')}
             >
               全部 <b>{rows.length ? new Set(rows.map((r) => r.work.id)).size : 0}</b>
@@ -2427,6 +2887,7 @@ export default function App() {
               <button
                 key={r}
                 className={`rb-chip${regionFilter === r ? ' on' : ''}${regionCounts[r] === 0 ? ' zero' : ''}`}
+                aria-pressed={regionFilter === r}
                 onClick={() => setRegionFilter(r)}
               >
                 {REGION_LABEL[r]} <b>{regionCounts[r]}</b>
@@ -2444,9 +2905,37 @@ export default function App() {
               </span>
             )}
           </div>
+        </>}
+        {!pickReturn && <div className="r7-display">
+          {(wide || fullscreen) && document.fullscreenEnabled && (
+            <button className="head-link" onClick={() => void toggleFullscreen()}>
+              {fullscreen ? '退出全屏' : '进入全屏'}
+            </button>
+          )}
+          <button
+            ref={themeButton}
+            className="r7-theme"
+            onClick={cycle}
+            title={`主题：${THEME_LABEL[mode]}`}
+            aria-label={`主题：${THEME_LABEL[mode]}，点击切换`}
+          >
+            <ThemeIcon key={mode} size={16} aria-hidden="true" /> 主题：{THEME_LABEL[mode]}
+          </button>
+        </div>}
+      </LibraryFilters>}
+      <div className="list">
+        {tab === 'library' && !searching && (
+          <div className="libhead">
+            <span>
+              全库 · {(works ?? []).length} 部作品 · {rows.length} 个季度
+            </span>
+            <button disabled={!!pickReturn} className="libhead-trash" onClick={() => setTrashOpen(true)}>
+              回收站{trashCount > 0 && <b>{trashCount}</b>}
+            </button>
+          </div>
         )}
 
-        {tab === 'library' && !searching && emptyWorks.length > 0 && (
+        {!pickReturn && tab === 'library' && !searching && emptyWorks.length > 0 && (
           <div className="empty-works">
             <div className="merge-bar">
               <span>有 {emptyWorks.length} 部作品没有季度</span>
@@ -2478,7 +2967,7 @@ export default function App() {
           </div>
         )}
 
-        {!searching && dupSeries.length > 0 && (
+        {!pickReturn && !searching && dupSeries.length > 0 && (
           <div className="merge-bar">
             <span>有 {dupSeries.length} 组作品其实是同一个系列</span>
             <button onClick={handleMergeAll}>选着合并</button>
@@ -2520,20 +3009,7 @@ export default function App() {
                     openWork(g.work.id, first.season.id)
                   }}
                 >
-                  <span
-                    className="tile-cover"
-                    style={{ '--h': hueOf(g.work.coverSeed) } as CSSProperties}
-                  >
-                    {cover ? (
-                      <img
-                        src={coverSrc(cover, first.season.source, 240, 320) ?? undefined}
-                        alt=""
-                        loading="lazy"
-                        referrerPolicy="no-referrer"
-                      />
-                    ) : (
-                      initialOf(g.work.title)
-                    )}
+                  <WallCover url={cover} source={first.season.source} title={g.work.title} seed={g.work.coverSeed}>
                     {tileDone ? (
                       <i className="tile-badge">完结</i>
                     ) : tileSeasons > 1 ? (
@@ -2541,7 +3017,7 @@ export default function App() {
                         {tileSeasons} 季{tileExtras ? ` +${tileExtras}` : ''}
                       </i>
                     ) : null}
-                  </span>
+                  </WallCover>
                   <span className="tile-title">{g.work.title}</span>
                   <span className="tile-prog">
                     {movie ? Number(tileDone) : watched}
@@ -2620,7 +3096,7 @@ export default function App() {
               tabIndex={doctorTarget?.workId === g.work.id ? -1 : undefined}
               className={`sgroup${grouped ? ' multi' : ''}${doctorTarget?.workId !== g.work.id ? '' : doctorTarget.seasonId ? ' doctor-locating' : ' doctor-located'}`}>
               {grouped && (
-                <div className="sgroup-head">
+                <div className="sgroup-head" inert={!!pickReturn}>
                   {canFold ? (
                     <button
                       className={`sgroup-fold${folded ? ' closed' : ''}`}
@@ -2744,119 +3220,109 @@ export default function App() {
         </div>
         )}
 
-        {!searching && visible.length === 0 && (
+        {!searching && !rows.length && works && seasons && !dbError && (
+          <ShelfStart mode={selectMode ? 'hidden' : labMode} compact={!wide}
+            onChoose={kind => {
+              if (!mediaLab) changeMediaLab(true)
+              setHomeCategory(categoryOf(kind)); findRecord(kind)
+            }}
+            onExample={() => {
+              quickSearch('葬送的芙莉莲')
+            }}
+            onRestore={!works.length && !q.trim() && regionFilter === 'all' && typeFilter === 'all'
+              ? () => setMoveStart('receive') : undefined} />
+        )}
+        {!searching && rows.length > 0 && visible.length === 0 && (
           <div className="empty">
-            {rows.length === 0 ? (
-              <>
-                <h2>三步开始</h2>
-                <ol className="onb-steps">
-                  <li>
-                    <b>搜番名</b>
-                    <span>在上面输入「葬送的芙莉莲」，从结果里点一条加进来。B 站没有的会自动去 Bangumi 找。</span>
-                  </li>
-                  <li>
-                    <b>点 +1</b>
-                    <span>看完一集点一下，按住可以连加；点错了点 − 退回来。</span>
-                  </li>
-                  <li>
-                    <b>每周来看</b>
-                    <span>「在追」可以按最近观看排序，置顶的钉在最上面。</span>
-                  </li>
-                </ol>
-                <button
-                  className="onb-go"
-                  onClick={() => {
-                    setQ('葬送的芙莉莲')
-                    searchRef.current?.focus()
-                  }}
-                >
-                  试试搜「葬送的芙莉莲」
-                </button>
-                {works?.length === 0 && seasons !== undefined && !dbError && !q.trim() &&
-                  regionFilter === 'all' && typeFilter === 'all' && (
-                  <button className="onb-go onb-restore" onClick={() => setMoveStart('receive')}>
-                    从备份恢复
-                  </button>
-                )}
-              </>
-            ) : (
-              <>
-                <h2>
-                  {regionFilter !== 'all'
-                    ? `${regionFilter === 'none' ? '未标注产地' : REGION_LABEL[regionFilter]}的番一部都没有`
-                    : typeFilter !== 'all'
-                      ? `${TYPE_LABEL[typeFilter]}一部都没有`
-                      : tab === 'library'
-                        ? '全库是空的'
-                        : `「${STATUS_LABEL[tab as Status]}」是空的`}
-                </h2>
-                <p>
-                  {regionFilter !== 'all' && regionCounts.none > 0
-                    ? `还有 ${regionCounts.none} 部没标注产地，去「设置 → 数据 → 检修 → 补全产地」跑一遍，才知道它们属不属于这里。`
-                    : regionFilter !== 'all' || typeFilter !== 'all'
-                      ? '点上面的「全部」看看。'
-                      : '切到别的分类看看。'}
-                </p>
-              </>
-            )}
+            <h2>
+              {regionFilter !== 'all'
+                ? `${regionFilter === 'none' ? '未标注产地' : REGION_LABEL[regionFilter]}的番一部都没有`
+                : typeFilter !== 'all'
+                  ? `${TYPE_LABEL[typeFilter]}一部都没有`
+                  : tab === 'library'
+                    ? '全库是空的'
+                    : `「${STATUS_LABEL[tab as Status]}」是空的`}
+            </h2>
+            <p>
+              {regionFilter !== 'all' && regionCounts.none > 0
+                ? `还有 ${regionCounts.none} 部没标注产地，去「设置 → 数据 → 检修 → 补全产地」跑一遍，才知道它们属不属于这里。`
+                : regionFilter !== 'all' || typeFilter !== 'all'
+                  ? '试试清除筛选条件。'
+                  : '换个收藏状态看看。'}
+            </p>
+            <button type="button" className="r7-empty-filter" onClick={() => showFilters(true)}>调整筛选</button>
           </div>
         )}
       </div>
 
       </div>
 
-      <TabBar
-        active={tab}
-        counts={counts}
-        libraryCount={(works ?? []).length}
-        onChange={changeTab}
-      />
-
       {selectMode && (
-        <div className="pickbar" ref={pickbarRef}>
-          <div className="pickbar-top">
-            <span className="pickbar-count">
-              已选 <b className={pickedSeasonIds.length ? undefined : 'zero'}>{pickedSeasonIds.length}</b>
-              <i className="pickbar-total">/ 本页 {visible.length}</i>
-            </span>
+        <div className={pickReturn ? 'pickbar scope-pick' : 'pickbar'} ref={pickbarRef}>
+          {pickReturn ? <>
+            <div className="scope-pick-count" role="status">本页已选 {pickedSeasonIds.length} / {visible.length} 季 · 换筛选后重选</div>
             <div className="pickbar-tools">
-              {tab === 'library' && (
-                <button disabled={pickedWorkIds.length < 2} onClick={() => setBatchMode('merge')}>合并作品</button>
-              )}
-              <button onClick={toggleSelectAll}>
-                {allVisiblePicked ? '取消全选' : '全选'}
-              </button>
-              <button onClick={endSelection}>退出</button>
+              <button onClick={toggleSelectAll} disabled={!visible.length}>{allVisiblePicked ? '取消全选' : '全选'}</button>
+              <button data-cancel-pick onClick={returnFromPicking}>取消</button>
+              <button onClick={acceptPicking} disabled={!pickedSeasonIds.length}>完成选择</button>
             </div>
-          </div>
-          <div className="pickbar-hint">
-            <span>Shift＋点击扩选 · {shortcutLabel('pick')} 勾选 · {shortcutLabel('selectAll')} 全选</span>
-            <span>从封面勾选圈起手，上下滑动连续勾选</span>
-          </div>
-          <div className="pickbar-pills">
-            <button disabled={!pickedSeasonIds.length} onClick={() => setBatchMode('status')}>状态</button>
-            <button disabled={!pickedSeasonIds.length} onClick={() => setBatchMode('progress')}>进度</button>
-            <button disabled={!pickedSeasonIds.length} onClick={() => setBatchMode('total')}>总集数</button>
-            <button disabled={!pickedSeasonIds.length} onClick={() => setBatchMode('type')}>类型</button>
-            <button disabled={!pickedWorkIds.length} onClick={() => setBatchMode('region')}>产地</button>
-            <button
-              className="danger"
-              disabled={!pickedSeasonIds.length}
-              onClick={() => setBatchMode('delete')}
-            >
-              删除
-            </button>
-          </div>
+          </> : <>
+            <div className="pickbar-top">
+              <span className="pickbar-count">
+                已选 <b className={pickedSeasonIds.length ? undefined : 'zero'}>{pickedSeasonIds.length}</b>
+                <i className="pickbar-total">/ 本页 {visible.length}</i>
+              </span>
+              <div className="pickbar-tools">
+                {pickedSeasonIds.length > 0 && <button data-ask-picked onClick={() => showAssistant(selectionScope)}>问 AI</button>}
+                {tab === 'library' && (
+                  <button disabled={pickedWorkIds.length < 2} onClick={() => setBatchMode('merge')}>合并作品</button>
+                )}
+                <button onClick={toggleSelectAll}>
+                  {allVisiblePicked ? '取消全选' : '全选'}
+                </button>
+                <button onClick={endSelection}>退出</button>
+              </div>
+            </div>
+            <div className="pickbar-hint">
+              <span>Shift＋点击扩选 · {shortcutLabel('pick')} 勾选 · {shortcutLabel('selectAll')} 全选</span>
+              <span>从封面勾选圈起手，上下滑动连续勾选</span>
+            </div>
+            <div className="pickbar-pills">
+              <button disabled={!pickedSeasonIds.length} onClick={() => setBatchMode('status')}>状态</button>
+              <button disabled={!pickedSeasonIds.length} onClick={() => setBatchMode('progress')}>进度</button>
+              <button disabled={!pickedSeasonIds.length} onClick={() => setBatchMode('total')}>总集数</button>
+              <button disabled={!pickedSeasonIds.length} onClick={() => setBatchMode('type')}>类型</button>
+              <button disabled={!pickedWorkIds.length} onClick={() => setBatchMode('region')}>产地</button>
+              <button
+                className="danger"
+                disabled={!pickedSeasonIds.length}
+                onClick={() => setBatchMode('delete')}
+              >
+                删除
+              </button>
+            </div>
+          </>}
         </div>
       )}
 
       </div>
 
       {wide && (
-        <aside className="split-detail" aria-label="作品详情">
-          {detail || <p className="split-empty">从左侧选择一部作品，在这里查看和记录进度。</p>}
+        <aside className="split-detail" hidden={!!pickReturn} aria-label="作品详情">
+          {detail || (dbError ? <p className="split-empty">本地数据暂时无法读取。</p> : works && seasons && (
+            <LibraryOverview rows={rows} counts={counts} active={tab}
+              onFilter={status => { endSelection(); setQ(''); changeTab(status) }}
+              onOpen={(workId, seasonId) => { endSelection(); openWork(workId, seasonId) }}
+              onWeekly={() => selectEntry('weekly')}
+              onHistory={() => setHistoryOpen(true)}
+              onSearch={() => searchRef.current?.focus()}
+              onImport={openImport} />
+          ))}
         </aside>
       )}
+      {wide && pickReturn && <aside className="split-detail" aria-label="选取预览">
+        <ScopePreview rows={visible.filter(row => pickedRows.has(row.season.id))} />
+      </aside>}
       </>}
 
       <Presence open={!!batchMode}>
@@ -2891,7 +3357,24 @@ export default function App() {
           onConfirm={confirmCollection} />
       )}
 
-      {(!wide || weekly) && <Presence open={!!detail}>{detail}</Presence>}
+      {!inlineDetail && <Presence open={!!detail}>{detail}</Presence>}
+      {mediaLab && shelfOpen && <MediaShelfPanel key={typeof shelfOpen === 'object' ? shelfOpen.id : shelfOpen}
+        initial={typeof shelfOpen === 'object' ? shelfOpen : null} initialQuery={shelfQuery}
+        initialKind={typeof shelfOpen === 'string' ? shelfOpen : undefined} close={closeDetail}
+        tools={row => <>
+          <RecordTools row={row} onOpen={openTarget} onGraph={startGraph} onPlan={addPlan} onAsk={askTarget} />
+          <WorkActions graph={graph} target={`record:${row.id}`} onGraph={startGraph} onPlan={addPlan} onOpen={openTarget} />
+        </>} />}
+      {graphRoot && <Activity mode={graphHidden ? 'hidden' : 'visible'}>
+        <WorkNetwork {...graph} root={graphRoot} onOpen={fromGraph} onDiscover={discover}
+          onClose={() => { if (!graphHidden) { graphAt(undefined); pauseGraph(undefined) } }} />
+      </Activity>}
+      {plan && <PlanEditor target={plan.target} day={plan.day} title={planWork ? [planWork.title, planWork.edition].filter(Boolean).join(' · ') : '核对本机作品'}
+        onCalendar={goCalendar} onClose={() => editPlan(undefined)} />}
+      {mediaLab && askingRecords && <Activity mode={recordsVisible ? 'visible' : 'hidden'}>
+        <RecordAssistant ids={askingRecords} shelf={shelf} onClose={() => askRecords(undefined)}
+          onOpen={key => visitFromAssistant('records', key)} onCalendar={assistantCalendar} onAnime={askFilteredAnime} />
+      </Activity>}
 
       <Presence open={!!editWorkId}>
         {editWorkId && (() => {
@@ -3012,6 +3495,10 @@ export default function App() {
        */}
       {settingsOpen && (
         <SettingsSheet
+          mediaLab={mediaLab}
+          onMediaLabChange={changeMediaLab}
+          rows={rows}
+          onOpenCalendar={date=>{returnFromSettings.current=false;setAssistantCalendarDate({date,request:Date.now()});setAssistantOpen(false);selectEntry('weekly')}}
           tab={settingsTab}
           dataSection={assistantDataTarget}
           dataOperation={assistantDataOperation}
@@ -3052,8 +3539,8 @@ export default function App() {
         <MoveWizard start={moveStart} onClose={() => setMoveStart(null)} onOpenLibrary={(target) => {
           setMoveStart(null)
           setSettingsOpen(false)
-          setEntryView('home')
-          setQ('')
+          selectEntry('home'); setHomeCategory('anime')
+          setHomeQuery('')
           setRegionFilter('all')
           setTypeFilter('all')
           changeTab('library')
@@ -3063,7 +3550,7 @@ export default function App() {
       {dragOver && !settingsOpen && !moveStart && (
         <div className="drop-hint">松手导入番名列表</div>
       )}
-    </div>}
+    </div>
     {assistantManualTitle && <dialog ref={assistantManualDialog} aria-labelledby="assistant-manual-title" className="merge-confirm" style={{ position: 'fixed', inset: '0', margin: 'auto' }}
         onCancel={event => { event.preventDefault(); if (!assistantManualBusy) setAssistantManualTitle(undefined) }}>
         <h3 id="assistant-manual-title">手动添加作品</h3>
@@ -3079,13 +3566,18 @@ export default function App() {
           }}>确认手动添加</button>
         </div>
     </dialog>}
-    {assistantOpen && <AssistantPanel rows={rows} onProgressSaved={scheduleProgressCompletion}
+    </div>
+    {assistantEntry && <AssistantPanel switches={switches} open={assistantOpen} entry={assistantEntry} layout={layout} workCount={works?.length ?? 0}
+      scopes={[allScope,...(animeList ? [listScope,...(selectMode ? [selectionScope] : []),...(seasonScope ? [seasonScope] : [])] : []),...(assistantEntry.scope ? [assistantEntry.scope] : [])]}
+      pageScope={pageScope} onPick={animeList && !assistantEntry.modal && !anyOverlay ? startPicking : undefined} rows={rows} onProgressSaved={scheduleProgressCompletion}
       onClose={() => setAssistantOpen(false)}
       onOpenDestination={openAssistantDestination}
-      onOpenSettings={() => { setAssistantOpen(false); if (entryView === 'bangumi') selectEntry('home'); openSettings('assistant') }}
-      onOpenWork={(row) => { setAssistantOpen(false); selectEntry('home'); openWork(row.work.id, row.season.id) }}
-      onSearch={(title) => { setAssistantOpen(false); selectEntry('home'); setQ(title); setSuggestHidden(false) }}
-      onOpenCalendar={(date) => { setAssistantCalendarDate({ date, request: Date.now() }); setAssistantOpen(false); selectEntry('weekly') }}
+      onOpenSettings={() => { returnFromSettings.current = true; setAssistantOpen(false); if (entryView === 'bangumi') selectEntry('home'); openSettings('assistant') }}
+      onOpenWork={row => visitFromAssistant('anime', `season:${row.season.id}`)}
+      onSearch={(title) => { setAssistantOpen(false); selectEntry('home'); setHomeCategory('anime'); setHomeQuery(title); setSuggestHidden(false) }}
+      onOpenCalendar={assistantCalendar}
     />}
-  </>
+    </div>
+    </LibrarySearchHost.Provider>
+  </AskContext.Provider>
 }

@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, ListVideo, Search, X } from 'lucide-react'
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Dices, ListVideo, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react'
 import CandidateCover from '@/components/CandidateCover'
-import EntryTabs from '@/components/EntryTabs'
+import { calendarScope, dayAgenda, readWeekPlans, validPlanDay, weekTargets, type AgendaItem } from '@/lib/r7Week'
+import { useLive } from '@/lib/useLive'
+import { categories, type Category, type LocalKey } from '@/lib/r7'
+import { mediaLabels, positionLabel, type ShelfRecord } from '@/lib/mediaShelf'
 import { setAiringWeekday } from '@/lib/seasonSchedule'
 import { DOMESTIC_SOURCES, SCHEDULE_NAMES, useBiliCompletionChecks, useDomesticSchedule, useYoukuShowIds, type ScheduleSource } from '@/lib/domesticSchedule'
 import { seasonProgressType } from '@/lib/runstate'
@@ -16,17 +19,25 @@ import { automaticWeekday, calendarIndex, calendarProgress, isWeekday, WEEKDAYS,
 import type { BiliItem, SeasonRow, Weekday } from '@/types'
 import { createScheduleView, domesticCoverage, scheduleRowName as rowName } from '@/lib/scheduleView'
 import WatchPlanner from '@/components/WatchPlanner'
+import MediaLaunch from '@/components/MediaLaunch'
+import { calendarLaunch } from '@/lib/mediaLaunch'
+import { displayLabel } from '@/lib/series'
 import './weeklyCalendar.css'
+import './r7Week.css'
 
 import type { QueueOp } from '../../shared/assistant-app-actions.mjs'
 
 interface Props {
+  onAsk: (scope:import('@/lib/assistantContext').PageScope) => void
   rows: SeasonRow[]
   requestedDate?: { date?: string; request: number }
   onPanelHandled?: (seed: number) => void
   requestedPanel?: { page: 'month_plan' | 'draw' | 'draw_one' | 'popular' | 'picker'; seasonId?: string; operation?: QueueOp; seed: number }
   loading: boolean
-  onSelectEntry: (key: string) => void
+  onSelectEntry?: (key: string) => void
+  shelf?: ShelfRecord[]
+  onOpenTarget?: (id: LocalKey) => void
+  onPlan?: (id: LocalKey, day?: string) => void
   onOpen: (row: SeasonRow) => void
   onAdvance: (row: SeasonRow) => Promise<void>
   onNotice: (message: string) => void
@@ -46,15 +57,34 @@ const rangeDate = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeri
 const checkedTime = new Intl.DateTimeFormat('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Shanghai' })
 const calendarDate = (date: string) => new Date(`${date}T12:00:00Z`)
 
-function localToday() {
-  const date = new Date()
-  return date.setHours(0, 0, 0, 0)
+// 部分平台在集号后拼接分集标题。列表只显示集号，完整原文保留在详情里。
+function episodeLabel(episode?: string) {
+  if (typeof episode !== 'string') return
+  const value = episode.trim()
+  return value.match(/^(?:更新至\s*)?(?:第\s*)?\d+(?:\.\d+)?(?:\s*[-~至、]\s*\d+)?\s*[集话期]/)?.[0]
+    ?? value.match(/^(?:EP\.?|SP|OVA|PV)\s*\d+|^\d+$/i)?.[0]
 }
 
-export default function WeeklyCalendar({ rows, requestedDate, requestedPanel, onPanelHandled, loading, onSelectEntry, onOpen, onAdvance, onNotice, onCollect }: Props) {
-  const [todayAt, setTodayAt] = useState(localToday)
+function timeOf(entry: ScheduleEntry) {
+  return entry.bili?.delayed ? null : entry.bili?.time ?? entry.domestic?.time ?? null
+}
+
+function timeOfFirst(item: AgendaItem) {
+  return item.entries.length ? timeOf(item.entries[0]) : null
+}
+
+function datedEntry(entry: ScheduleEntry) {
+  return !!(entry.bili || entry.domestic?.date || entry.notice || entry.local)
+}
+
+export default function WeeklyCalendar({ onAsk, rows, requestedDate, requestedPanel, onPanelHandled, loading, shelf, onOpenTarget, onPlan, onOpen, onAdvance, onNotice, onCollect }: Props) {
+  const [selectedCategory, setCategory] = useState<Category>('all')
+  const [picksOpen, showPicks] = useState(false)
+  const [filterOpen, showFilter] = useState(false)
+  const [planRetry, setPlanRetry] = useState(0)
+  const handledDate = useRef<number | undefined>(undefined)
   const [now, setNow] = useState(Date.now)
-  const [view, setView] = useState<'mine' | 'platform'>('mine')
+  const [view, setView] = useState<'mine' | 'plans' | 'platform'>('mine')
   const [scope, setScope] = useState<'library' | 'picked'>('library')
   const [source, setSource] = useState<ScheduleSource>('all')
   const [picked, setPicked] = useState(() => readList('anime-log-calendar-picked'))
@@ -76,11 +106,14 @@ export default function WeeklyCalendar({ rows, requestedDate, requestedPanel, on
   const [showUnscheduled, setShowUnscheduled] = useState<boolean | null>(null)
   const [editing, setEditing] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const recordingLocks = useRef(new Set<string>())
+  const [recording, setRecording] = useState<string[]>([])
   const aheadDialog = useRef<HTMLDialogElement>(null)
   const scheduleDialog = useRef<HTMLDialogElement>(null)
   const cardNodes = useRef(new Map<string, HTMLElement>())
   const requestedCard = useRef<string | null>(null)
   const dateToday = beijingDate(now)
+  const todayAt = Date.parse(`${dateToday}T00:00:00+08:00`)
   const today = weekdayOf(dateToday)
   const date = chosenDate ?? dateToday
   const day = weekdayOf(date)
@@ -88,12 +121,31 @@ export default function WeeklyCalendar({ rows, requestedDate, requestedPanel, on
   const visibleWeek = dateInWeek(date, 1)
   const thisWeek = visibleWeek === currentWeek
   const weekDate = (weekday: Weekday) => calendarDate(dateInWeek(date, weekday))
-  const domestic = useDomesticSchedule(attempt, dateToday)
-  const identityRevision = useYoukuShowIds(rows, attempt)
+  const [online, setOnline] = useState(() => navigator.onLine !== false)
+  useEffect(() => {
+    const check = () => setOnline(navigator.onLine !== false)
+    check()
+    window.addEventListener('online', check)
+    window.addEventListener('offline', check)
+    return () => {
+      window.removeEventListener('online', check)
+      window.removeEventListener('offline', check)
+    }
+  }, [])
+  const domestic = useDomesticSchedule(attempt, dateToday, online)
+  const identityRevision = useYoukuShowIds(rows, attempt, online)
   const domesticEvents = useMemo(() => DOMESTIC_SOURCES.flatMap((platform) => domestic[platform].data?.items ?? []), [domestic])
 
   useEffect(() => {
-    if (requestedDate) setChosenDate(requestedDate.date ?? beijingDate(Date.now()))
+    if (!requestedDate || handledDate.current === requestedDate.request) return
+    handledDate.current = requestedDate.request
+    // 从计划编辑器或助手带日期进入时，不能让先前的手选范围或平台页遮住目标。
+    showPicks(false)
+    showFilter(false)
+    setView('mine')
+    setScope('library')
+    setCategory('all')
+    setChosenDate(requestedDate.date && validPlanDay(requestedDate.date) ? requestedDate.date : null)
   }, [requestedDate])
   useEffect(() => {
     if (requestedPanel?.page !== 'picker' || handledPanel.current === requestedPanel.seed || loading) return
@@ -101,8 +153,10 @@ export default function WeeklyCalendar({ rows, requestedDate, requestedPanel, on
     onPanelHandled?.(requestedPanel.seed)
     const target = rows.find(row => row.season.id === requestedPanel.seasonId)
     if (requestedPanel.seasonId && !target) { onNotice('目标季度已不在番库，手动追更未更改'); return }
+    showFilter(true)
     setView('mine')
     setScope('picked')
+    setCategory('all')
     const current = readList('anime-log-calendar-picked')
     const wanted = target && requestedPanel.operation === 'calendar_add' ? [...new Set([...current, target.season.id])] :
       target && requestedPanel.operation === 'calendar_remove' ? current.filter(id => id !== target.season.id) : current
@@ -112,7 +166,7 @@ export default function WeeklyCalendar({ rows, requestedDate, requestedPanel, on
   }, [requestedPanel, loading, rows, onNotice, onPanelHandled])
 
   useEffect(() => {
-    const refreshToday = () => { setTodayAt(localToday()); setNow(Date.now()) }
+    const refreshToday = () => setNow(Date.now())
     const timer = window.setInterval(refreshToday, 60_000)
     const refresh = window.setInterval(() => {
       if (document.visibilityState === 'visible') setAttempt((value) => value + 1)
@@ -135,6 +189,10 @@ export default function WeeklyCalendar({ rows, requestedDate, requestedPanel, on
         setDays(cached)
         setCalendarFetchedAt(cache?.sourceFetchedAt ?? null)
       }
+      if (!online) {
+        setCalendarStatus(cached.length ? 'stale' : 'unavailable')
+        return
+      }
       if (cache?.fresh && cached.length && attempt === 0) {
         setCalendarStatus('ready')
         return
@@ -154,11 +212,16 @@ export default function WeeklyCalendar({ rows, requestedDate, requestedPanel, on
     }
     void load().catch(() => { if (!request.signal.aborted) setCalendarStatus('unavailable') })
     return () => request.abort()
-  }, [attempt, dateToday])
+  }, [attempt, dateToday, online])
 
   useEffect(() => {
     const request = new AbortController()
     const cached = readBiliTimeline()
+    if (!online) {
+      setBiliStatus(cached ? 'stale' : 'unavailable')
+      setBiliError('当前离线，联网后自动更新')
+      return
+    }
     setBiliStatus(cached ? 'stale' : 'loading')
     setBiliError('')
     fetchBiliTimeline(request.signal).then((latest) => {
@@ -172,7 +235,7 @@ export default function WeeklyCalendar({ rows, requestedDate, requestedPanel, on
       setBiliError(error instanceof BiliTimelineUnavailable ? error.message : '')
     })
     return () => request.abort()
-  }, [attempt, dateToday])
+  }, [attempt, dateToday, online])
 
   const index = useMemo(() => calendarIndex(days), [days])
   const owners = useMemo(() => scheduleOwners(rows), [rows, identityRevision])
@@ -186,18 +249,41 @@ export default function WeeklyCalendar({ rows, requestedDate, requestedPanel, on
     rows, now, timeline, days, owners, domesticEvents, announcements,
   }), [rows, now, timeline, days, owners, domesticEvents, announcements])
   const includes = (row: SeasonRow) => scope === 'library' || picked.includes(row.season.id)
+  const pickedOnly = view === 'mine' && scope === 'picked' ? picked : undefined
+  const showPlans = view !== 'platform'
+  const category = showPlans && shelf && !pickedOnly ? selectedCategory : 'all'
+  const mineUpdates = view === 'mine' && (category === 'all' || category === 'anime')
+  const targets = useMemo(() => weekTargets(rows, shelf, category, pickedOnly), [rows, shelf, category, pickedOnly])
+  const planData = useLive(async () => {
+    try { return { targets, ...await readWeekPlans(visibleWeek, targets) } }
+    catch { return null }
+  }, [visibleWeek, targets, planRetry])
+  // useLive 在订阅切换时保留上个结果。切周或关闭试用时不能沿用上个范围的计划。
+  const planWeek = planData?.start === visibleWeek && planData.targets === targets ? planData : undefined
   const coverageDates = [dateToday, ...timeline?.dates ?? [], ...DOMESTIC_SOURCES.flatMap((platform) => domestic[platform].data?.dates ?? []),
     ...announcements.flatMap(({ nextDate }) => nextDate ? [nextDate] : [])].sort()
-  const canGoBack = coverageDates[0] < visibleWeek
-  const canGoForward = coverageDates.at(-1)! > shiftDate(visibleWeek, 6)
-  const personalToday = entriesFor(dateToday, 'all', true).flatMap(({ row }) => row ? [row.season.id] : [])
+  const useCoverage = mineUpdates || view === 'platform'
+  const weekEnd = shiftDate(visibleWeek, 6)
+  const canGoBack = (useCoverage && coverageDates[0] < visibleWeek) || dateToday < visibleWeek || (showPlans && !!planWeek?.before)
+  const canGoForward = (useCoverage && coverageDates.at(-1)! > weekEnd) || dateToday > weekEnd || (showPlans && !!planWeek?.after)
+  const personalToday = [...new Set(entriesFor(dateToday, 'all', true).flatMap(({ row }) => row ? [row.season.id] : []))]
   const libraryWeek = WEEKDAYS.map((weekday) => entriesFor(dateInWeek(date, weekday), 'all', true))
-  const week = view === 'platform'
-    ? WEEKDAYS.map((weekday) => entriesFor(dateInWeek(date, weekday), source, false))
-    : libraryWeek.map((entries) => entries.filter(({ row }) => row && includes(row)))
+  const week = WEEKDAYS.map(weekday => {
+    const dayKey = dateInWeek(date, weekday)
+    const entries = view === 'platform' ? entriesFor(dayKey, source, false) : libraryWeek[weekday - 1]
+    return dayAgenda(dayKey, entries, planWeek?.plans ?? [], targets, view)
+  })
   const scheduled = week[day - 1]
+  const { count: askCount, ...askScope } = calendarScope(scheduled)
+  const askDay = () => {
+    if (!askCount) return
+    const context = view === 'platform' ? '平台 · ' + SCHEDULE_NAMES[source]
+      : (view === 'plans' ? '我的计划' : scope === 'picked' ? '手动追更' : '我的周历') + ' · ' + categories[category]
+    onAsk({ kind: 'calendar', date, label: date + ' · ' + context + ' · ' + askCount + ' 项动画', ...askScope })
+  }
   const showBili = view === 'platform' && (source === 'all' || source === 'bili')
-  const activeDomestic = DOMESTIC_SOURCES.filter((platform) => view === 'mine' || source === 'all' || source === platform)
+  const showBgm = mineUpdates || (view === 'platform' && (source === 'all' || source === 'bgm'))
+  const activeDomestic = DOMESTIC_SOURCES.filter(platform => mineUpdates || (view === 'platform' && (source === 'all' || source === platform)))
   const domesticWarnings = activeDomestic.flatMap((platform) => {
     const { data, status } = domestic[platform]
     const name = SCHEDULE_NAMES[platform]
@@ -208,18 +294,30 @@ export default function WeeklyCalendar({ rows, requestedDate, requestedPanel, on
     if (view === 'platform' && source === platform && data && domesticCoverage(data, date, dateToday) === 'unannounced') return [`${name} 尚未公布这一天的排期`]
     return []
   })
+  const warnings = [...domesticWarnings]
+  if (showBgm && calendarStatus !== 'ready') warnings.unshift(calendarStatus === 'loading' ? '正在读取 Bangumi 排期…'
+    : calendarStatus === 'stale' ? 'Bangumi 排期可能过期，正在使用上次记录' : '暂时读不到 Bangumi 排期')
+  if ((mineUpdates || showBili) && biliStatus !== 'ready') warnings.unshift(biliStatus === 'loading' ? '正在读取 B 站国创排期…'
+    : biliStatus === 'stale' ? 'B 站国创排期使用上次记录' : biliError || '暂时读不到 B 站国创排期')
+  const sourceWarning = warnings.length > 0
+  const warningLabel = warnings.every(message => message.startsWith('正在读取')) ? '正在读取排期'
+    : warnings.some(message => message.includes('上次记录')) ? '排期不全，含上次记录' : '排期暂不完整'
+  const retrySources = !online ? <span role="status">离线 · 保留本机计划，联网后更新排期</span> : sourceWarning && <button type="button" className="weekly-text-button r7-week-retry"
+    onClick={() => setAttempt(n => n + 1)}>重试</button>
   const biliDays = new Set(timeline?.items.map((item) => item.date))
   const biliCovered = timeline?.dates.includes(date)
   const biliEmpty = showBili && biliStatus === 'ready' && biliCovered && !biliDays.has(date)
-  const otherBiliDay = [...WEEKDAYS.slice(day), ...WEEKDAYS.slice(0, day - 1).reverse()]
-    .find((weekday) => biliDays.has(dateInWeek(date, weekday)))
+  const otherDays = [...WEEKDAYS.slice(day), ...WEEKDAYS.slice(0, day - 1).reverse()]
+  const otherBiliDay = otherDays.find((weekday) => biliDays.has(dateInWeek(date, weekday)))
+  const otherDay = otherDays.find((weekday) => week[weekday - 1].length > 0)
   const biliEmptyNotice = date === dateToday ? 'B 站国创今天没有排期' : 'B 站国创这一天没有排期'
   const biliLink = otherBiliDay && <button type="button" className="weekly-text-button" onClick={() => selectDay(otherBiliDay)}>查看周{weekdayLabel(otherBiliDay)}的 B 站更新</button>
-  const timeOf = (entry: ScheduleEntry) => entry.bili?.delayed ? null : entry.bili?.time ?? entry.domestic?.time ?? null
-  const hasDate = (entry: ScheduleEntry) => !!(entry.bili || entry.domestic?.date || entry.notice || entry.local === 'confirmed')
-  const dated = scheduled.filter(hasDate).sort((a, b) => (timeOf(a) ?? '99:99').localeCompare(timeOf(b) ?? '99:99'))
-  const daily = scheduled.filter((entry) => !hasDate(entry))
-  const hasTime = dated.some(timeOf)
+  const byTime = (a: ScheduleEntry, b: ScheduleEntry) => (timeOf(a) ?? '99:99').localeCompare(timeOf(b) ?? '99:99')
+  for (const item of scheduled) item.entries.sort(byTime)
+  const dated = scheduled.filter(item => item.planned || item.entries.some(datedEntry))
+    .sort((a, b) => (timeOfFirst(a) ?? '99:99').localeCompare(timeOfFirst(b) ?? '99:99'))
+  const daily = scheduled.filter(item => !item.planned && !item.entries.some(datedEntry))
+  const hasTime = dated.some(timeOfFirst)
   const libraryDays = new Map<string, Weekday[]>()
   for (const weekday of WEEKDAYS) {
     for (const { row } of libraryWeek[weekday - 1]) {
@@ -253,6 +351,7 @@ export default function WeeklyCalendar({ rows, requestedDate, requestedPanel, on
   const unplacedOpen = showUnscheduled ?? false
   const editingCard = cards.find(({ row }) => row.season.id === editing)
   const providerStatus = { bili: biliStatus, bgm: calendarStatus, iqiyi: domestic.iqiyi.status, tencent: domestic.tencent.status, youku: domestic.youku.status }
+  const destination = selectedEntry && calendarLaunch(selectedEntry, biliStatus === 'ready' ? timeline : null)
   const detailSource = selectedEntry?.bili ? 'bili' : selectedEntry?.domestic?.source ?? selectedEntry?.notice?.source ?? (selectedEntry?.bgmId ? 'bgm' : null)
   const checkedAt = detailSource === 'bili' ? timeline?.fetchedAt : detailSource === 'bgm' ? calendarFetchedAt
     : detailSource ? domestic[detailSource].data?.fetchedAt : null
@@ -298,45 +397,112 @@ export default function WeeklyCalendar({ rows, requestedDate, requestedPanel, on
     }
   }
 
+  useEffect(() => {
+    if (requestedPanel?.page === 'popular') showPicks(true)
+  }, [requestedPanel])
+
   const openEntry = (entry: ScheduleEntry) => {
     setSelectedEntry(entry)
     setSelectedDate(date)
     entryDialog.current?.showModal()
   }
-  const renderEntry = (entry: ScheduleEntry, showTime: boolean) => {
+  const recordEpisode = async (row: SeasonRow) => {
+    const id = row.season.id
+    if (recordingLocks.current.has(id)) return
+    recordingLocks.current.add(id)
+    setRecording((ids) => [...ids, id])
+    try {
+      // 同一季可能有多条排期。只锁住这一季，写入和短暂的双击窗口都结束后再解锁。
+      await Promise.all([onAdvance(row), new Promise((resolve) => window.setTimeout(resolve, 350))])
+    } catch {
+      onNotice('进度未保存，请重试')
+    } finally {
+      recordingLocks.current.delete(id)
+      setRecording((ids) => ids.filter((item) => item !== id))
+    }
+  }
+  const advanceButton = (row: SeasonRow) => <button type="button" className="weekly-advance"
+    aria-label={`${rowName(row)}：记录一集，当前 ${row.season.watchedEps}`}
+    title={`记录一集（第 ${row.season.watchedEps + 1} 集）`} aria-disabled={recording.includes(row.season.id)}
+    onClick={() => void recordEpisode(row)}><span aria-hidden="true">已看</span>+1</button>
+  const renderEntry = (item: AgendaItem, entry: ScheduleEntry, index: number) => {
     const { row, bili, bgmId, domestic, notice } = entry
-    const libraryCover = row?.season.coverUrl ?? row?.work.coverUrl ?? null
+    const { planned, target } = item
     const status = scheduleStatus(entry, date, now)
     const isPublished = status === '已更新'
     const eventSource = bili ? 'bili' : domestic?.source ?? notice?.source ?? (bgmId ? 'bgm' : null)
     const episode = bili?.episode || domestic?.episode
     const lastAired = !episode && domestic?.note?.trim().match(/^更新至\s*第?\s*(\d+)\s*[集话]$/)?.[1]
-    const progress = row ? calendarProgress(row) : null
-    const canRecord = view === 'mine' && row && !entry.provisional && isPublished && (!domestic?.episode || Number(domestic.episode.match(/\d+/)?.[0]) > row.season.watchedEps) && row.season.status !== 'done' && row.season.status !== 'dropped' && progress?.canAdvance
+    const progress = showPlans && row && !entry.provisional ? calendarProgress(row) : null
+    const canRecord = row && progress?.canAdvance && isPublished && row.season.status !== 'done' && row.season.status !== 'dropped' &&
+      (!domestic?.episode || Number(domestic.episode.match(/\d+/)?.[0]) > row.season.watchedEps)
+    const isRecording = !!progress && isPublished && !!row && recording.includes(row.season.id)
     const metadata = [
-      episode || (lastAired && `已更至第 ${lastAired} 集`),
-      eventSource && (view === 'mine' || source === 'all') && SCHEDULE_NAMES[eventSource],
+      episodeLabel(episode) || (lastAired && `已更至第 ${lastAired} 集`),
+      eventSource && (showPlans || source === 'all') && SCHEDULE_NAMES[eventSource],
       domestic?.tier,
-      status !== '计划更新' && status !== '周期参考' && status,
-      view === 'mine' && !entry.provisional && progress?.pending && `待看 ${progress.pending} 集`,
+      status === '计划更新' ? showPlans && '平台排期' : status === '周期参考' ? planned && '周期参考'
+        : entry.local === 'manual' ? '个人提醒' : status,
     ].filter((label): label is string => typeof label === 'string' && label.length > 0)
-    return <li className={`weekly-card weekly-event${showTime ? '' : ' weekly-event--untimed'}`} key={entry.key} ref={(node) => {
-      if (row && node) cardNodes.current.set(row.season.id, node)
-      else if (row) cardNodes.current.delete(row.season.id)
-    }}>
-      {showTime && <span className="weekly-event-time">{timeOf(entry)}</span>}
-      <CandidateCover className="weekly-cover" cacheBili item={{ title: row?.work.title ?? entry.title,
-        source: libraryCover ? row?.season.source : !bili && bgmId ? 'bgm' : undefined,
-        cover: libraryCover ?? entry.cover ?? null }} />
+    const title = row ? rowName(row) : entry.title
+    return <div className="weekly-card r7-week-fact" key={`${entry.key}:${index}`}>
       <div className="weekly-event-main">
-        <button type="button" className="weekly-name" onClick={() => openEntry(entry)}>{row ? rowName(row) : entry.title}</button>
-        {metadata.length > 0 && <div className="weekly-event-meta" aria-label="排期信息">
+        {index === 0 ? <button type="button" className="weekly-name" onClick={() => openEntry(entry)}>{title}</button>
+          : <button type="button" className="r7-week-evidence" aria-label={`${title}：${episodeLabel(episode) ?? '更多排期'}，核对来源`} onClick={() => openEntry(entry)}>
+            {timeOf(entry) ?? '更多排期'} · 核对来源<ChevronRight size={13} aria-hidden="true" />
+          </button>}
+        {(metadata.length > 0 || (item.planned && index === 0)) && <div className="weekly-event-meta" aria-label="排期信息">
+          {item.planned && index === 0 && <span className="r7-week-tag">计划</span>}
           {metadata.map((label) => <span key={label} className={label === '已更新' ? 'weekly-event-published' : undefined}>{label}</span>)}
         </div>}
+        {index === 0 && planned && target && onPlan && <button type="button" className="r7-week-edit"
+          aria-label={`管理计划：${title}`} onClick={() => onPlan(target, date)}>管理日程</button>}
+        {index === 0 && row && progress?.aired != null && progress.aired > 0 && <div className="weekly-progress">
+          <span>已看 {row.season.watchedEps} · 已播 {progress.aired}</span>
+          <div aria-hidden="true"><i style={{ width: `${Math.min(100, row.season.watchedEps / progress.aired * 100)}%` }} /></div>
+          {progress.pending != null && progress.pending > 0 && <span className="weekly-remaining">待看 {progress.pending} 集</span>}
+        </div>}
       </div>
-      {canRecord ? <button type="button" className="weekly-advance" aria-label={`${rowName(row)}：记录一集，当前 ${row.season.watchedEps}`}
-        onClick={() => void onAdvance(row).catch(() => onNotice('进度未保存，请重试'))}>+1</button>
-        : <button type="button" className="weekly-row-action" onClick={() => openEntry(entry)} aria-label={`${entry.title}：详情`}>详情</button>}
+      {canRecord ? advanceButton(row) : <button type="button" className="weekly-row-action" disabled={isRecording} onClick={() => openEntry(entry)} aria-label={`${entry.title}：详情`}>详情</button>}
+    </div>
+  }
+
+  const renderItem = (item: AgendaItem, showTime: boolean) => {
+    const { row, record, target, entries } = item
+    const first = entries[0]
+    const title = row ? rowName(row) : record?.title ?? first?.title ?? '未命名作品'
+    const libraryCover = row?.season.coverUrl ?? row?.work.coverUrl
+    const openTarget = target && onOpenTarget ? () => onOpenTarget(target) : row ? () => onOpen(row) : undefined
+    // 一行只画一次封面、标题和进度；同季多次发布仍各自保留证据与动作。
+    return <li className={`weekly-event r7-week-item${showTime ? '' : ' weekly-event--untimed'}`} key={item.key}
+      data-target={target} ref={node => {
+        if (!target || !row) return
+        if (node) cardNodes.current.set(row.season.id, node)
+        else cardNodes.current.delete(row.season.id)
+      }}>
+      {showTime && <span className="weekly-event-time" data-published={entries.some(e => scheduleStatus(e, date, now) === '已更新')}>
+        {timeOfFirst(item) ?? (item.planned ? '未定时' : '待定')}
+      </span>}
+      <CandidateCover className="weekly-cover" cacheBili item={{ title,
+        source: libraryCover ? row?.season.source : !first?.bili && first?.bgmId ? 'bgm' : undefined,
+        cover: libraryCover ?? first?.cover ?? null }} />
+      <div className="r7-week-facts">
+        {entries.map((entry, index) => renderEntry(item, entry, index))}
+        {!first && target && <div className="weekly-card r7-week-fact">
+          <div className="r7-week-manual">
+            {openTarget ? <button type="button" className="weekly-name" onClick={openTarget}>{title}</button>
+              : <strong>{title}</strong>}
+            <div className="weekly-event-meta">
+              <span className="r7-week-tag">计划</span><span>{record ? mediaLabels[record.kind] : '动画'}</span>
+              {record && (record.edition || record.author || record.year) && <span>{[record.edition, record.author, record.year].filter(Boolean).join(' · ')}</span>}
+            </div>
+            <small>{record ? positionLabel(record.position) : row && `已看 ${row.season.watchedEps} 集`}</small>
+          </div>
+          {row && item.planned && date <= dateToday && row.season.status === 'watching' && calendarProgress(row).canAdvance && advanceButton(row)}
+          {onPlan && <button type="button" className="weekly-row-action" aria-label={`管理计划：${title}`}
+            onClick={() => onPlan(target, date)}>管理</button>}
+        </div>}
+      </div>
     </li>
   }
 
@@ -357,7 +523,7 @@ export default function WeeklyCalendar({ rows, requestedDate, requestedPanel, on
       onOpen(row)
       return
     }
-    const node = view === 'mine' && includes(row) ? cardNodes.current.get(id) : undefined
+    const node = view === 'mine' && includes(row) && targets.has(`season:${id}`) ? cardNodes.current.get(id) : undefined
     if (node) {
       node.querySelector('button')?.focus({ preventScroll: true })
       node.scrollIntoView({ block: 'nearest' })
@@ -366,6 +532,7 @@ export default function WeeklyCalendar({ rows, requestedDate, requestedPanel, on
     requestedCard.current = id
     setView('mine')
     if (!includes(row)) setScope('library')
+    setCategory('all')
     const next = pendingDay(id)
     if (next) selectDay(next)
     else setShowUnscheduled(true)
@@ -385,11 +552,14 @@ export default function WeeklyCalendar({ rows, requestedDate, requestedPanel, on
     <p className="weekly-ahead-empty"><CircleCheck size={18} aria-hidden="true" />{unknown > 0 ? '暂无可确认的待看集数' : '暂无待看的集数'}</p>
   )
 
+  const limit = view === 'platform' ? (source === 'all' ? '' : SCHEDULE_NAMES[source])
+    : pickedOnly ? '已手选' : category === 'all' ? '' : categories[category]
   return (
-    <main className="weekly-page">
-      <EntryTabs activeKey="weekly" onSelect={onSelectEntry} />
+    <main className="weekly-page r7-week" data-picks={picksOpen}>
       <header className="weekly-header">
-        <div><h1>我的周历</h1><span>{rangeDate.format(calendarDate(dateToday))} · 周{WEEKDAY_NAMES[today - 1]}</span></div>
+        <div><h1>我的周历</h1><span>{rangeDate.format(calendarDate(dateToday))} · 北京时间</span></div>
+        <button type="button" className="r7-week-disclosure r7-week-choose" aria-controls="r7-recommendations" aria-expanded={picksOpen}
+          onClick={() => showPicks(!picksOpen)}><Dices size={16} aria-hidden="true"/>帮我选<ChevronDown size={13} aria-hidden="true"/></button>
         <button type="button" className="weekly-pending" onClick={() => aheadDialog.current?.showModal()}>
           <ListVideo size={16} aria-hidden="true" />{pendingTitle} <strong>{pendingCount}</strong> 集 <ChevronRight size={15} aria-hidden="true" />
         </button>
@@ -397,72 +567,112 @@ export default function WeeklyCalendar({ rows, requestedDate, requestedPanel, on
       <WatchPlanner key={todayAt} requestedPanel={requestedPanel?.page !== 'picker' ? requestedPanel : undefined} loading={loading} onPanelHandled={onPanelHandled} todayAt={todayAt} month={dateToday.slice(0, 7)} rows={rows} days={days} fetchedAt={calendarFetchedAt}
         calendarStatus={calendarStatus} confirmedToday={confirmed} scheduledToday={personalToday}
         onOpen={onOpen} onCollect={onCollect} onNotice={onNotice} />
-      <div className="weekly-view" role="group" aria-label="日历视图">
-        <button type="button" aria-pressed={view === 'mine'} onClick={() => setView('mine')}>我的追更</button>
-        <button type="button" aria-pressed={view === 'platform'} onClick={() => setView('platform')}>平台排期</button>
-      </div>
-      <div className="weekly-tools">
-        {view === 'mine' ? <>
-          <div role="group" aria-label="追更范围">
-            <button type="button" aria-pressed={scope === 'library'} onClick={() => setScope('library')}>全库作品</button>
-            <button type="button" aria-pressed={scope === 'picked'} onClick={() => setScope('picked')}>手动选择</button>
-          </div>
-          {scope === 'picked' && <button type="button" className="weekly-text-button" onClick={showPicker}>选作品</button>}
-        </> : <div role="group" aria-label="排期来源">
-          {(['all', 'bili', 'bgm', ...DOMESTIC_SOURCES] as const).map((platform) =>
-            <button key={platform} type="button" aria-pressed={source === platform} onClick={() => setSource(platform)}>{SCHEDULE_NAMES[platform]}</button>)}
-        </div>}
-      </div>
       <div className="weekly-days" role="group" aria-label="一周排期">
         {WEEKDAYS.map((weekday) => {
           const count = week[weekday - 1].length
           const label = WEEKDAY_NAMES[weekday - 1]
           const display = shortDate.format(weekDate(weekday))
+          const isToday = thisWeek && weekday === today
           return <button type="button" key={weekday} className="weekly-day" aria-pressed={weekday === day}
-            aria-current={dateInWeek(date, weekday) === dateToday ? 'date' : undefined}
-            aria-label={`周${label}${dateInWeek(date, weekday) === dateToday ? '，今天' : ''}，${display}，${count} 条排期`} onClick={() => selectDay(weekday)}>
-            <span className="weekly-day-name">{dateInWeek(date, weekday) === dateToday ? '今天' : `周${label}`}</span>
+            aria-current={isToday ? 'date' : undefined}
+            aria-label={`周${label}${isToday ? '，今天' : ''}，${display}，${count} 条排期`} onClick={() => selectDay(weekday)}>
+            <span className="weekly-day-name">{isToday ? '今天' : `周${label}`}</span>
             <span className="weekly-day-date">{weekDate(weekday).getUTCDate()}</span>
-            {count > 0 && <span className="weekly-day-dot" aria-hidden="true" />}
+            <span className="weekly-day-count" aria-hidden="true">
+              {count > 0 && <span className="weekly-day-dot" />}<span>{count ? `${count} 条` : '—'}</span>
+            </span>
           </button>
         })}
       </div>
+      <div className="weekly-controls">
+        <div className="weekly-view" role="group" aria-label="日历视图">
+          <button type="button" aria-pressed={view === 'mine'} onClick={() => setView('mine')}>我的追更</button>
+          <button type="button" aria-pressed={view === 'plans'} onClick={() => setView('plans')}>我的计划</button>
+          <button type="button" aria-pressed={view === 'platform'} onClick={() => setView('platform')}>平台排期</button>
+        </div>
+        <button className="r7-week-disclosure r7-week-options" type="button" aria-controls="r7-week-settings"
+          aria-label={limit ? '日程筛选：' + limit : '日程筛选'} aria-expanded={filterOpen} data-limited={!!limit}
+          onClick={() => showFilter(!filterOpen)}><SlidersHorizontal size={17} aria-hidden="true"/>{limit && <span>{limit}</span>}</button>
+        <div id="r7-week-settings" data-open={filterOpen}>
+        {showPlans && !pickedOnly && shelf && <select className="r7-week-filter" aria-label="日程分类" value={category}
+          onChange={event => setCategory(event.currentTarget.value as Category)}>
+          {(Object.keys(categories) as Category[]).map(key => <option key={key} value={key}>{categories[key]}</option>)}
+        </select>}
+        <div className="weekly-tools">
+          {view === 'mine' ? <>
+            <div role="group" aria-label="追更范围">
+              <button type="button" aria-pressed={scope === 'library'} onClick={() => setScope('library')}>全库作品</button>
+              <button type="button" aria-pressed={scope === 'picked'} onClick={() => { setScope('picked'); setCategory('all') }}>手动选择</button>
+            </div>
+            {scope === 'picked' && <button type="button" className="weekly-text-button" onClick={showPicker}>选作品</button>}
+          </> : view === 'plans' ? <span className="r7-week-note">计划不等于已完成</span> : <div role="group" aria-label="排期来源">
+            {(['all', 'bili', 'bgm', ...DOMESTIC_SOURCES] as const).map((platform) =>
+              <button key={platform} type="button" aria-pressed={source === platform} onClick={() => setSource(platform)}>{SCHEDULE_NAMES[platform]}</button>)}
+          </div>}
+        </div>
+        </div>
+        <button className="r7-week-ask" type="button" onClick={askDay} disabled={!askCount}
+          aria-label={`当日问助手，${askCount} 项动画`} title="只包含所选日期可核对的动画，不包含书架版本">
+          <Sparkles size={15} aria-hidden="true" /><span>问助手 · {askCount}</span>
+        </button>
+      </div>
       <section className="weekly-section weekly-agenda" aria-labelledby="weekly-selected">
         <div className="weekly-section-head">
-          <h2 id="weekly-selected">{date === dateToday ? '今天排期' : `${rangeDate.format(weekDate(day))} · 周${WEEKDAY_NAMES[day - 1]}排期`}</h2>
+          <h2 id="weekly-selected" aria-live="polite">{date === dateToday ? '今天排期' : `${date.slice(0, 4) === dateToday.slice(0, 4) ? '' : date.slice(0, 4) + '年'}${rangeDate.format(weekDate(day))} · 周${WEEKDAY_NAMES[day - 1]}排期`}</h2>
           <span>{hasTime ? '北京时间' : `${scheduled.length} 条`}</span>
+          {showPlans && date === dateToday && dated.some(item => item.entries.some(entry => scheduleStatus(entry, date, now) === '已更新')) && <h3 className="weekly-confirmed">含今天已确认更新</h3>}
           {date !== dateToday && <button type="button" className="weekly-text-button weekly-return" onClick={() => selectDate(dateToday)}>回今天</button>}
           <div className="weekly-week-nav" role="group" aria-label="切换周次">
+            <span className="weekly-range">{shortDate.format(weekDate(1))} — {shortDate.format(weekDate(7))}</span>
             <button type="button" className="weekly-icon" aria-label="上一周" disabled={!canGoBack} onClick={() => selectDate(shiftDate(date, -7))}><ChevronLeft size={16} aria-hidden="true" /></button>
             <button type="button" className="weekly-icon" aria-label="下一周" disabled={!canGoForward} onClick={() => selectDate(shiftDate(date, 7))}><ChevronRight size={16} aria-hidden="true" /></button>
           </div>
         </div>
         {dated.length > 0 && <div className="weekly-release-group">
-          {view === 'mine' && date === dateToday && dated.some((entry) => scheduleStatus(entry, date, now) === '已更新') && <h3>含今天已确认更新</h3>}
-          <ul className="weekly-list weekly-event-list">{dated.map((entry) => renderEntry(entry, hasTime))}</ul>
+          <ul className="weekly-list weekly-event-list">{dated.map(item => renderItem(item, hasTime))}</ul>
         </div>}
-        {daily.length > 0 && <div className="weekly-release-group"><h3>周期参考</h3><ul className="weekly-list weekly-event-list">{daily.map((entry) => renderEntry(entry, false))}</ul></div>}
-        {!scheduled.length && <div className="weekly-empty"><CalendarDays size={19} aria-hidden="true" /><span>
-          {view === 'mine' && loading ? '正在读取番库…' : view === 'mine' && scope === 'picked' && !rows.some(includes) ? '还没选作品，点「选作品」添加。'
+        {daily.length > 0 && <div className="weekly-release-group"><h3>周期参考</h3><ul className="weekly-list weekly-event-list">{daily.map(item => renderItem(item, false))}</ul></div>}
+        {showPlans && planData === null && <div role="alert" className="weekly-source">
+          计划读取失败，不能确认本周安排。<button type="button" className="weekly-text-button" onClick={() => setPlanRetry(n => n + 1)}>重读计划</button>
+        </div>}
+        {!scheduled.length && <div className="weekly-empty">
+          <CalendarDays size={24} aria-hidden="true" />
+          <span>{showPlans && loading ? '正在读取番库…'
+            : showPlans && planData === null ? '个人计划暂不可用'
+            : showPlans && !mineUpdates && !planWeek ? '正在读取计划…'
+            : showPlans && !mineUpdates ? '这一天还没有计划，可从作品详情安排。'
+            : pickedOnly && !rows.some(includes) ? '还没选作品，点「选作品」添加。'
             : showBili && source === 'bili' && biliEmpty ? biliEmptyNotice
               : showBili && source === 'bili' && timeline && !biliCovered ? 'B 站国创尚未公布这一天的排期'
                 : view === 'platform' && (showBili && biliStatus === 'loading' || (source === 'all' || source === 'bgm') && calendarStatus === 'loading' || activeDomestic.some((platform) => domestic[platform].status === 'loading')) ? '正在读取平台排期…'
                   : view === 'platform' && source === 'bili' && biliStatus === 'unavailable' ? 'B 站排期暂不可用'
                     : '所选日期暂无更新条目'}
-        </span>{source === 'bili' && biliEmpty && biliLink}</div>}
-        {((view === 'mine' || showBili) && biliStatus !== 'ready' || (view === 'mine' || source === 'all' || source === 'bgm') && calendarStatus !== 'ready' || domesticWarnings.length > 0) && <div className="weekly-source" role="status">
-          {(view === 'mine' || showBili) && biliStatus !== 'ready' && <span>{biliStatus === 'loading' ? '正在读取 B 站国创排期…' : biliStatus === 'stale' ? 'B 站国创排期使用上次记录' : biliError || '暂时读不到 B 站国创排期'}</span>}
-          {(view === 'mine' || source === 'all' || source === 'bgm') && calendarStatus !== 'ready' && <span>{calendarStatus === 'loading' ? '正在读取 Bangumi 排期…' : calendarStatus === 'stale' ? 'Bangumi 排期可能过期，正在使用上次记录' : '暂时读不到 Bangumi 排期'}</span>}
-          {domesticWarnings.map((message) => <span key={message}>{message}</span>)}
-          <button type="button" className="weekly-text-button" onClick={() => setAttempt((n) => n + 1)}>重试</button>
+          </span>
+          {retrySources}
+          {showBili && source === 'bili' && biliEmpty ? biliLink : !loading && otherDay && (
+            <button type="button" className="weekly-text-button" onClick={() => selectDay(otherDay)}>查看周{weekdayLabel(otherDay)}排期</button>
+          )}
+        </div>}
+        {showPlans && !scheduled.length && !otherDay && planWeek && (planWeek.before || planWeek.after) && (
+          <div className="r7-week-nearby">
+            {[planWeek.before, planWeek.after].map(d => d && <button key={d} type="button" className="weekly-text-button"
+              onClick={() => selectDate(d)}>查看 {d} 计划</button>)}
+          </div>
+        )}
+        {sourceWarning && <div className="weekly-source" role="status">
+          {warnings.length === 1 ? <span>{warnings[0]}</span> : <details className="r7-source-issues">
+            <summary>{warningLabel} · {warnings.length} 个来源</summary>
+            {warnings.map(message => <span key={message}>{message}</span>)}
+          </details>}
+          {scheduled.length > 0 && retrySources}
         </div>}
         {showBili && source === 'all' && (biliEmpty || (timeline && !biliCovered)) && <p className="weekly-source">
           <span>{biliEmpty ? biliEmptyNotice : 'B 站国创尚未公布这一天的排期'}</span>{biliEmpty && biliLink}
         </p>}
       </section>
-      {view === 'mine' && unplaced.length > 0 && <section className="weekly-section weekly-unplaced">
+      {mineUpdates && unplaced.length > 0 && <section className="weekly-section weekly-unplaced">
         <h2><button type="button" aria-expanded={unplacedOpen} aria-controls="weekly-unplaced-list" onClick={() => setShowUnscheduled(!unplacedOpen)}>
-          {thisWeek ? '本周无日期' : '所选周无日期'} <span>{unplaced.length} 季</span><ChevronDown size={17} aria-hidden="true" />
+          {thisWeek ? '本周无日期' : '所选周无日期'} · 更新待核对 <span>{unplaced.length} 季</span><ChevronDown size={17} aria-hidden="true" />
         </button></h2>
         {unplacedOpen && <ul id="weekly-unplaced-list" className="weekly-list weekly-event-list">{unplaced.map(({ row }) => {
           const notice = notices.get(row.season.id)
@@ -523,14 +733,24 @@ export default function WeeklyCalendar({ rows, requestedDate, requestedPanel, on
                 <p>下次排期：{next ? `${next.date}${next.time ? ` ${next.time}` : ''} ${next.episode}` : '平台暂未公布'}</p></>
             })()}
             <div className="weekly-entry-actions">
-              {selectedEntry.bili && <a className="weekly-row-action" href={selectedEntry.bili.episodeId && selectedEntry.bili.published ? `https://www.bilibili.com/bangumi/play/ep${selectedEntry.bili.episodeId}` : `https://www.bilibili.com/bangumi/play/ss${selectedEntry.bili.seasonId}`} target="_blank" rel="noopener noreferrer">打开 B 站</a>}
+              {destination && <MediaLaunch key={destination.launch.workKey} kind="anime" {...destination.launch}
+                edition={selectedEntry.row && !selectedEntry.provisional ? displayLabel(selectedEntry.row.season) : undefined} />}
+              {destination?.biliUrl && <a className="weekly-row-action" href={destination.biliUrl} target="_blank" rel="noopener noreferrer">打开 B 站</a>}
               {selectedEntry.notice && <a className="weekly-row-action" href={selectedEntry.notice.pageUrl} target="_blank" rel="noopener noreferrer">打开{SCHEDULE_NAMES[selectedEntry.notice.source]}</a>}
               {selectedEntry.domestic?.pageUrl && <a className="weekly-row-action" href={selectedEntry.domestic.pageUrl} target="_blank" rel="noopener noreferrer">打开{SCHEDULE_NAMES[selectedEntry.domestic.source]}</a>}
               {selectedEntry.bgmId && <a className="weekly-row-action" href={bangumiSubjectUrl(selectedEntry.bgmId) ?? undefined} target="_blank" rel="noopener noreferrer">打开 Bangumi</a>}
               {(selectedEntry.undated || selectedEntry.provisional) && <a className="weekly-row-action" href="https://donghua.news/schedule" target="_blank" rel="noopener noreferrer">查国漫排期参考</a>}
               {selectedEntry.row ? <>
-                <button type="button" className="weekly-row-action" onClick={() => { entryDialog.current?.close(); onOpen(selectedEntry.row!) }}>查看番库进度</button>
-                {view === 'mine' && <button type="button" className="weekly-row-action" onClick={() => { entryDialog.current?.close(); editSchedule(selectedEntry.row!) }}>设置更新日</button>}
+                <button type="button" className="weekly-row-action" onClick={() => {
+                  entryDialog.current?.close()
+                  if (onOpenTarget && !selectedEntry.provisional) onOpenTarget(`season:${selectedEntry.row!.season.id}`)
+                  else onOpen(selectedEntry.row!)
+                }}>查看番库进度</button>
+                {onPlan && !selectedEntry.provisional && <button type="button" className="weekly-row-action" onClick={() => {
+                  entryDialog.current?.close()
+                  onPlan(`season:${selectedEntry.row!.season.id}`, selectedDate ?? date)
+                }}>安排计划</button>}
+                {showPlans && <button type="button" className="weekly-row-action" onClick={() => { entryDialog.current?.close(); editSchedule(selectedEntry.row!) }}>设置更新日</button>}
               </> : (selectedEntry.bili || selectedEntry.bgmId) && <button type="button" className="weekly-row-action" onClick={() => {
                 const bili = selectedEntry.bili
                 entryDialog.current?.close()

@@ -1,3 +1,4 @@
+import AskAssistant from '@/components/AskAssistant'
 import { useEffect, useRef, useState } from 'react'
 import { db, purgeSeason, purgeWork, restoreSeason, restoreWork } from '@/db'
 import { useLive } from '@/lib/useLive'
@@ -41,7 +42,7 @@ export default function TrashSheet({ onClose, onToast, requested }: Props) {
 
   async function applyTarget(scope: 'work' | 'season', id: string, write: () => Promise<boolean | void>) {
     try {
-      return await db.transaction('rw', [db.works, db.seasons, db.seasonTrash, db.logs, db.graves], async () => {
+      return await db.transaction('rw', [db.works, db.seasons, db.seasonTrash, db.logs, db.graves, db.relations, db.personalPlans], async () => {
         const record = scope === 'work' ? await db.works.get(id) : await db.seasonTrash.get(id)
         if (record?.deletedAt == null || target && (target.id !== id || target.scope !== scope || target.deletedAt !== record.deletedAt)) throw new Error('回收站记录已变化，未操作。请重新核对。')
         return (await write()) !== false
@@ -87,7 +88,7 @@ export default function TrashSheet({ onClose, onToast, requested }: Props) {
     <div className="merge-confirm-mask" onClick={onClose}>
       <div className="merge-confirm trash-sheet" onClick={(e) => e.stopPropagation()}>
         <div className="trash-head">
-          <h3>回收站</h3>
+          <h3>回收站</h3><AskAssistant modal scope={{kind:'native',label:'回收站 · 仅操作说明',ids:[]}} />
           <button className="merge-close" onClick={onClose} aria-label="关闭">×</button>
         </div>
         <p className="merge-confirm-hint">

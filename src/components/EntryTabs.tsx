@@ -1,4 +1,9 @@
 import { ENTRY_TABS, type EntryTab } from '@/lib/entries'
+import { CalendarDays, Compass, LibraryBig, Sparkles, type LucideIcon } from 'lucide-react'
+
+const icons: Record<string, LucideIcon> = {
+  home: LibraryBig, weekly: CalendarDays, bangumi: Compass, assistant: Sparkles,
+}
 
 interface Props {
   entries?: EntryTab[]
@@ -17,6 +22,7 @@ export default function EntryTabs({ entries = ENTRY_TABS, activeKey = 'home', on
   return (
     <nav className="entry-tabs" aria-label="入口">
       {entries.map((tab) => {
+        const Icon = icons[tab.key]
         const active = !tab.href && tab.key === activeKey
         const cls = `entry-tab${active ? ' on' : ''}${tab.href ? ' ext-tab' : ''}`
 
@@ -44,6 +50,7 @@ export default function EntryTabs({ entries = ENTRY_TABS, activeKey = 'home', on
             aria-current={active ? 'page' : undefined}
             onClick={() => onSelect?.(tab.key)}
           >
+            {Icon && <Icon size={16} aria-hidden="true" />}
             {tab.label}
           </button>
         )

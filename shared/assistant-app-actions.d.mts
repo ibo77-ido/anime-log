@@ -1,6 +1,9 @@
 import type { ActionCandidate, ActionDefinition } from './assistant-catalog.mjs'
 import type { WorkTarget } from './assistant-contracts.mjs'
 
+export const WATCH_DATE_CONTRACT: 'local-watch-v1'
+export function negotiateWatchDateAction(call: ActionCandidate, peerContract?: unknown): ActionCandidate
+
 export type CollectionEntry = { title: string; status: 'wish' | 'watching' | 'done' | 'dropped' | null; watched: number | null }
 export const findWorks: ActionDefinition<{ works: { title: string }[] }, 'find_works'>
 export const collectWorks: ActionDefinition<{ works: CollectionEntry[] }, 'collect_works'>

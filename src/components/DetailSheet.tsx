@@ -1,3 +1,7 @@
+import MediaLaunch from './MediaLaunch'
+import { animeLaunch } from '@/lib/mediaLaunch'
+import { readBiliTimeline } from '@/lib/updateCalendar'
+import AskAssistant from '@/components/AskAssistant'
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { BiliItem, ResumePoint, Season, Status, Work } from '@/types'
@@ -15,6 +19,7 @@ import ResumeEditor from './ResumeEditor'
 import { formatResumeTime } from '@/lib/resume'
 
 interface Props {
+  connections?: import('react').ReactNode
   requestedSection?: { editor: 'source' | 'refresh' | 'delete' | 'related'; seasonId: string; seed: number }
   work: Work
   season: Season
@@ -47,7 +52,7 @@ interface Props {
 }
 
 export default function DetailSheet({
-  work, season, seasons, inline, multi, seasonCount, onSelectSeason, onSetResume,
+  work, season, seasons, inline, multi, seasonCount, onSelectSeason, onSetResume, connections,
   requestedSection, onClose, onStatus, onSetProgress, onSetTotalEps, onAdoptSourceTotal, onRelink, onEdit, onManageSeasons, onCheckSeason, onRefreshDetails, onDeleteSeason, onTogglePin,
 }: Props) {
   const [confirmingDrop, setConfirmingDrop] = useState(false)
@@ -71,6 +76,7 @@ export default function DetailSheet({
   const [relinkKw, setRelinkKw] = useState(work.title)
   /** 总集数编辑收进菜单，主进度位只显示实际更新集数 */
   const [totalOpen, setTotalOpen] = useState(false)
+  const [timeline] = useState(readBiliTimeline)
   const [expanded, setExpanded] = useState(false)
   const [coverFull, setCoverFull] = useState(false)
   const [refreshState, setRefreshState] = useState<{ key: string; syncedAt: Season['syncedAt']; outcome: 'refreshing' | 'failed' } | null>(null)
@@ -397,6 +403,9 @@ export default function DetailSheet({
                   {work.title}
                   {multi && <span className="hero-season">{displayLabel(season)}</span>}
                 </h2>
+                <MediaLaunch key={season.id} kind="anime" {...animeLaunch(season, work, timeline)}
+                  edition={multi ? displayLabel(season) : undefined} />
+                <AskAssistant scope={{kind:'season',label:`${work.title} · ${displayLabel(season)}`,ids:[season.id]}} modal={!inline} />
                 <div className="hero-lines">
                   <span>
                     {TYPE_LABEL[progressType]}
@@ -521,6 +530,7 @@ export default function DetailSheet({
                 )}
               </div>
               <ResumeEditor season={season} isMovie={isMovie} onSave={onSetResume} />
+              {connections}
             </div>
 
             {totalOpen && (

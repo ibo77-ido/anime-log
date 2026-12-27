@@ -2,11 +2,11 @@ import type { CSSProperties } from 'react'
 import { STATUS_LABEL } from '@/types'
 import type { Status } from '@/types'
 
-/** 一级导航：4 个状态分类 + 全库（不分状态） */
+/** 动画筛选：4 个状态分类 + 全库（不分状态） */
 export type TabKey = Status | 'library'
 
 /**
- * 底栏顺序：全库放正中间。
+ * 筛选顺序：全库放正中间。
  * 左右两边是状态（按「在追 → 想看 → 看完 → 弃番」的生命周期排），
  * 中间是跨状态的总览入口——它是「视图」不是「分类」，位置上也单独出来。
  */
@@ -27,7 +27,7 @@ export default function TabBar({ active, counts, libraryCount, onChange }: Props
   const index = Math.max(0, TAB_ORDER.indexOf(active))
 
   return (
-    <nav className="tabbar">
+    <nav className="tabbar" aria-label="收藏状态">
       <div className="tabbar-inner">
         {/* 一整块主色胶囊，靠 transform 平移过去，不是每个 tab 各闪一下 */}
         <span
@@ -39,6 +39,7 @@ export default function TabBar({ active, counts, libraryCount, onChange }: Props
           <button
             key={k}
             className={`tab${active === k ? ' on' : ''}`}
+            aria-pressed={active === k}
             onClick={() => onChange(k)}
           >
             <span className="lbl">{TAB_LABEL[k]}</span>

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 /**
  * 一格滚筒里排的是 [9, 0, 1, …, 9, 0]：
@@ -9,7 +9,7 @@ import { useEffect, useRef } from 'react'
  * 只滚一格。复制一个 0 放在末尾，先滚到那儿，落定后再无动画跳回开头，
  * 视觉上就只有一格，而且下次从 0 起步也是对的。退格（0 → 9）同理，用开头那个 9。
  */
-const CELLS = [9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0]
+const CELLS = '9\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0'
 const HEAD = 1
 const POS_0 = HEAD
 const POS_9 = HEAD + 9
@@ -21,7 +21,10 @@ const CELL_EM = 1.16
 
 function Digit({ v }: { v: number }) {
   const ref = useRef<HTMLSpanElement>(null)
-  const prev = useRef<number | null>(null)
+  // 初次渲染直接排在正确格位；千季列表不能在每个数字挂载时强制回流。
+  // 样式保持初始值不变，后续过渡和进位由 place 接管。
+  const [initial] = useState(v)
+  const prev = useRef(v)
   const snap = useRef<number | null>(null)
 
   const place = (pos: number, animate: boolean) => {
@@ -43,11 +46,7 @@ function Digit({ v }: { v: number }) {
     const from = prev.current
     prev.current = v
 
-    if (from == null) {
-      // 首帧不要动画，否则数字会从 0 一路滚上来
-      place(v + HEAD, false)
-      return
-    }
+    if (from === v) return
 
     if (snap.current) {
       window.clearTimeout(snap.current)
@@ -81,11 +80,7 @@ function Digit({ v }: { v: number }) {
 
   return (
     <span className="odo">
-      <span className="odo-strip" ref={ref}>
-        {CELLS.map((n, i) => (
-          <i key={i}>{n}</i>
-        ))}
-      </span>
+      <span className="odo-strip" ref={ref} style={{ transform: `translateY(${-(initial + HEAD) * CELL_EM}em)` }}>{CELLS}</span>
     </span>
   )
 }

@@ -1,12 +1,13 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createWork, db, softDeleteWork } from '@/db'
-import { buildSnapshot, type Snapshot } from '@/lib/backup'
+import { buildSnapshot, mergeSnapshot, type Snapshot } from '@/lib/backup'
 import { inspectBackup, serializeBackup } from '@/lib/backupFile'
+import { draftRecord } from '@/lib/mediaStore'
 import { applyMigration, auditMigration, backupCounts, MigrationChangedError, planMigration } from '@/lib/migration'
 
 async function clearLibrary() {
-  await Promise.all([db.works.clear(), db.seasons.clear(), db.logs.clear(), db.graves.clear()])
+  await Promise.all([db.works.clear(), db.seasons.clear(), db.logs.clear(), db.graves.clear(), db.mediaShelf.clear()])
 }
 
 beforeEach(clearLibrary)
@@ -46,6 +47,32 @@ describe('备份文件完整性', () => {
 })
 
 describe('搬家预览和对账', () => {
+  it('迁移影视与阅读进度和已核实入口，校验回读且只合并较新的位置', async () => {
+    const row = draftRecord('novel', '测试小说')
+    row.author = '作者'
+    row.edition = '繁体版'
+    row.position = { unit: '章', number: 8, volume: '第一卷', chapter: '远行', page: 0, part: '', done: false }
+    row.updatedAt = row.progressAt = row.linksAt = Date.now()
+    row.links = [{ level: 'info', url: 'https://bgm.tv/subject/12345', label: 'Bangumi · 作品资料' }]
+    await db.mediaShelf.add(row)
+    const snapshot = read(await buildSnapshot())
+    expect(snapshot.mediaShelf).toEqual([row])
+    expect(inspectBackup(serializeBackup(snapshot)).snapshot.mediaShelf).toEqual([row])
+    const oldFormat = { ...snapshot }
+    delete oldFormat.mediaShelf
+    expect(inspectBackup(JSON.stringify(oldFormat)).snapshot.mediaShelf).toEqual([])
+
+    await clearLibrary()
+    const plan = await planMigration(snapshot)
+    expect(plan.sourceCounts.mediaShelf).toBe(1)
+    await applyMigration(plan)
+    expect(await auditMigration(plan)).toMatchObject({ verifiedCounts: { mediaShelf: 1 }, differences: [] })
+
+    const incoming = { ...snapshot, mediaShelf: [{ ...row, position: { ...row.position, number: 3 }, progressAt: row.progressAt - 1 }] }
+    await mergeSnapshot(incoming)
+    expect(await db.mediaShelf.get(row.id)).toMatchObject({ position: { number: 8 }, links: row.links })
+  })
+
   it('空库完整恢复含软删作品的备份，之后再恢复不新增', async () => {
     await createLibrary()
     const { work } = await createWork({ title: '回收站作品' })
@@ -54,13 +81,13 @@ describe('搬家预览和对账', () => {
     await clearLibrary()
     const plan = await planMigration(snapshot)
     expect(plan.empty).toBe(true)
-    expect(backupCounts(snapshot)).toEqual({ active: { works: 1, seasons: 1, logs: 1 }, trash: { works: 1, seasons: 1, logs: 0 } })
+    expect(backupCounts(snapshot)).toEqual({ active: { works: 1, seasons: 1, logs: 1, mediaShelf: 0 }, trash: { works: 1, seasons: 1, logs: 0, mediaShelf: 0 } })
     expect(await db.works.count()).toBe(0)
     await applyMigration(plan)
     expect(await auditMigration(plan)).toMatchObject({ verifiedCounts: { works: 1, seasons: 1, logs: 1 }, differences: [] })
     expect((await db.works.get(work.id))?.deletedAt).toBeTruthy()
     const repeated = await planMigration(snapshot)
-    expect(repeated.added).toEqual({ works: 0, seasons: 0, logs: 0 })
+    expect(repeated.added).toEqual({ works: 0, seasons: 0, logs: 0, mediaShelf: 0 })
     await applyMigration(repeated)
     expect((await auditMigration(repeated)).differences).toEqual([])
   })

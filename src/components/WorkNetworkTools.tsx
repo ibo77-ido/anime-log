@@ -2,9 +2,9 @@ import { useMemo, useState } from 'react'
 import { ArrowLeftRight, Check, ChevronRight, CircleAlert, Search } from 'lucide-react'
 import { uid } from '@/db'
 import { edgeLabel } from '@/lib/network'
-import { edgeStyle, local } from '@/lib/graphLayout'
+import { edgeStyle, local, readingEnds } from '@/lib/graphLayout'
 import type { Edge, EdgeKind, GraphProps, Network, NodeKey } from '@/lib/r7'
-import { Direction, Evidence, identity, Jump, sources, states, stamp, progress as progressText, useGraph, type VisibleWork } from './WorkNetworkView'
+import { Direction, Evidence, identity, Jump, meta, sources, states, stamp, progress as progressText, useGraph, type VisibleWork } from './WorkNetworkView'
 
 export type Pair = [NodeKey, NodeKey]
 export type Save = (change: Edge, previous?: Edge) => void
@@ -35,6 +35,7 @@ function Picker({ value, label, options, onChange }: {
       <option disabled value="">选择作品</option>
       {results.map(({ n, title }) => <option key={n.id} value={n.id}>{title}</option>)}
     </select>
+    {item && !item.locked && <small className="wn-picked-meta">{meta(item)}</small>}
     {query && results.every(r => r.n.id === value) && <small>无其他匹配项</small>}
     {item && item.locked && <button className="wn-soft" onClick={() => reveal(item.id)}>揭示{item.title}</button>}
   </div>
@@ -55,12 +56,15 @@ export function EditEdge({ edge, edges, save, discover }: {
   const [a, setA] = useState<NodeKey>(edge?.from ?? current)
   const [b, setB] = useState<NodeKey | ''>(edge?.to ?? '')
   const [kind, change] = useState<EdgeKind>(edge?.kind ?? 'personal')
-  const original = edge?.source === 'user' ? edge : undefined
+  const [basis] = useState(edge)
+  const original = basis?.source === 'user' ? basis : undefined
+  const stale = basis && (basis.updatedAt !== edge?.updatedAt || basis.status !== edge.status)
   const [note, setNote] = useState(original?.evidence ?? '')
   const [scope, setScope] = useState(original?.scope ?? '')
   const options = useMemo(() => [...works.values()].filter(local), [works])
   const one = works.get(a), two = b ? works.get(b) : undefined
-  const error = !local(one) || !local(two) ? '请选择两部已入库的作品。' : a === b ? '不能关联作品自身。'
+  const error = stale ? '关联已在别处改变，请返回重新核对。'
+    : !local(one) || !local(two) ? '请选择两部已入库的作品。' : a === b ? '不能关联作品自身。'
     : one.locked || two.locked ? '请先揭示两端，再核对身份与方向。'
     : edges.some(e => !e.deletedAt && e.status === 'confirmed' && e.id !== edge?.id && same(e, a, two.id, kind)) ? '这条关联已经存在，无需重复添加。'
     : kind === 'part' && (one.level === 'work' || two.level === 'season') ? '请从具体季、卷或分部指向其所属作品。'
@@ -89,24 +93,26 @@ export function EditEdge({ edge, edges, save, discover }: {
 }
 export function EdgePanel({ edge, save, edit, toggleCache }: { edge: Edge; save: Save; edit: () => void; toggleCache: () => void }) {
   const { works } = useGraph()
-  const [confirm, setConfirm] = useState(false)
-  const one = works.get(edge.from)!, two = works.get(edge.to)!
+  const [confirm, setConfirm] = useState<Edge>()
+  const [a, b] = readingEnds(edge)
+  const one = works.get(a)!, two = works.get(b)!
   const mine = edge.source === 'user'
   const ignored = edge.status === 'ignored'
   const canEdit = local(one) && local(two)
   return <div className="wn-stack">
     <Jump n={one}/>
-    <div className="wn-callout">{edgeLabel(edge.kind)}{edge.kind !== 'personal' && ' ↓'}</div>
+    <div className="wn-callout">{edgeLabel(edge.kind, a === edge.to)}{edge.kind !== 'personal' && ' ↓'}</div>
     <Jump n={two}/>
     <Evidence edge={edge}/>
     {edge.kind === 'adaptation' && <small>关系只说明改编依据，不等于章集映射，也不会换算进度。</small>}
     {!canEdit ? <><small>外部条目只读。请点作品，先去发现核对入库，再建立个人关联。</small>{edge.source === 'bgm' && edge.status !== 'confirmed' && <button className="wn-soft" onClick={toggleCache}>{ignored ? '恢复本机核对' : '仅在本机忽略'}</button>}</> : one.locked || two.locked ? null : <>
       {!ignored && <button className="wn-soft" onClick={edit}>{mine ? '编辑关联' : edge.status === 'candidate' ? '确认候选' : '手动纠正关系'}</button>}
       {mine ? confirm ? <>
-        <small>{ignored ? '恢复后，原始来源可再次进入核对。' : '只解除本人的这条关联，不删除作品或改动进度。'}</small>
-        <button className="wn-gold" onClick={() => save(remove(edge), edge)}>{ignored ? '确认恢复' : '确认解除'}</button>
-        <button onClick={() => setConfirm(false)}>取消</button>
-      </> : <button className="wn-soft" onClick={() => setConfirm(true)}>{ignored ? '恢复核对' : '解除关联'}</button>
+        <small role="status">{confirm.updatedAt !== edge.updatedAt ? '关联已在别处改变，请重新核对。'
+          : ignored ? '恢复后，原始来源可再次进入核对。' : '只解除本人的这条关联，不删除作品或改动进度。'}</small>
+        <button className="wn-gold" disabled={confirm.updatedAt !== edge.updatedAt} onClick={() => save(remove(confirm), confirm)}>{ignored ? '确认恢复' : '确认解除'}</button>
+        <button onClick={() => setConfirm(undefined)}>取消</button>
+      </> : <button className="wn-soft" onClick={() => setConfirm(edge)}>{ignored ? '恢复核对' : '解除关联'}</button>
         : edge.status !== 'confirmed' && !ignored && <button className="wn-soft" onClick={() => save({
           id: uid('edge_'), kind: edge.kind, from: edge.from, to: edge.to, updatedAt: Date.now(),
           status: 'ignored', source: 'user', evidence: '本人忽略',
@@ -153,7 +159,7 @@ export function Ledger({ edges, title }: { edges: Edge[]; title: string }) {
   return <div className="wn-ledger">
     <h3>{title} <small>{edges.length} 条</small></h3>
     {!edges.length && <p>当前范围没有对应的关系。</p>}
-    {edges.slice(0, limit).map(e => <button key={e.id} className="wn-record" onClick={() => inspect(e)}>
+    {edges.slice(0, limit).map(e => <button key={e.id} className="wn-record" data-wn-focus={'ledger:' + e.id} onClick={() => inspect(e)}>
       <Direction edge={e}/><small>{sources[e.source]} · {states[e.status]}</small><ChevronRight size={15}/>
     </button>)}
     {limit < edges.length && <button className="wn-soft" onClick={() => more(limit + 32)}>展开更多（余 {edges.length - limit}）</button>}

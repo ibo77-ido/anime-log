@@ -70,23 +70,29 @@ export function chooseMode(read = choose, showGuide = openGuide) {
 }
 
 // 只把启动 Windows 运行时所需的环境传入独立窗口，不继承云服务、代理密钥或调试配置。
-export function desktopOptions(env = process.env) {
+export function desktopOptions(env = process.env, version = 'R7') {
+  if (version !== 'R7' && version !== 'R8') throw Error('未知开发版本，未启动。')
+  const r8 = version === 'R8'
   if (!env.LOCALAPPDATA || !path.isAbsolute(env.LOCALAPPDATA)) throw Error('无法确定本机资料目录，未启动。')
-  const profile = path.join(env.LOCALAPPDATA, 'Fanzhang-R7')
+  const profile = path.join(env.LOCALAPPDATA, r8 ? 'Fanzhang-R8-Dev' : 'Fanzhang-R7')
   const system = Object.fromEntries(Object.entries(env).filter(([key]) =>
     /^(SystemRoot|WINDIR|ComSpec|PATH|PATHEXT|TEMP|TMP|USERPROFILE|APPDATA|LOCALAPPDATA|PROGRAMDATA|SystemDrive|LANG|TZ)$/i.test(key)))
-  return { executablePath: electron, cwd: windows, args: [`--user-data-dir=${profile}`, windows, '--r7-local'],
-    env: { ...system, ANIME_LOG_DESKTOP_TEST_PROFILE: profile, ANIME_LOG_DESKTOP_PORT: '15380',
+  return { executablePath: electron, cwd: windows, args: [`--user-data-dir=${profile}`, windows, r8 ? '--r8-local' : '--r7-local'],
+    env: { ...system, ANIME_LOG_DESKTOP_TEST_PROFILE: profile, ANIME_LOG_DESKTOP_PORT: r8 ? '15382' : '15380',
       ANIME_LOG_PUBLIC_SYNC: '0', ANIME_LOG_PUBLIC_TRIAL: '0', ANIME_LOG_WEREAD: '0', ANIME_LOG_AI_ENABLE_MODEL_WRITES: '0' } }
 }
 
-export function openTrial() {
-  checkMenu()
-  const { executablePath, args, env, cwd } = desktopOptions()
+export function openTrial(version = 'R7') {
+  if (version === 'R7') checkMenu()
+  else {
+    for (const file of [electron, path.join(windows, 'main.mjs'), path.join(windows, 'server-entry.cjs'),
+      path.join(root, 'server', 'index.mjs'), path.join(root, 'dist', 'index.html')]) needFile(file)
+  }
+  const { executablePath, args, env, cwd } = desktopOptions(process.env, version)
   const profile = env.ANIME_LOG_DESKTOP_TEST_PROFILE
   mkdirSync(profile, { recursive: true })
   if (!lstatSync(profile).isDirectory()) throw Error('独立资料目录不可使用链接，未启动。')
-  console.log('  正在打开番账 R7。如需影视、小说和漫画，在「设置 → 数据」中启用试用影视书架。')
+  console.log('  正在打开番账 ' + version + '。如需影视、小说和漫画，在「设置 → 数据」中启用试用影视书架。')
   // Electron 是用户要操作的主窗口，Windows 的 SW_HIDE 会导致服务已就绪但没有可见窗口。
   const child = spawn(executablePath, args, { cwd, env, detached: true, stdio: 'ignore' })
   child.once('error', error => { console.error(`  启动失败：${error.message}`); process.exitCode = 1 })

@@ -57,7 +57,11 @@ try {
   await button(page.locator('.cl-toolbar'), '手动添加').click()
   await button(page.locator('[aria-label="选择手动添加的类型"]'), '小说').click()
   await shot('01-shelf')
-  await click('手动添加')
+  if (before) await click('手动添加')
+  else {
+    await field('作品名').waitFor()
+    assert.equal(await button(shelf, '手动添加').count(), 0, '选择类型后应直接填写，不重复确认入口')
+  }
   await shot('02-first')
   if (!before) {
     await visibleControl(button(shelf, '确认收藏'))
@@ -143,12 +147,13 @@ try {
     await page.setViewportSize({ width: 320, height: 568 })
     await button(page.locator('.cl-toolbar'), '手动添加').click()
     await button(page.locator('[aria-label="选择手动添加的类型"]'), '电视剧').click()
-    await click('手动添加')
+    await field('作品名').waitFor()
     await visibleControl(button(shelf, '确认收藏'))
     await click('确认收藏')
     await shelf.getByText('请填写作品名').waitFor()
     await shot('09-required-320')
     await visibleControl(field('作品名'))
+    await visibleControl(field('当前集数'))
     await field('作品名').fill('海岸车站')
     await click('确认收藏')
     await button(shelf, '保存进度').waitFor()
@@ -162,6 +167,15 @@ try {
     await click('保存进度')
     await button(shelf, '撤销上次进度').waitFor()
     assert.equal(await shelf.locator('.ms-title .ms-position').innerText(), '第1集 · 2:05')
+    await click('再录一部')
+    for (const name of ['作品名', '当前集数', '已播放秒数']) assert.equal(await field(name).inputValue(), '')
+    assert.ok(await field('作品名').evaluate(el => el === document.activeElement))
+    await field('作品名').fill('月夜新站')
+    await field('当前集数').fill('4')
+    await field('当前集数').press('Control+Enter')
+    await button(shelf, '保存进度').waitFor()
+    assert.equal(await shelf.locator('.ms-title .ms-position').innerText(), '第4集')
+    await shot('09-next')
     await click('关闭影视书架')
   }
   // 独立的 MediaResume 只挂在动画列表；仅在本次临时上下文内造一条带时间点的测试记录。

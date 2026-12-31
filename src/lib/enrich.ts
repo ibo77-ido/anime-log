@@ -57,13 +57,23 @@ export function enrichBiliItem(it: BiliItem, signal?: AbortSignal): Promise<Bili
   return enrichBangumi(it, path => fetchDetail(path, signal))
 }
 
-async function enrichBangumi(it: BiliItem, read: ReadDetail): Promise<BiliItem> {
+function sameSubject(it: BiliItem, detail: Partial<BiliItem>) {
+  if (detail.source !== 'bgm' || detail.seasonId !== it.seasonId) return false
+  const title = (value: string) => value.normalize('NFKC').toLowerCase().replace(/\s+/g, '')
+  if (detail.title !== undefined && title(it.title) !== title(detail.title)) return false
+  if (detail.type && detail.type !== it.type) return false
+  return !detail.yearSeason || !it.yearSeason || detail.yearSeason.slice(0, 4) === it.yearSeason.slice(0, 4)
+}
+
+async function enrichBangumi(it: BiliItem, read: ReadDetail, requireIdentity = false): Promise<BiliItem> {
   if (it.source !== 'bgm') return it
-  if (it.cover && it.totalEps && it.airedEps != null && (it.episodes?.filter((ep) => ep.title?.trim()).length ?? 0) >= it.airedEps) return it
+  if (!requireIdentity && it.cover && it.totalEps && it.airedEps != null && (it.episodes?.filter((ep) => ep.title?.trim()).length ?? 0) >= it.airedEps) return it
 
   try {
-    const { json } = await read('/api/bgm/subject?id=' + it.seasonId)
+    const { httpOk, json } = await read('/api/bgm/subject?id=' + it.seasonId)
     if (!json?.ok || (json.seasonId != null && json.seasonId !== it.seasonId)) return it
+    // 从发现页直接收藏时，不能把未声明来源或缺少编号的响应当作原条目已核实。
+    if (requireIdentity && (!httpOk || !sameSubject(it, json))) return it
     return {
       ...it,
       detailsCheckedAt: Date.now(),
@@ -153,11 +163,11 @@ export async function enrichItem(it: BiliItem, signal?: AbortSignal): Promise<Bi
     : enrichBiliItem(it, signal)
 }
 
-export async function previewSearchItem(it: BiliItem, signal: AbortSignal): Promise<BiliItem> {
+export async function previewSearchItem(it: BiliItem, signal: AbortSignal, requireIdentity = false): Promise<BiliItem> {
   if (it.detailsCheckedAt || signal.aborted) return it
   if (it.source === 'iqiyi' || it.source === 'bgm') {
     const read: ReadDetail = path => previewDetail(path, signal)
-    const result = it.source === 'iqiyi' ? await enrichExternal(it, read) : await enrichBangumi(it, read)
+    const result = it.source === 'iqiyi' ? await enrichExternal(it, read) : await enrichBangumi(it, read, requireIdentity)
     return signal.aborted ? it : result
   }
 

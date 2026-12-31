@@ -1,8 +1,8 @@
 import { db, moveSeasonTo, renameSeason, setWorkPinned } from '@/db'
 import { applyProgress, setResumePoint, setSeasonStatus, setTotalEps } from '@/lib/progress'
 import { currentPlanMonth, monthPlanLabel, removeFromMonthPlan } from '@/lib/monthPlan'
-import { assistantSeasonTitle } from '@/lib/assistant'
-import { finishTarget } from '@/lib/runstate'
+import { assistantSeasonTitle, checkContinuation, previewContinuation } from '@/lib/assistant'
+import { finishTarget, seasonProgressType } from '@/lib/runstate'
 import { newAssistantCommand, saveAssistantCommand } from '@/lib/assistantReceipt'
 import { todayText, parseWatchDate } from '@/lib/watchdate'
 import { STATUS_LABEL, type SeasonRow } from '@/types'
@@ -16,8 +16,10 @@ export function assistantCalendarDate(date: string | null) {
   return parsed.ts
 }
 
-export function prepareWorkEdit(args: WorkEdit, row: SeasonRow, order: string[] = []): ActionReply {
+export function prepareWorkEdit(args: WorkEdit, row: SeasonRow, rows?: SeasonRow[]): ActionReply {
   const { season, work } = row
+  const order = args.operation === 'season_position' && rows ? rows.filter(entry => entry.work.id === work.id)
+    .sort((a, b) => a.season.order - b.season.order).map(entry => entry.season.id) : []
   const title = assistantSeasonTitle(row)
   const empty = (message: string): ActionReply => ({ kind: 'text', message })
   const command = newAssistantCommand()
@@ -25,6 +27,9 @@ export function prepareWorkEdit(args: WorkEdit, row: SeasonRow, order: string[] 
   if (date !== undefined && args.date! > todayText()) return empty('不能补记尚未发生的观看日期。')
   const month = currentPlanMonth()
   const limit = finishTarget(season, work.type)
+  const total = seasonProgressType(work.type, season) === 'movie' ? 1 : season.totalEps
+  const continuation = args.operation === 'absolute_progress' && total != null && args.value === total && season.status !== 'done'
+    ? previewContinuation(row, rows) : undefined
   const numberOf = (n: number | null) => n == null ? '未设定' : `${n} 集`
   const value = {
     absolute_progress: `已看 ${season.watchedEps} 集 → ${args.value} 集${args.date ? ` · 观看日期（本地）${args.date}` : ''}`,
@@ -43,7 +48,7 @@ export function prepareWorkEdit(args: WorkEdit, row: SeasonRow, order: string[] 
     if (date !== undefined && args.value! < season.watchedEps) return empty('补记不能往回改已看进度。修改旧日志用更正观看日期；纠正当前进度时不要附历史日期。')
     if (args.value === season.watchedEps) return empty('已是这个进度。修改既有记录的日期，请打开观看记录。')
     if (limit != null && args.value! > limit) return empty(`当前最多可记 ${limit} 集，请核对季度或已播集数。`)
-    if (args.value === limit) details.push('到达末集后会自动转为看完。')
+    if (continuation) details.push(continuation.detail)
   }
   if (args.operation === 'total' && args.value != null && season.watchedEps > args.value) details.push(`已看进度也会降至 ${args.value} 集。`)
   if (args.operation === 'status' && args.status === 'dropped' && season.watchedEps > 0) details.push(`弃番会将已看 ${season.watchedEps} 集重置为 0。`)
@@ -58,6 +63,7 @@ export function prepareWorkEdit(args: WorkEdit, row: SeasonRow, order: string[] 
         case 'absolute_progress': {
           const progress = await applyProgress({ seasonId: season.id, toEp: args.value!, source: 'input', watchedAt: date })
           if (!progress || progress.to !== args.value) throw new Error('没有写入所请求的进度。')
+          checkContinuation(progress, continuation)
           return { message: `${title} · 已看 ${progress.to} 集${args.date ? ` · ${args.date}` : ''}`, progress }
         }
         case 'status': await setSeasonStatus(season.id, args.status!); break

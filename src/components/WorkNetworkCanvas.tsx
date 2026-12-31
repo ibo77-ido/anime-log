@@ -4,12 +4,17 @@ import { bands, edgeStyle, graphLayout, readingEnds, type Band } from '@/lib/gra
 import type { Edge, Network, NodeKey } from '@/lib/r7'
 import { Art, fraction, identity, meta, progress, useGraph } from './WorkNetworkView'
 
+export interface CanvasPosition {
+  left: number; top: number; zoom?: number; extra: Partial<Record<Band, number>>
+}
 interface Props {
   net: Network
   trace: Edge[]
   pair?: [NodeKey, NodeKey]
   selected?: Edge
   onNode: (id: NodeKey) => void
+  positionKey: string
+  positions: Map<string, CanvasPosition>
 }
 
 function useViewport() {
@@ -17,7 +22,10 @@ function useViewport() {
   const [size, resize] = useState({ width: 0, height: 0 })
   useLayoutEffect(() => {
     const el = viewport.current!
-    const measure = () => resize({ width: el.clientWidth, height: el.clientHeight })
+    const measure = () => {
+      const { clientWidth: width, clientHeight: height } = el
+      if (width && height) resize(size => size.width === width && size.height === height ? size : { width, height })
+    }
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(el)
@@ -37,12 +45,13 @@ function useViewport() {
   return { viewport, size, pan: { onPointerDown: start, onPointerMove: move, onLostPointerCapture: () => { drag.current = null } } }
 }
 
-export function WorkNetworkCanvas({ net, trace, pair, selected, onNode }: Props) {
+export function WorkNetworkCanvas({ net, trace, pair, selected, onNode, positionKey, positions }: Props) {
   const { works, current, inspect, reveal } = useGraph()
   const id = useId()
   const focus = pair?.[0] ?? current
-  const [extra, setExtra] = useState<Partial<Record<Band, number>>>({})
-  const [zoom, setZoom] = useState<number>()
+  const restored = useRef(positions.get(positionKey))
+  const [extra, setExtra] = useState<Partial<Record<Band, number>>>(() => restored.current?.extra ?? {})
+  const [zoom, setZoom] = useState(() => restored.current?.zoom)
   const [hovered, hover] = useState<NodeKey>()
   const { viewport, size, pan } = useViewport()
   const active = useMemo(() => trace.length ? trace : selected ? [selected] : [], [trace, selected])
@@ -53,14 +62,26 @@ export function WorkNetworkCanvas({ net, trace, pair, selected, onNode }: Props)
   const insetX = Math.max(0, (size.width - width * scale) / 2)
   const insetY = Math.max(0, (size.height - height * scale) / 2)
   const anchor = useRef<{ x: number; y: number } | null>(null)
+  const geometry = useRef('')
   const center = cards[0]
+  function remember(el: HTMLDivElement) {
+    if (!el.clientWidth || !el.clientHeight) return
+    positions.delete(positionKey)
+    positions.set(positionKey, { left: el.scrollLeft, top: el.scrollTop, zoom, extra })
+    if (positions.size > 64) positions.delete(positions.keys().next().value!)
+  }
   useLayoutEffect(() => {
-    if (!center || !viewport.current) return
+    if (!center || !viewport.current || !size.width || !size.height) return
     const el = viewport.current
     const prev = anchor.current
     const x = center.x * scale + insetX, y = center.y * scale + insetY
-    el.scrollTo(x - (prev?.x ?? size.width / 2), y - (prev?.y ?? size.height / 2))
+    const next = `${x}/${y}/${scale}/${size.width}/${size.height}`
+    const saved = restored.current ?? (geometry.current === next ? positions.get(positionKey) : undefined)
+    el.scrollTo(saved?.left ?? x - (prev?.x ?? size.width / 2), saved?.top ?? y - (prev?.y ?? size.height / 2))
+    geometry.current = next
+    restored.current = undefined
     anchor.current = null
+    remember(el)
   }, [viewport, center, size, scale, insetX, insetY])
   const path = new Set(active.map(e => e.id))
   const adjacent = new Set<NodeKey>([hovered ?? focus])
@@ -78,7 +99,8 @@ export function WorkNetworkCanvas({ net, trace, pair, selected, onNode }: Props)
   }
   if (!center) return null
   return <>
-    <div className="wn-viewport" style={{ minHeight: Math.min(620, Math.ceil(height * .79)) }} ref={viewport} tabIndex={0} role="region" aria-label="关系图，可用方向键平移，按 Tab 遍历作品和关系" {...pan}>
+    <div className="wn-viewport" style={{ minHeight: Math.min(620, Math.ceil(height * .79)) }} ref={viewport} tabIndex={0} role="region"
+      aria-label="关系图，可用方向键平移，按 Tab 遍历作品和关系" data-wn-focus="canvas" onScroll={event => remember(event.currentTarget)} {...pan}>
       <div className="wn-space" style={{ width: width * scale, height: height * scale, marginLeft: insetX, marginTop: insetY }}>
         <div className="wn-plane" style={{ width, height, transform: `scale(${scale})` }}>
           <svg className="wn-lines" width={width} height={height} aria-hidden="true">
@@ -101,6 +123,7 @@ export function WorkNetworkCanvas({ net, trace, pair, selected, onNode }: Props)
             const ratio = fraction(n.position)
             return <button key={c.id} className={'wn-card ' + (c.primary ? 'wn-primary' : 'wn-secondary')}
               style={{ width: c.width, height: c.height, left: c.x, top: c.y }}
+              data-wn-focus={'canvas-node:' + c.id}
               data-focus={here} data-active={featured.has(c.id)} data-dim={!!(path.size || hovered) && !adjacent.has(c.id) && !featured.has(c.id)}
               data-branch={!adjacent.has(c.id)} aria-current={here || undefined}
               title={n.locked ? '揭示这一项' : identity(n)}
@@ -122,6 +145,7 @@ export function WorkNetworkCanvas({ net, trace, pair, selected, onNode }: Props)
             const [a, b] = readingEnds(e)
             const { band, label } = edgeStyle[e.kind]
             return <button key={e.id} className="wn-tag" data-band={band} data-active={path.has(e.id)}
+              data-wn-focus={'canvas-edge:' + e.id}
               data-dim={path.size ? !path.has(e.id) : !!hovered && e.from !== hovered && e.to !== hovered}
               style={{ left: tag.x, top: tag.y }} onClick={() => inspect(e)}
               aria-label={`${works.get(a)!.title} · ${label} · ${works.get(b)!.title}，查看依据`}><span>{label}</span></button>

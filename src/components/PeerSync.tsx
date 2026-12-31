@@ -5,6 +5,9 @@ import {
   PeerSession,
   readPeerCode,
   readPeerOrigin,
+  readPeerHistory,
+  recordPeerAttempt,
+  peerHistoryLabel,
   hostedPwa,
   roomInvites,
   type PeerInvite,
@@ -48,6 +51,7 @@ export default function PeerSync({ onToast, requested }: { onToast: (message: st
   const [wantJoin, setWantJoin] = useState(requested === 'join')
   useEffect(() => { if (requested) setWantJoin(requested === 'join') }, [requested])
   const [progress, setProgress] = useState<PeerProgress | null>(null)
+  const [history, setHistory] = useState(readPeerHistory)
   const [left, setLeft] = useState(0)
   const [invites, setInvites] = useState<PeerInvite[]>([])
   const [network, setNetwork] = useState<PeerInvite['kind'] | null>(null)
@@ -77,21 +81,30 @@ export default function PeerSync({ onToast, requested }: { onToast: (message: st
     const code = (codeOverride ?? joinCode).replace(/\D/g, '')
     if (!host && code.length !== 6) { onToast('配对码是 6 位数字'); return }
     const pending = {}
+    const attemptedAt = Date.now()
     request.current = pending
     setProgress(host ? { phase: 'creating', message: '正在创建配对码…' } : { phase: 'joining', message: '正在连接…' })
     try {
       const r = await (host ? createRoom(mode) : joinRoom(code, inviteOrigin))
-      const s = new PeerSession(r.token, setProgress, host ? undefined : inviteOrigin)
+      const filesMode = ('mode' in r ? r.mode : mode) === 'files'
+      const s = new PeerSession(r.token, update => {
+        if (!filesMode && (update.phase === 'done' || update.phase === 'error')) {
+          setHistory(recordPeerAttempt(attemptedAt, update.phase === 'error' ? 'failed' : update.verified ? 'verified' : 'different'))
+        }
+        setProgress(update)
+      }, host ? undefined : inviteOrigin)
       if (request.current !== pending) { s.stop(); return }
       if ('code' in r) {
         setRoom(r)
         setInvites(r.invites ?? [])
       }
       session.current = s
-      const filesMode = ('mode' in r ? r.mode : mode) === 'files'
       void s.run(host, r.expiresAt, filesMode ? file => setFiles(current => [...current, file]) : undefined)
     } catch (e: any) {
-      if (request.current === pending) setProgress({ phase: 'error', message: String(e?.message || e) })
+      if (request.current === pending) {
+        if (mode === 'library') setHistory(recordPeerAttempt(attemptedAt, 'failed'))
+        setProgress({ phase: 'error', message: String(e?.message || e) })
+      }
     } finally {
       if (request.current === pending) request.current = null
     }
@@ -178,6 +191,7 @@ export default function PeerSync({ onToast, requested }: { onToast: (message: st
 
   return (
     <div className="peer-sync" ref={panel}>
+      <p className="data-sub">{peerHistoryLabel(history)}</p>
       {!progress && (
         hostedPwa && !inviteOrigin ? (
           <p className="data-sub">在 Windows 番账发起同步，用手机扫电脑上的公网二维码。页面会先显示电脑地址，请核对后加入。</p>

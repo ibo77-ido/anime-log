@@ -29,6 +29,10 @@ export function popularAsItem(card: BgmCard): BiliItem {
     cover: card.cover, totalEps: card.totalEps, airedEps: null, yearSeason: card.date, indexShow: '', styles: '' }
 }
 
+export function bangumiCandidate(card: BgmCard): BiliItem {
+  return { ...popularAsItem(card), yearSeason: card.date?.slice(0, 4) ?? null, tags: card.tags }
+}
+
 export interface DrawPool {
   selected: string[]
   drawn: string[]

@@ -1,13 +1,13 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { MediaHit, MediaSource } from '../../shared/media-discovery.mjs'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { MediaSource } from '../../shared/media-discovery.mjs'
 import { discoveryKinds, queryIssue, type Kind } from './discovery'
 import { lookupKey, lookupPlan, lookupSource, type Lookup } from './discoverySearch'
-import { localMatches } from './mediaCatalog'
-import { mediaQuery } from './mediaQuery'
+import { useCatalogSearch } from './useCatalogSearch'
+import { mediaQuery, publicQueryIssue } from './mediaQuery'
 import type { DiscoveryProps } from './r7'
 
 type Choices = Partial<Record<Kind, MediaSource[]>>
-type Snapshot = { top?: number; anchor?: { bgmId: number; top: number }; text: string; tasks: Lookup[]; choices: Choices; page: number; filter: Kind | ''; submitted: boolean }
+type Snapshot = { request?: number; top?: number; anchor?: { bgmId: number; top: number }; text: string; tasks: Lookup[]; choices: Choices; page: number; filter: Kind | ''; submitted: boolean }
 // 只留当前标签内的少数任务，不持久化搜索词、私人记录或正在进行的请求。
 const sessions = new Map<string, Snapshot>()
 const recent = new Map<string, string[]>()
@@ -20,7 +20,11 @@ export function useDiscoverySearch(props: DiscoveryProps) {
   const { category, query, mediaLab } = props
   const id = sessionKey(props)
   const scope = mediaLab ? category : 'only-anime'
-  const [snapshot] = useState(() => sessions.get(id))
+  const [snapshot] = useState(() => {
+    const saved = sessions.get(id)
+    // 从作品库再次携词过来时，新请求优先；从条目详情返回则保留编辑过的词和分页。
+    return props.request === saved?.request ? saved : undefined
+  })
   const [text, setText] = useState(snapshot?.text ?? query)
   const [filter, setFilter] = useState<Kind | ''>(snapshot?.filter ?? '')
   const [page, setPage] = useState(snapshot?.page ?? 1)
@@ -29,7 +33,6 @@ export function useDiscoverySearch(props: DiscoveryProps) {
   const [submitted, setSubmitted] = useState(snapshot?.submitted ?? false)
   const [history, setHistory] = useState(() => recent.get(scope) ?? [])
   const [error, setError] = useState('')
-  const [catalog, setCatalog] = useState<{ term: string; items: MediaHit[]; failed: boolean }>()
   const term = text.trim()
   const author = mediaQuery('novel', term).author
   const kinds = useMemo(() => discoveryKinds(category, mediaLab), [category, mediaLab])
@@ -53,7 +56,10 @@ export function useDiscoverySearch(props: DiscoveryProps) {
     const anchor = snapshot?.anchor
     const frame = anchor && requestAnimationFrame(() => {
       const card = animeCard(anchor.bgmId)
-      if (card) window.scrollBy({ top: card.getBoundingClientRect().top - anchor.top, behavior: 'instant' })
+      if (card) {
+        window.scrollBy({ top: card.getBoundingClientRect().top - anchor.top, behavior: 'instant' })
+        card.querySelector<HTMLElement>('.dc-preview')?.focus({ preventScroll: true })
+      }
     })
     return () => {
       if (frame !== undefined) cancelAnimationFrame(frame)
@@ -64,19 +70,11 @@ export function useDiscoverySearch(props: DiscoveryProps) {
   }, [id, snapshot])
   useLayoutEffect(() => {
     sessions.delete(id)
-    sessions.set(id, { text, filter, page, choices, submitted, tasks: tasks.map(pause) })
+    if (text.trim() && queryIssue(text)) return
+    sessions.set(id, { request: props.request, text, filter, page, choices, submitted, tasks: tasks.map(pause) })
     if (sessions.size > 8) sessions.delete(sessions.keys().next().value!)
-  }, [id, text, filter, page, choices, submitted, tasks])
-  useEffect(() => {
-    if (queryIssue(term) || !active.some(k => k !== 'anime')) return
-    let live = true
-    const timer = setTimeout(async () => {
-      const groups = await Promise.allSettled(active.map(k => k === 'anime' ? [] : localMatches(k, term)))
-      if (live) setCatalog({ term, items: groups.flatMap(g => g.status === 'fulfilled' ? g.value : []),
-        failed: groups.some(g => g.status === 'rejected') })
-    }, 150)
-    return () => { live = false; clearTimeout(timer) }
-  }, [active, term])
+  }, [id, props.request, text, filter, page, choices, submitted, tasks])
+  const localSearch = useCatalogSearch(active, term)
   function clear() {
     abort()
     setError('')
@@ -107,7 +105,7 @@ export function useDiscoverySearch(props: DiscoveryProps) {
   }
   function submit() {
     if (pending.current.size) return
-    const message = queryIssue(term) || (!active.length ? '当前范围不支持作者限定，请只输入标题或年份。' : !plan.length ? '请选择至少一个来源。' : '')
+    const message = publicQueryIssue(active[0] ?? 'anime', term) || (!plan.length ? '请选择至少一个来源。' : '')
     setError(message)
     if (message) return
     remember([term, ...history.filter(t => t !== term)].slice(0, 6))
@@ -120,6 +118,15 @@ export function useDiscoverySearch(props: DiscoveryProps) {
     clear()
     const current = plan.filter(t => t.kind === kind).map(t => t.source)
     setChoices({ ...choices, [kind]: current.includes(source) ? current.filter(s => s !== source) : [...current, source] })
+  }
+  // 明确扩大范围时沿用原词，但不能继承旧来源结果或自动发起新请求。
+  function widen() {
+    if (!mediaLab || queryIssue(term)) return
+    if (category === 'all') { clear(); setFilter(''); return }
+    const target = sessionKey({ ...props, category: 'all' })
+    sessions.set(target, { request: props.request, text, choices: sessions.get(target)?.choices ?? {},
+      tasks: [], submitted: false, filter: '', page: 1 })
+    props.onCategory('all')
   }
   function narrow(kind: Kind | '') {
     if (filter === kind) return
@@ -136,7 +143,7 @@ export function useDiscoverySearch(props: DiscoveryProps) {
     setTasks(list => list.map(t => t.kind === kind ? t : pause(t)))
   }
   return { kinds, active, text, term, error, plan, busy, tasks, page, history, filter, submitted, setPage, markPreview,
-    submit, retry, toggle, clearHistory: () => remember([]), catalog: catalog?.term === term ? catalog : undefined,
+    submit, retry, toggle, widen, clearHistory: () => remember([]), localSearch, catalog: localSearch.catalog,
     edit: (next: string) => { clear(); setText(next) }, narrow,
     stop: () => { abort(); setTasks(list => list.map(pause)) } }
 }

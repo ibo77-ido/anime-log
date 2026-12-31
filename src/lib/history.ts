@@ -3,6 +3,8 @@
  * storage 做成参数，测的时候塞个假的就行。
  */
 
+import { queryIssue } from './mediaQuery'
+
 const KEY = 'anime-log-search-history'
 const MAX = 8
 
@@ -24,7 +26,7 @@ export function readHistory(s: TinyStore | null = store()): string[] {
   try {
     const raw = s.getItem(KEY)
     const arr = raw ? JSON.parse(raw) : []
-    return Array.isArray(arr) ? arr.filter((x): x is string => typeof x === 'string') : []
+    return Array.isArray(arr) ? arr.filter((x): x is string => typeof x === 'string' && !queryIssue(x)) : []
   } catch {
     return []
   }
@@ -33,7 +35,7 @@ export function readHistory(s: TinyStore | null = store()): string[] {
 /** 记一个词：去重、最近的排前面、最多 8 个 */
 export function rememberQuery(q: string, s: TinyStore | null = store()): string[] {
   const word = q.trim()
-  if (!word) return readHistory(s)
+  if (queryIssue(word)) return readHistory(s)
 
   const next = [word, ...readHistory(s).filter((x) => x !== word)].slice(0, MAX)
   try {

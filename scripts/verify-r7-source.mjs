@@ -10,7 +10,7 @@ const samples = [
   { id: 4938, targets: [1424, 3774, 48685] },
   { id: 72231, targets: [58446, 1773, 1674] },
 ]
-const userAgent = 'ibo77-ido/anime-log/0.4.0-rc.1 (https://github.com/ibo77-ido/anime-log)'
+const userAgent = 'ibo77-ido/anime-log/0.4.0-rc.2 (https://github.com/ibo77-ido/anime-log)'
 const endpoint = id => `https://api.bgm.tv/v0/subjects/${id}/subjects`
 const directory = new URL('../logs/r7/', import.meta.url)
 const delayMs = 5000

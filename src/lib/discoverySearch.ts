@@ -1,7 +1,7 @@
-import type { MediaSource } from '../../shared/media-discovery.mjs'
+import { mediaVersionConflict, type MediaSource } from '../../shared/media-discovery.mjs'
 import { fetchBgmSearch, type BgmCard } from './bgmDiscover'
-import { queryIssue, type Kind } from './discovery'
-import { mediaQuery } from './mediaQuery'
+import { type Kind } from './discovery'
+import { mediaQuery, publicQueryIssue } from './mediaQuery'
 import { availableBookBase, availableSources, biliSelected, canRetrySource, mirrorSelected, retryMediaSource,
   searchBookBase, searchMedia, selectedSources, type SourceUpdate } from './mediaSearch'
 
@@ -35,7 +35,7 @@ function failed(task: Lookup, state: SourceUpdate['state']): SourceUpdate {
 export async function lookupSource(task: Lookup, term: string, signal: AbortSignal): Promise<Lookup | undefined> {
   const { kind, source, update, mirror } = task
   const criteria = mediaQuery('novel', term)
-  if (signal.aborted || queryIssue(term) || (criteria.author && kind !== 'novel' && kind !== 'manga')) return
+  if (signal.aborted || publicQueryIssue(kind, term)) return
   const done = (next: SourceUpdate, cards = task.cards) => signal.aborted ? undefined
     : { ...task, update: next, cards, pending: false, interrupted: false }
   if (kind === 'anime') {
@@ -46,6 +46,7 @@ export async function lookupSource(task: Lookup, term: string, signal: AbortSign
       const cards = new Map<number, BgmCard>()
       for (const item of page.items) {
         if (!Number.isSafeInteger(item.id) || item.id <= 0 || !criteria.matches({ year: item.date?.slice(0, 4) })) continue
+        if (mediaVersionConflict(item, criteria.title)) continue
         if (!cards.has(item.id)) cards.set(item.id, item)
       }
       return done({ ...failed(task, cards.size ? 'ok' : 'empty'), partial: false }, [...cards.values()])

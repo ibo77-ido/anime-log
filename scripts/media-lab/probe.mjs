@@ -11,7 +11,7 @@ export async function check(probe, request = fetch) {
   try {
     const response = await request('https://api.bgm.tv/v0/search/subjects?limit=10', {
       method: 'POST', signal: AbortSignal.timeout(5000), redirect: 'manual', credentials: 'omit',
-      headers: { 'User-Agent': 'ibo77-ido/anime-log/0.4.0-rc.1 (https://github.com/ibo77-ido/anime-log)',
+      headers: { 'User-Agent': 'ibo77-ido/anime-log/0.4.0-rc.2 (https://github.com/ibo77-ido/anime-log)',
         'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ keyword: probe.query, filter: { type, nsfw: false } }),
     })

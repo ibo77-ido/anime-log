@@ -1,4 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
+import type { ProgressCompletion } from '@/lib/progress'
+import { ContinuationAction } from './SeasonContinuation'
 
 export interface ToastAction {
   label: string
@@ -9,6 +11,7 @@ export interface ToastState {
   message: string
   target?: string
   logId: string | null
+  completion?: ProgressCompletion
   /** 除了「撤销」之外的主动作，比如「看下一季 →」 */
   action?: ToastAction
   /** 这个提示停留多久；带动作的多给两秒，免得还没看清就没了 */
@@ -45,7 +48,7 @@ export default function Toast({ toast, onUndo, onClose }: Props) {
     const el = bar.current
     const host = el?.closest<HTMLElement>('.assistant-host')
     if (!toast || !el || !host) return
-    const measure = () => host.style.setProperty('--r7-toast-space', `${el.offsetHeight + 12}px`)
+    const measure = () => host.style.setProperty('--r7-toast-space', `${el.offsetHeight + 20}px`)
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(el)
@@ -57,11 +60,12 @@ export default function Toast({ toast, onUndo, onClose }: Props) {
 
   return (
     <div ref={bar} className={`toast${toast ? ' show' : ''}`}>
-      <span role="status">
+      <span role="status" id="toast-message">
         {toast?.target && <span className="toast-target" title={toast.target}>{toast.target}</span>}
         {toast?.message ?? ''}
       </span>
-      {toast?.action && (
+      {toast?.completion?.next?.manual && <ContinuationAction key={toast.logId} completion={toast.completion} />}
+      {toast?.action && !toast.completion?.next?.manual && (
         <button
           className="toast-action"
           onClick={() => {
@@ -72,8 +76,8 @@ export default function Toast({ toast, onUndo, onClose }: Props) {
           {toast.action.label}
         </button>
       )}
-      {toast?.logId && <button onClick={onUndo}>撤销</button>}
-      {toast && <span className="bar" key={toast.message} />}
+      {toast?.logId && <button aria-describedby="toast-message" onClick={onUndo}>撤销</button>}
+      {toast && <span className="bar" key={toast.message} style={{ animationDuration: (toast.ttl ?? (toast.action ? 5000 : 3000)) + 'ms' }} />}
     </div>
   )
 }

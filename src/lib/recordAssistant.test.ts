@@ -46,13 +46,13 @@ describe('书架助手 · 仅本机已选版本', () => {
     await db.recordStates.bulkPut([wish, { ...wish, id: other.id }])
     await db.personalPlans.bulkPut([plan, { ...plan, id: 'dup' }, { ...plan, id: 'gone', day: '2026-12-25', deletedAt: 99 },
       { ...plan, id: 'other', target: recordKey(other.id) }])
-    await db.relations.bulkPut([personal(show, novel), personal(novel, other), personal(other, show)])
+    await db.relations.bulkPut([personal(show, novel, { scope: '未揭示的结局' }), personal(novel, other), personal(other, show)])
     const privateRow: ShelfRecord = { ...novel, links: [{ url: 'https://private.invalid', label: '个人入口', level: 'work' }] }
     const facts = await readFacts([privateRow, edition, show])
     expect(facts.items[0]).toMatchObject({ position: '第6章', days: [day], label: '未分类' })
     expect(facts.items[1]).toMatchObject({ position: '未开始', days: [], label: '想读' })
     expect(facts.network.edges).toHaveLength(1)
-    expect(JSON.stringify(facts)).not.toMatch(/private|范围外节目|个人备注|hiddenA|个人入口/)
+    expect(JSON.stringify(facts)).not.toMatch(/private|范围外节目|个人备注|未揭示的结局|hiddenA|个人入口/)
     expect(answerRecords(facts, '有哪些想读的？').items.map(r => r.id)).toEqual([edition.id])
     expect(answerRecords(facts, '今天有什么计划？', day).items.map(r => r.id)).toEqual([novel.id])
     expect(answerRecords(facts, '《白塔》读到哪里了？').items.map(r => r.position)).toEqual(['第6章', '未开始'])
@@ -105,6 +105,16 @@ describe('书架助手 · 仅本机已选版本', () => {
     }
     expect(await db.personalPlans.count()).toBe(0)
   })
+  it('以北京时间解释本周、下周或最近的明确星期，只建议一个日期', () => {
+    const facts = projectFacts([novel], [], [], [])
+    expect(answerRecords(facts, '把这版安排到周六', '2026-12-30').planDay).toBe('2027-01-02')
+    expect(answerRecords(facts, '把这版安排到星期六', '2027-01-02').planDay).toBe('2027-01-02')
+    expect(answerRecords(facts, '把这版安排到下周六', '2026-12-30').planDay).toBe('2027-01-09')
+    expect(answerRecords(facts, '把这版安排到本周一', '2026-12-30').planDay).toBeUndefined()
+    for (const q of ['把这版安排到周末', '周六或下周五安排这版', '把这版安排到明天周六', '把这版安排到 1 月 2 日周六']) {
+      expect(answerRecords(facts, q, '2026-12-30').planDay, q).toBeUndefined()
+    }
+  })
 })
 
 describe('书架助手 · 计划预览与业务事务', () => {
@@ -153,5 +163,14 @@ describe('书架助手 · 计划预览与业务事务', () => {
     try { await expect(confirmPlan(preview, ids)).rejects.toThrow('容量不足') }
     finally { db.personalPlans.hook('creating').unsubscribe(stop) }
     expect(await db.personalPlans.count()).toBe(0)
+  })
+  it('其他窗口新建再取消同日计划后，旧预览不得恢复取消的计划', async () => {
+    const preview = previewPlan((await readFacts(rows)).items, day)
+    await db.personalPlans.put({ ...plan, updatedAt: 30, deletedAt: 30 })
+    await expect(confirmPlan(preview, ids)).rejects.toThrow('变化')
+    expect(await db.personalPlans.toArray()).toEqual([{ ...plan, updatedAt: 30, deletedAt: 30 }])
+    const fresh = previewPlan((await readFacts(rows)).items, day)
+    await expect(confirmPlan(fresh, ids)).resolves.toBe(3)
+    await expect(confirmPlan(fresh, ids)).resolves.toBe(0)
   })
 })

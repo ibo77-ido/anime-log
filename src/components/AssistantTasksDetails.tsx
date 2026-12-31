@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ArrowUpRight, Check, ChevronDown, Clock3, Undo2 } from 'lucide-react'
 import { commitTask, editTask, planCollectedMonth, taskLabel, taskNeedsReview, type AssistantTask, type TaskEdit, type TaskLine } from '@/lib/assistantTaskPlanner'
 import { selectionConflict } from '@/lib/assistantTaskPlannerRecords'
+import { ContinuationAction } from './SeasonContinuation'
 import { undoLabel, undoTaskReceipt } from '@/lib/assistantTaskPlannerUndo'
 import type { AssistantReceipt } from '@/lib/assistantReceipt'
 import { coverSrc, initialOf } from '@/lib/cover'
@@ -60,6 +61,10 @@ export function ReceiptBlock({ receipt, controls }: { receipt: AssistantReceipt;
       {result.skipped.map((reason, i) => <small key={i}>{reason}</small>)}
     </details>}
     {completion && <small>已自动看完{completion.next?.startedVersion != null && ` · 「${completion.next.label}」转为在追`}</small>}
+    {completion?.continuationChanged && <small>接续条件已变化，请到详情核对</small>}
+    {label && <ContinuationAction key={receipt.id} completion={completion} disabled={controls.disabled} />}
+    {label && result.records?.map(record => record.completion?.next?.manual &&
+      <ContinuationAction key={record.target.seasonId} completion={record.completion} title={record.target.title} disabled={controls.disabled} />)}
     {pendingAt != null && !undoneAt && <small>已记集，等待自动完结核对。</small>}
     {!!result.monthPlan?.added.length && !undoneAt && !label && <small>不在本月可撤销范围，请核对原月计划。</small>}
     {row && <button type="button" disabled={controls.disabled} onClick={() => controls.open(row)}>打开详情<ArrowUpRight size={15} /></button>}

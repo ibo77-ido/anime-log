@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '@/db'
-import { hasPendingPush, pullAndMerge, pushNow, setSyncKey, syncNow, syncSignature } from '@/lib/sync'
+import { hasPendingPush, pullAndMerge, pushNow, readLastSync, setSyncKey, syncNow, syncSignature } from '@/lib/sync'
 import type { Work, Season, ProgressLog } from '@/types'
 
 /**
@@ -205,6 +205,24 @@ describe('只改观看日期也要算一次改动', () => {
 })
 
 describe('拉完到推之间被另一台抢先', () => {
+  it('连续 409 保留上次成功时间，不把来源快照的保存时间当成同步成功', async () => {
+    const calls: string[] = []
+    store.set('anime-log-sync-last', '111')
+    vi.stubGlobal('fetch', async (url: string) => {
+      calls.push(url.split('/').at(-1)!)
+      if (url.endsWith('/pull')) return json({ ok: true, at: 222, rev: calls.length, data: {
+        app: 'anime-log', version: 1, works: [work('remote', 222)], seasons: [], logs: [],
+      } })
+      return json({ ok: false, code: 'conflict', error: '冲突' }, 409)
+    })
+    await db.works.put(work('local', 222))
+    await expect(syncNow()).rejects.toThrow('冲突')
+    expect(calls).toEqual(['pull', 'push', 'pull', 'push', 'pull', 'push'])
+    expect(await db.works.toCollection().primaryKeys()).toEqual(['local', 'remote'])
+    expect(readLastSync()).toBe(111)
+    expect(await hasPendingPush()).toBe(true)
+  })
+
   it('自动同步会保留时间早于旧版增量水位的新记录', async () => {
     const snapshot = {
       app: 'anime-log', version: 1, exportedAt: 1000,

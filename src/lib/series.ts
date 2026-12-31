@@ -265,9 +265,17 @@ export async function collectSeriesItems(items: BiliItem[]): Promise<{ workId: s
 }
 
 /** 单条预览和导入共用写入事务，不能按入口改变条目类型。 */
-export async function collectSearchItem(it: BiliItem, separate = false): Promise<boolean> {
-  const result = await commitImport([{ item: it, watchedEps: null, separate }])
+export async function collectSearchItem(it: BiliItem, separate = false, options?: {
+  watchedEps?: number; onCreated?: (id: string) => void
+}): Promise<boolean> {
+  const watchedEps = options?.watchedEps ?? null
+  if (watchedEps != null && (!it.detailsCheckedAt || !Number.isSafeInteger(watchedEps) || watchedEps < 1 || watchedEps > 9999999)) {
+    throw new Error('请先核对原条目和已看进度。')
+  }
+  let created: string | undefined
+  const result = await commitImport([{ item: it, watchedEps, separate }], undefined, undefined, id => { created = id })
   if (result.review?.length) throw new Error(result.review[0].reason)
+  if (created && result.seasons === 1) options?.onCreated?.(created)
   return result.seasons > 0
 }
 

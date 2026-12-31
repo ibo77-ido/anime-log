@@ -10,6 +10,22 @@ const row: BiliItem = {
 }
 const detail = { ok: true, airedEps: 2, episodes: [{ no: 2, title: '补上的分集' }] }
 
+it('发现直达核对要求成功响应、原来源及相同的明确编号；旧预览仍可使用不带编号的详情', async () => {
+  const candidate = { ...row, source: 'bgm' as const }
+  const valid = { ...detail, source: 'bgm', seasonId: row.seasonId }
+  const fetcher = vi.fn()
+  vi.stubGlobal('fetch', fetcher)
+  const preview = () => previewSearchItem(candidate, new AbortController().signal, true)
+  for (const value of [detail, { ...valid, source: 'bili' }, { ...valid, seasonId: 13 }, { ...detail, source: 'bgm' }]) {
+    fetcher.mockResolvedValueOnce(Response.json(value))
+    expect(await preview()).toBe(candidate)
+  }
+  fetcher.mockResolvedValueOnce(Response.json(valid, { status: 502 }))
+  expect(await preview()).toBe(candidate)
+  fetcher.mockResolvedValueOnce(Response.json(valid))
+  expect(await preview()).toMatchObject({ detailsCheckedAt: expect.any(Number), seasonId: row.seasonId, airedEps: 2 })
+})
+
 // 即使旧请求忽略取消并迟到，也不能影响下一次调用。
 function pendingFetch() {
   const calls: { path: string; signal: AbortSignal; finish: (response: Response) => void }[] = []
@@ -105,4 +121,10 @@ it('已取消或已核对的条目不发请求，失败后释放共享记录并�
   expect(b).toBe(other)
   expect((await previewSearchItem(row, signal)).airedEps).toBe(2)
   expect(fetcher).toHaveBeenCalledTimes(2)
+})
+
+it.each([{ title: '搜索标题 第二季' }, { yearSeason: '2025-04' }, { type: 'movie' }])('发现核对不能接受回读同编号但身份变动 %j', async patch => {
+  const candidate: BiliItem = { ...row, yearSeason: '2024', source: 'bgm' }
+  vi.stubGlobal('fetch', async () => Response.json({ ...candidate, ...detail, ...patch }))
+  expect(await previewSearchItem(candidate, new AbortController().signal, true)).toBe(candidate)
 })

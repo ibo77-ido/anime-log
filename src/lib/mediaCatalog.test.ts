@@ -3,7 +3,7 @@ import { mediaTerms, parseBangumiMedia, type MediaKind } from '../../shared/medi
 import { combinedResults } from './mediaSearch'
 import snapshot from '../../scripts/media-lab/snapshot.ndjson?raw'
 import { beforeEach, expect, it } from 'vitest'
-import { activeCatalog, clearCatalog, importCatalog, localMatches } from './mediaCatalog'
+import { activeCatalog, clearCatalog, importCatalog, localMatches, readCatalogHit, searchInsideTitles } from './mediaCatalog'
 
 const example = { title:'海航', originalTitle:'海航', aliases:['蓝色海洋'], year:'2020',author:'作者',region:'',sourceId:'345',kind:'manga' }
 const file = (list: unknown[], end = `总计 ${list.length}`) => new Blob(['番账离线目录 v1\r\n', ...list.map(x=>JSON.stringify(x)+'\r\n'),end])
@@ -110,4 +110,20 @@ it('本机编号核对保留作者限制，别名不能改号，拉丁字母 X �
   expect((await localMatches('novel', '海航Ⅱ：东岸 作者：甲')).map(h => h.sourceId)).toEqual(['1'])
   expect(await localMatches('novel', '海航 10')).toEqual([])
   expect(await localMatches('novel', '海航 X')).toMatchObject([{ sourceId:'4' }])
+})
+
+it('紧凑批次号仍唯一，跨批重复来源号不影响现用目录，旧结果不可用于新批次', async () => {
+  const input = { ...example, title: '纵贯北岸灯塔的路', author: '黄青、方林' }
+  await importCatalog(file([input]))
+  const first = (await activeCatalog())!
+  expect(atob(first.revision + '==')).toHaveLength(16)
+  const [hit] = await localMatches('manga', '作者 方林')
+  expect(await readCatalogHit(hit, true)).toEqual(hit)
+  const rows = Array.from({ length: 501 }, (_, i) => ({ ...input, sourceId: String(1000 + i) }))
+  await expect(importCatalog(file([...rows, { ...rows[0], kind: 'novel' }]))).rejects.toThrow()
+  expect(await activeCatalog()).toEqual(first)
+  expect(await searchInsideTitles('manga', '北岸灯塔', first.revision, new AbortController().signal)).toEqual([hit])
+  await importCatalog(file([input]))
+  expect((await activeCatalog())?.revision).not.toBe(first.revision)
+  expect(await readCatalogHit(hit)).toBeUndefined()
 })

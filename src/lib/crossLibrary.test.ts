@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db } from '@/db'
 import type { SeasonRow, Status } from '@/types'
-import { defaultView, libraryGroups, matchesLibrary, projectLibrary, quickPosition, resumeEntry, scopedEntries, targetOf } from './crossLibrary'
+import { defaultView, libraryDetail, libraryGroups, matchesLibrary, projectLibrary, quickPosition, resumeEntry, scopedEntries, targetOf } from './crossLibrary'
 import { libraryAnchor, libraryOffset, updateLibraryView } from './crossLibraryView'
 import { createEdition, otherEditions, setRecordStates } from './crossLibraryStore'
 import { changeRecord, draftRecord, saveRecord } from './mediaStore'
@@ -58,6 +58,28 @@ describe('列表与封面墙的滚动锚点', () => {
 })
 
 describe('本地搜索范围', () => {
+  it('带限定词收录后原词能找回该版本，不把题名或版次里的年份当作出版年', () => {
+    const book = { ...record('novel'), title: '溪桥 1984', year: '2024', author: '陆川、青灯', edition: '春季版', region: '中国' }
+    const other = { ...book, year: '2002', edition: '2024 修订版' }
+    const peer = { ...book, author: '青灯客' }
+    const scope = projectLibrary([], [book, other, peer])
+    const find = (query: string) => matchesLibrary(scope, { ...defaultView, query }).map(e => e.record)
+    expect(find('《溪桥 1984》 2024 作者：青灯')).toEqual([book])
+    expect(find('《溪桥 1984》 ２０２４ 作者:青灯')).toEqual([book])
+    expect(find('溪桥（2024） 作者：陆川')).toEqual([book])
+    expect(find('溪桥 中国 春季')).toHaveLength(2)
+    expect(find('１９８４')).toHaveLength(3)
+    expect(matchesLibrary(scope, { ...defaultView, query: '《溪桥 1984》 作者：青灯', region: '日本' })).toHaveLength(0)
+  })
+  it('纯数字题名、带年份题名、书名号内的作者字样和别名仍可搜索', () => {
+    const row = season('1')
+    row.work.yearSeason = '2024年春'
+    const books = ['1984', '故事 作者：佚名', '夏天 1999'].map(title => ({ ...record('novel'), title }))
+    const scope = projectLibrary([row], books)
+    for (const book of books) expect(matchesLibrary(scope, { ...defaultView, query: '《' + book.title + '》' })[0].record).toBe(book)
+    expect(matchesLibrary(scope, { ...defaultView, query: '夏天 1999' })[0].record).toBe(books[2])
+    expect(matchesLibrary(scope, { ...defaultView, query: '《青空》 ２０２４' })[0].anime).toBe(row)
+  })
   it('扩展到全部收藏时暂存原分类的限定，返回或清空时不带回异类的类型和地区', () => {
     const local = { ...defaultView, query: '晴空', kind: 'novel', region: '中国', progress: 'started' as const }
     const all = updateLibraryView(local, 'novel', { everywhere: true })
@@ -77,6 +99,21 @@ describe('本地搜索范围', () => {
 })
 
 describe('作品库只读投影', () => {
+  it('右栏默认关闭，按本地季或版本 ID 重读最新位置，选季变化或原版本消失就清空', () => {
+    const a = { ...record('novel', 6), id: 'old', edition: '旧译本' }
+    const b = { ...record('novel', 2), id: 'new', edition: '新译本' }
+    const groups = libraryGroups(projectLibrary([season('1'), season('2')], [a, b]))
+    expect(defaultView.split).toBe(false)
+    expect(libraryDetail(groups, {})).toBeUndefined()
+    expect(libraryDetail(groups, {}, 'record:old')?.record).toBe(a)
+    expect(libraryDetail(groups, {}, 'record:new')?.record).toBe(b)
+    expect(libraryDetail(groups, {}, 'season:2')).toBeUndefined()
+    expect(libraryDetail(groups, { 'work:a': 'season:2' }, 'season:2')?.edition).toBe('第2季')
+    expect(libraryDetail(groups, { 'work:a': 'season:1' }, 'season:2')).toBeUndefined()
+    const refreshed = libraryGroups(projectLibrary([], [{ ...b, position: { ...b.position, number: 5 } }]))
+    expect(libraryDetail(refreshed, {}, 'record:old')).toBeUndefined()
+    expect(libraryDetail(refreshed, {}, 'record:new')?.label).toContain('第5章')
+  })
   it('按季匹配再按作品归组，多季并行要选季；同名影视、小说与不同译本不折叠', () => {
     const a = { ...record('novel'), sourceRef: 'bgm:subject:6', edition: '旧版' }
     const b = { ...record('novel'), sourceRef: a.sourceRef, edition: '新版' }
@@ -130,6 +167,14 @@ describe('作品库只读投影', () => {
 
 describe('独立版本事务', () => {
   beforeEach(async () => { await Promise.all([db.mediaShelf.clear(), db.recordStates.clear(), db.recordEvents.clear()]) })
+  it('恢复批选时不接纳已经变更作者或年份的同名版本', async () => {
+    const row = await saveRecord(record('novel', 2))
+    for (const patch of [{ author: '青灯' }, { year: '2018' }]) {
+      await db.mediaShelf.put({ ...row, ...patch })
+      await expect(setRecordStates([{ row }], { intent: 'hold' })).rejects.toThrow(/变化/)
+      expect(await db.recordStates.count()).toBe(0)
+    }
+  })
   it('同源同类只列在库版本；创建空白版不复制位置、链接和意愿，不产生足迹', async () => {
     const old = await saveRecord({ ...record('novel', 6), sourceRef: 'bgm:subject:123', edition: '原版',
       links: [{ label: '资料', level: 'info', url: 'https://bgm.tv/subject/123' }] })

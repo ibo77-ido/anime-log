@@ -58,6 +58,7 @@
 .r7-week .weekly-day-name { overflow-wrap: anywhere; }
 .r7-week .weekly-event-main { min-width: 0; }
 .r7-week .weekly-progress { align-self: center; }
+.r7-week-position { color: var(--text-2); font-size: 12px; }
 .r7-week .weekly-event-time { align-items: flex-start; padding-top: 4px; }
 .r7-week .weekly-event-time::after { top: 9px; }
 .r7-week .weekly-event:first-child .weekly-event-time::before { top: 12px; }
@@ -74,6 +75,14 @@
   .r7-week .weekly-view { gap: 12px; }
 }
 @container weekly (max-width: 560px) {
+  .r7-week .weekly-progress > span:first-child {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
   .r7-week .weekly-header > div { display: grid; gap: 3px; }
   .r7-week .weekly-header span { display: block; border: 0; padding: 0; font-size: 11px; }
   .r7-week .weekly-header h1 { font-size: 18px; }

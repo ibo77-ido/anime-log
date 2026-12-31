@@ -1,4 +1,5 @@
 import { userWorkLink } from '../../shared/media-shelf.mjs'
+import { matchesShelfDraft } from './shelfDraft'
 import { hasProgress } from './mediaResume'
 import type { RecordEvent } from './r7'
 import { db, uid } from '@/db'
@@ -11,10 +12,9 @@ export function draftRecord(kind: MediaKind, title: string): ShelfRecord {
 }
 // 相同来源可有多个版次；新增、改名、恢复都不能悄悄覆盖另一个版次的进度。
 async function requireDistinctEdition(row: ShelfRecord) {
-  if (!row.sourceRef) return
-  const key = (s: string) => s.normalize('NFKC').toLowerCase().replace(/\s+/g, '')
-  const peers = await db.mediaShelf.where('sourceRef').equals(row.sourceRef).toArray()
-  if (peers.some(r => r.id !== row.id && r.kind === row.kind && key(r.edition) === key(row.edition) && !removed(r))) {
+  const prior = await db.mediaShelf.where('kind').equals(row.kind)
+    .filter(r => r.id !== row.id && matchesShelfDraft(row, r)).first()
+  if (prior) {
     throw new Error('此版本已在书架中，请填写不同的版本 / 季度，或先修改现有收藏。')
   }
 }

@@ -94,6 +94,22 @@ describe('周历快捷记录', () => {
     expect(find(/记录一集/)).toHaveLength(1)
   })
 
+  it('同集重复来源只计一次，同名的未核实季不算零，追平后显示待看归零', () => {
+    const episode = { ...aired, episodeId: 8, episode: '第 8 集' }
+    const other = { ...row, multi: true, season: { ...row.season, id: 'different', sourceId: 81,
+      label: '第二季', order: 2, airedEps: null } }
+    const season = { ...row.season, watchedEps: 7, airedEps: 8 }
+    const current = renderWeek([], [episode, { ...episode, key: 'another-batch' },
+      { ...episode, key: 'other', seasonId: 81 }], [{ ...row, multi: true, season }, other])
+    expect(current.find(/^周三，今天，.*2 条日程$/)).toHaveLength(1)
+    expect(current.html.match(/待看 1 集/g)).toHaveLength(1)
+    expect(current.html).toContain('已播待核实')
+    expect(current.html).not.toContain('待看 0 集')
+    const caughtUp = renderWeek([], [episode], [{ ...row, season: { ...season, watchedEps: 8 } }])
+    expect(caughtUp.html).toContain('待看 0 集')
+    expect(caughtUp.find(/记录一集/)).toHaveLength(0)
+  })
+
   it('平台排期和未发布的个人排期只提供详情，不可快捷记录', () => {
     for (const page of [renderWeek([/^平台排期$/]), renderWeek([/^周五，/], [aired, upcoming])]) {
       expect(page.find(/追更作品：详情/)).toHaveLength(1)
@@ -103,13 +119,26 @@ describe('周历快捷记录', () => {
 })
 
 describe('周历日期导航', () => {
+  it('追更按目标合并计数，切换计划和平台后使用对应口径', () => {
+    const events = [aired, { ...aired, key: 'second', episodeId: 6, episode: '第 6 集' }]
+    const mine = renderWeek([], events)
+    expect(mine.find(/记录一集/)).toHaveLength(2)
+    expect(mine.find(/^周三，今天，.*1 条日程$/)).toHaveLength(1)
+    const plans = renderWeek([/^我的计划$/], events)
+    expect(plans.find(/^周三，今天，.*0 条计划$/)).toHaveLength(1)
+    expect(plans.html).toContain('今天计划')
+    const platform = renderWeek([/^平台排期$/], events)
+    expect(platform.find(/^周三，今天，.*1 条排期$/)).toHaveLength(1)
+    expect(platform.html).toContain('今天排期')
+  })
+
   it('选中空日只移动选中标记，今天标记仍在周三', () => {
     const { html, find } = renderWeek([/^周四，/])
     const days = find(/^周[一二三四五六日]，/)
     expect(days).toHaveLength(7)
-    expect(days.filter(day => day['aria-current'] === 'date').map(day => day['aria-label'])).toEqual([expect.stringMatching(/^周三，今天，.*1 条排期$/)])
-    expect(days.filter(day => day['aria-pressed']).map(day => day['aria-label'])).toEqual([expect.stringMatching(/^周四，.*0 条排期$/)])
-    expect(html).toContain('12月24日 · 周四排期')
+    expect(days.filter(day => day['aria-current'] === 'date').map(day => day['aria-label'])).toEqual([expect.stringMatching(/^周三，今天，.*1 条日程$/)])
+    expect(days.filter(day => day['aria-pressed']).map(day => day['aria-label'])).toEqual([expect.stringMatching(/^周四，.*0 条日程$/)])
+    expect(html).toContain('12月24日 · 周四日程')
     expect(html).toContain('所选日期暂无更新条目')
     expect(find(/记录一集/)).toHaveLength(0)
   })
@@ -117,16 +146,16 @@ describe('周历日期导航', () => {
   it('空态回今天恢复当天排期，而不是跳到下一个有更新的日期', () => {
     const { html, find } = renderWeek([/^周四，/, /^回今天$/], [aired, upcoming])
     expect(find(/^周三，今天，/)[0]['aria-pressed']).toBe(true)
-    expect(html).toContain('今天排期')
+    expect(html).toContain('今天日程')
     expect(find(/记录一集/)).toHaveLength(1)
     expect(find(/^回今天$/)).toHaveLength(0)
     expect(html).not.toContain('所选日期暂无更新条目')
   })
 
   it('空态也可以直接查看下一次有排期的日期', () => {
-    const { html, find } = renderWeek([/^周四，/, /^查看周五排期$/], [aired, upcoming])
+    const { html, find } = renderWeek([/^周四，/, /^查看周五日程$/], [aired, upcoming])
     expect(find(/^周五，/)[0]['aria-pressed']).toBe(true)
-    expect(html).toContain('12月25日 · 周五排期')
+    expect(html).toContain('12月25日 · 周五日程')
     expect(html).toContain('第 7 集')
     expect(html).not.toContain('所选日期暂无更新条目')
   })

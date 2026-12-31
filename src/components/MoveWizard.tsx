@@ -1,20 +1,20 @@
 import AskAssistant from '@/components/AskAssistant'
-import { journalLabels } from '@/lib/migration'
-import { journalKeys } from '../../shared/journal.mjs'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowDownToLine, ArrowUpFromLine } from 'lucide-react'
 import { buildSnapshot, type Snapshot } from '@/lib/backup'
 import { downloadBackup, readBackupFile, type CheckedBackup } from '@/lib/backupFile'
 import {
-  applyMigration, auditMigration, backupCounts, LIBRARY_ROWS, MigrationChangedError, planMigration, type MigrationPlan,
+  applyMigration, auditMigration, backupCounts, LIBRARY_ROWS, MigrationChangedError, MigrationSourceChangedError,
+  planMigration, type MigrationPlan,
 } from '@/lib/migration'
-import { syncReady } from '@/lib/sync'
+import { readLastSync, syncReady } from '@/lib/sync'
+import { peerHistoryLabel, readPeerHistory } from '@/lib/peer'
 import { STATUS_LABEL } from '@/types'
 import './moveWizard.css'
 
 export type MoveStart = 'choose' | 'export' | 'receive'
 
-type SelectedBackup = CheckedBackup & { name: string }
+type SelectedBackup = CheckedBackup & { file: File }
 type Audit = Awaited<ReturnType<typeof auditMigration>>
 type Step = 'choose' | 'export' | 'receive' | 'preview' | 'result'
 
@@ -27,7 +27,7 @@ interface Props {
 function BackupScope() {
   return <details className="move-details">
     <summary>备份包含哪些数据？</summary>
-    <p>作品、季度、观看记录、续看位置、手动更新日、影视与阅读进度、已核实的平台作品页、已移入回收站的作品及删除记录随文件迁移。</p>
+    <p>作品、季度、观看记录、续看位置、手动更新日、影视与阅读进度、已核实的平台作品页、已移入回收站的作品及删除记录随文件迁移。新版备份还包含个人关系、日程计划、进度事件及意愿与发行状态。</p>
     <p>单季回收站里的恢复副本、月计划、抽卡、周历手选列表、导入草稿、B 站登录和同步口令留在原设备。</p>
   </details>
 }
@@ -37,14 +37,16 @@ function Counts({ snapshot }: { snapshot: Snapshot }) {
   return <>
     <p className="move-counts">{active.works} 部作品 · {active.seasons} 个季度 · {active.logs} 条观看记录 · {active.mediaShelf} 条影视 / 阅读记录</p>
     {trash.works > 0 && <p className="move-muted">另有 {trash.works} 部回收站作品、{trash.seasons} 个关联季度、{trash.logs} 条关联观看记录。</p>}
+    {trash.mediaShelf > 0 && <p className="move-muted">另有 {trash.mediaShelf} 条已移除的影视 / 阅读记录。</p>}
   </>
 }
 
 function Details({ title, entries }: { title: string; entries: ReactNode[] }) {
+  const [open, setOpen] = useState(false)
   if (!entries.length) return null
-  return <details className="move-details">
+  return <details className="move-details" onToggle={event => setOpen(event.currentTarget.open)}>
     <summary>{title}（{entries.length}）</summary>
-    <ul>{entries.map((entry, index) => <li key={index}>{entry}</li>)}</ul>
+    {open && <ul>{entries.map((entry, index) => <li key={index}>{entry}</li>)}</ul>}
   </details>
 }
 
@@ -108,7 +110,7 @@ export default function MoveWizard({ start, onClose, onOpenLibrary }: Props) {
     setPlan(null)
     setConfirmed(false)
     const backup = await readBackupFile(file)
-    setSelected({ ...backup, name: file.name })
+    setSelected({ ...backup, file })
   })
 
   const preview = () => void run(async () => {
@@ -125,10 +127,22 @@ export default function MoveWizard({ start, onClose, onOpenLibrary }: Props) {
   }
 
   const confirm = () => void run(async () => {
-    if (!plan || (destructive && !confirmed)) return
+    if (!plan || !selected || (destructive && !confirmed)) return
     try {
-      await applyMigration(plan)
+      // 选择后文件可能被覆盖或移动。先读文件，再进入本机九表写事务。
+      const current = await readBackupFile(selected.file).catch(() => { throw new MigrationSourceChangedError() })
+      if (current.exportedAt !== selected.exportedAt || current.verified !== selected.verified) throw new MigrationSourceChangedError()
+      // 旧备份没有时间戳，解析时的本机时间不属于来源内容。
+      await applyMigration(plan, { ...current.snapshot, exportedAt: plan.incoming.exportedAt })
     } catch (e) {
+      if (e instanceof MigrationSourceChangedError) {
+        setSelected(null)
+        setConfirmed(false)
+        setPlan(null)
+        go('receive')
+        setError(e.message)
+        return
+      }
       if (!(e instanceof MigrationChangedError)) throw e
       setConfirmed(false)
       setDownload('')
@@ -144,7 +158,7 @@ export default function MoveWizard({ start, onClose, onOpenLibrary }: Props) {
   })
 
   const removed = plan?.removed
-  const destructive = !!(removed?.works.length || removed?.seasons.length || removed?.logs.length)
+  const destructive = !!removed && Object.values(removed).some(rows => rows.length > 0)
   const hasDifferences = !!(audit?.differences.length || plan?.excluded.length || plan?.conflicts.length || plan?.identities.length)
 
   return <dialog className="merge-confirm move-wizard" ref={dialog} aria-labelledby="move-title"
@@ -167,7 +181,7 @@ export default function MoveWizard({ start, onClose, onOpenLibrary }: Props) {
     </>}
 
     {step === 'export' && <>
-      <p className="move-muted">当前访问地址 <span className="move-file">{window.location.origin}</span></p>
+      <p className="move-muted">当前资料库 · 本机番库</p>
       {source && <Counts snapshot={source} />}
       <BackupScope />
       {download && <div className="move-note" role="status">
@@ -194,7 +208,7 @@ export default function MoveWizard({ start, onClose, onOpenLibrary }: Props) {
         <span className="move-muted">也可以拖到这里</span>
       </div>
       {selected && <div className="move-note" role="status">
-        <strong className="move-file">{selected.name}</strong>
+        <strong className="move-file">{selected.file.name}</strong>
         <span>导出时间 {formatTime(selected.exportedAt)}</span>
         <Counts snapshot={selected.snapshot} />
         <span>{selected.verified ? '文件完整性与结构检查通过。' : '旧备份结构检查通过。文件缺少校验值，无法核实内容是否与导出时一致。'}</span>
@@ -206,25 +220,37 @@ export default function MoveWizard({ start, onClose, onOpenLibrary }: Props) {
     </>}
 
     {step === 'preview' && plan && <>
-      <p className="move-muted move-file">{selected?.name}</p>
+      <p className="move-muted move-file">来源快照 · {selected?.file.name} · 导出时间 {formatTime(selected?.exportedAt ?? null)}</p>
+      <p className="move-muted">当前资料库 · 本机番库<br />{peerHistoryLabel(readPeerHistory())}
+        {syncReady() && <><br />口令同步 · 最近成功 {formatTime(readLastSync())}</>}</p>
       <table className="move-table" aria-label="恢复预览">
         <thead><tr><th scope="col">项目</th><th scope="col">备份里</th><th scope="col">本机已有</th><th scope="col">恢复后预计</th></tr></thead>
-        <tbody>{LIBRARY_ROWS.map(({ key, label }) => <tr key={key}><th scope="row">{label}</th><td>{plan.sourceCounts[key]}</td><td>{plan.beforeCounts[key]}</td><td>{plan.targetCounts[key]}</td></tr>)}{plan.expected.journal && journalKeys.map(key => <tr key={key}><th scope="row">{journalLabels[key]}</th>
-          <td>{plan.incoming.journal?.[key].length ?? 0}</td><td>{plan.before.journal?.[key].length ?? 0}</td><td>{plan.expected.journal?.[key].length ?? 0}</td></tr>)}</tbody>
+        <tbody>
+          {LIBRARY_ROWS.map(({ key, label }) => <tr key={key}><th scope="row">{label}</th><td>{plan.sourceCounts[key]}</td><td>{plan.beforeCounts[key]}</td><td>{plan.targetCounts[key]}</td></tr>)}
+          {plan.expected.journal && plan.journal.map(row => <tr key={row.key}><th scope="row">{row.label}</th>
+            <td>{row.source}</td><td>{row.before}</td><td>{row.target}</td></tr>)}
+          <tr><th scope="row">删除记录</th><td>{plan.incoming.graves?.length ?? 0}</td><td>{plan.before.graves?.length ?? 0}</td><td>{plan.expected.graves?.length ?? 0}</td></tr>
+        </tbody>
       </table>
+      <p className="move-muted">预计新增 {plan.added.works} 部作品、{plan.added.seasons} 个季度、{plan.added.logs} 条观看记录、{plan.added.mediaShelf} 条影视 / 阅读记录。</p>
       {!plan.empty && <p className="move-muted">同一记录按原有同步规则合并。来源重复的条目会保留，供你核对。</p>}
       <Details title="保留本机观看进度" entries={plan.keptProgress.map(({ name, incoming, final }) =>
         `${name} · 备份已看 ${incoming.watchedEps} 集（${STATUS_LABEL[incoming.status]}），保留本机已看 ${final.watchedEps} 集（${STATUS_LABEL[final.status]}）`)} />
+      <Details title="采用备份观看进度" entries={plan.incomingProgress} />
+      <Details title="影视与阅读版本对照" entries={plan.shelfChanges} />
+      <Details title="个人记录对照" entries={plan.journal.flatMap(row => row.updates)} />
       <Details title="移入回收站的作品" entries={removed?.works ?? []} />
       <Details title="移除的季度" entries={removed?.seasons ?? []} />
       <Details title="移除的观看记录" entries={removed?.logs ?? []} />
       <Details title="移除的影视与阅读记录" entries={removed?.mediaShelf ?? []} />
+      <Details title="移除的个人记录" entries={removed?.journal ?? []} />
       <Details title="合并后未进入在库清单" entries={plan.excluded.map(({ name }) => name)} />
-      <Details title="删除冲突" entries={plan.conflicts.map(({ name }) => name)} />
+      <Details title="删除冲突" entries={plan.conflicts.map(({ name, issue }) => `${name} · ${issue}`)} />
+      <Details title="重复来源" entries={plan.identities.map(({ title, seasonIds }) => `${title} · 同一来源对应 ${seasonIds.length} 个季度，均保留`)} />
       <BackupScope />
       {syncReady() && <p className="move-muted">本机已配置同步。恢复后的改动会参与后续同步。</p>}
       {destructive && removed && <label className="move-warning"><input type="checkbox" checked={confirmed} disabled={busy} onChange={e => setConfirmed(e.target.checked)} />
-        我已核对，接受 {removed.works.length} 部作品移入回收站，移除 {removed.seasons.length} 个季度和 {removed.logs.length} 条观看记录。
+        我已核对，接受 {removed.works.length} 部作品移入回收站，移除 {removed.seasons.length} 个季度、{removed.logs.length} 条观看记录、{removed.mediaShelf.length} 条影视 / 阅读记录和 {removed.journal.length} 条个人记录。
       </label>}
       {download && <p className="move-note move-file" role="status">已发起下载 · {download}</p>}
       <div className="move-actions">
@@ -244,6 +270,7 @@ export default function MoveWizard({ start, onClose, onOpenLibrary }: Props) {
           <thead><tr><th scope="col">项目</th><th scope="col">本次新增</th><th scope="col">现在库</th><th scope="col">备份已核对</th></tr></thead>
           <tbody>{LIBRARY_ROWS.map(({ key, label }) => <tr key={key}><th scope="row">{label}</th><td>{plan.added[key]}</td><td>{audit.actualCounts[key]}</td><td>{audit.verifiedCounts[key]} / {plan.sourceCounts[key]}</td></tr>)}</tbody>
         </table>
+        {!audit.differences.length && <p className="move-muted">已逐条核对九张表，包括删除记录、个人关系、计划、意愿与发行、进度事件。</p>}
         <Details title="保留的本机观看进度" entries={plan.keptProgress.map(({ name, final }) =>
           <button type="button" className="move-link" onClick={() => onOpenLibrary({ workId: final.workId, seasonId: final.id })}>{name} · 已看 {final.watchedEps} 集</button>)} />
         <Details title="查看差异" entries={audit.differences.map(({ name, issue, target }) => target

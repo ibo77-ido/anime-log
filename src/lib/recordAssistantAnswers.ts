@@ -1,7 +1,7 @@
 import { validDate } from './assistantBriefingEvents'
 import { mediaLabels } from './mediaShelf'
 import { edgeLabel, findPaths } from './network'
-import { beijingDate, shiftDate } from './updateCalendar'
+import { beijingDate, shiftDate, weekdayOf } from './updateCalendar'
 import type { AssistantFacts, RecordFact } from './recordAssistant'
 import type { Edge, NodeKey } from './r7'
 
@@ -17,7 +17,7 @@ const norm = (value: string) => value.normalize('NFKC').toLowerCase().replace(/\
 function relations({ network }: AssistantFacts, items: RecordFact[]): RecordAnswer {
   const names = new Map<NodeKey, string>(network.nodes.map(n => [n.id, n.title]))
   const keys = new Set<NodeKey>(items.map(item => item.key))
-  const explain = (edge: Edge) => `《${names.get(edge.from)}》 ${edge.kind === 'personal' ? '↔' : '→'} ${edgeLabel(edge.kind)} · 《${names.get(edge.to)}》${edge.scope ? `（${edge.scope}）` : ''}`
+  const explain = (edge: Edge) => `《${names.get(edge.from)}》 ${edge.kind === 'personal' ? '↔' : '→'} ${edgeLabel(edge.kind)} · 《${names.get(edge.to)}》`
   const lines = items.length === 2
     ? findPaths(network, items[0].key, items[1].key).map(path => path.map(explain).join('；'))
     : network.edges.filter(e => keys.has(e.from) || keys.has(e.to)).map(explain)
@@ -25,12 +25,18 @@ function relations({ network }: AssistantFacts, items: RecordFact[]): RecordAnsw
   return { summary: '依据：已选版本之间的个人关联。箭头保留原方向，共用原作不等于互相改编。', lines, items: [] }
 }
 
+const dateCue = /周[一二三四五六日天末]|[上下本](?:周|星期)|星期|昨天|昨晚|今晚|明晚|\d+[年月日号天/-]/
 function readDay(text: string, today: string) {
-  const matches = text.match(/今天|今日|明天|明日|后天|\d{4}[-年/]\d{1,2}[-月/]\d{1,2}日?/g) ?? []
-  if (!matches.length) return /周[一二三四五六日天末]|[上下本]周|星期|昨天|昨晚|今晚|明晚|\d+[年月日号天/-]/.test(text) ? null : ''
-  if (matches.length !== 1) return null
+  const matches = text.match(/今天|今日|明天|明日|后天|\d{4}[-年/]\d{1,2}[-月/]\d{1,2}日?|[本下]?(?:周|星期)[一二三四五六日天]/g) ?? []
+  if (!matches.length) return dateCue.test(text) ? null : ''
+  if (matches.length !== 1 || dateCue.test(text.replace(matches[0], '')) || /上(?:周|星期)/.test(text)) return null
   const word = matches[0]
   if (/^[今明后]/.test(word)) return shiftDate(today, '今明后'.indexOf(word[0]))
+  if (/周|星期/.test(word)) {
+    const delta = ('一二三四五六日'.indexOf(word.at(-1)!.replace('天', '日')) + 1) - weekdayOf(today)
+    if (word.startsWith('本') && delta < 0) return null
+    return shiftDate(today, delta + (word.startsWith('下') || delta < 0 ? 7 : 0))
+  }
   const date = word.match(/\d+/g)!.map(n => n.padStart(2, '0')).join('-')
   return validDate(date) ? date : null
 }
@@ -65,8 +71,8 @@ export function answerRecords(facts: AssistantFacts, question: string, today = b
   }
   if (/计划|日程|安排|哪天|加入|添加|排到/.test(query)) {
     const day = readDay(query, today)
-    if (day === null) return decline('请只指定一天：今天、明天、后天或 YYYY-MM-DD（北京时间）。')
-    if (/加入|添加|加到|加个|加计划|帮我安排|排到|安排到|安排在|制定|安排(?:今天|明天|后天|\d{4})/.test(query)) {
+    if (day === null) return decline('请指定一天，例如周六、明天或 YYYY-MM-DD（北京时间）。')
+    if (/加入|添加|加到|加个|加计划|帮我安排|排到|安排到|安排在|制定|安排(?:今天|明天|后天|[本下]?(?:周|星期)|\d{4})/.test(query)) {
       if (!items.length) return decline('没有符合条件的版本，未生成计划。')
       if (!day) return decline('请在下方选择具体日期，再预览计划。')
       if ((mentioned.length && new Set(items.map(r => r.title)).size < items.length) || (!mentioned.length && items.length > 1 && !/已选|选择|全部|都|这些|所有/.test(query))) {

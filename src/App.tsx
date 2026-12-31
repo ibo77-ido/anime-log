@@ -9,7 +9,8 @@ import Discovery from '@/components/Discovery'
 import RecordAssistant from '@/components/RecordAssistant'
 import { categoryOf, type Area, type Category, type LocalKey } from '@/lib/r7'
 import { useWorkNetwork, nextPath } from '@/lib/useWorkNetwork'
-import { queryIssue } from '@/lib/discovery'
+import { useSearchComposition } from '@/lib/useSearchComposition'
+import { mediaQuery, publicQueryIssue, queryIssue } from '@/lib/mediaQuery'
 import { useBookmarks, useWorkspaceBack } from '@/lib/useWorkspace'
 import { loadLibrarySession } from '@/lib/crossLibraryView'
 import { defaultView } from '@/lib/crossLibrary'
@@ -43,7 +44,7 @@ import { guessMeta } from '@/lib/guess'
 import { WallCover } from '@/components/WallCover'
 import { progressBitsForSeason, workPercent, workProgress } from '@/lib/runstate'
 import { planBangumiRetry, recoverBangumiRetry, searchFallback, rankByRelevance } from '@/lib/query'
-import { parseSearchEdition, scopeRelation, searchEditionGrade, searchItemScope, searchScope } from '@/lib/searchScope'
+import { parseSearchEdition, releaseYear, scopeRelation, searchEditionGrade, searchItemScope, searchScope } from '@/lib/searchScope'
 import {
   SORT_LABEL,
   SORT_ORDER,
@@ -207,18 +208,19 @@ export default function App() {
   // 跳到事实或日程只挂起当前会话，不复制问答、私链或进度进路由。
   type Visit = { screen: Screen }
   const areaHistory = useRef<Visit[]>([])
+  const [libraryDetail, setLibraryDetail] = useState<{ back: () => void }>()
   const [trailEditor, setTrailEditor] = useState<{ back: () => void }>()
   const [assistantTrip, setAssistantTrip] = useState<{
     kind: 'records' | 'anime'; destination: 'weekly' | 'detail'; origin: Screen; originPath: LocalKey[]; ticket?: Visit
   }>()
   const recordsVisible = !!askingRecords && assistantTrip?.kind !== 'records'
-  const [shelfQuery, setShelfQuery] = useState('')
+  const [shelfEntry, setShelfEntry] = useState({ query: '', manual: false })
   const [visited, markVisited] = useState<Set<Screen>>(new Set())
   const path = useRef<LocalKey[]>([])
   const areaDetails = useRef(new Map<string, LocalKey[]>())
   const [returnToGraph, pauseGraph] = useState<LocalKey>()
   const graphPath = useRef<LocalKey[]>([])
-  const [discoverFrom, setDiscoverFrom] = useState<{ category: Category; query: string }>()
+  const [discoverFrom, setDiscoverFrom] = useState<{ category: Category; query: string; request: number }>()
   const [returnGraphPage, setReturnGraphPage] = useState<Screen>()
   const [graphHidden, hideGraph] = useState(false)
   const weekly = entryView === 'weekly'
@@ -272,8 +274,10 @@ export default function App() {
   const flipTab = useRef<TabKey | null>(null)
   const [homeQuery, setHomeQuery] = useState('')
   const q = quick ? quickQuery : homeQuery
-  const setQ = quick ? setQuickQuery : setHomeQuery
-  const [toast, setToast] = useState<(ToastState & { completion?: ProgressCompletion }) | null>(null)
+  const ime = useSearchComposition()
+  const [quickSubmitted, submitQuick] = useState('')
+  const setQ = quick ? (word: string) => { submitQuick(''); setQuickQuery(word) } : setHomeQuery
+  const [toast, setToast] = useState<ToastState | null>(null)
   /** 全库里「没有季度的作品」那一栏的二次确认 */
   const [confirmEmptyId, setConfirmEmptyId] = useState<string | null>(null)
   /**
@@ -390,7 +394,7 @@ export default function App() {
   function changeMediaLab(enabled: boolean) {
     setLabMode(enabled ? 'enabled' : 'hidden')
     if (!enabled) {
-      setShelfOpen(false); setShelfQuery(''); graphAt(undefined); pauseGraph(undefined); editPlan(undefined); askRecords(undefined)
+      setShelfOpen(false); setShelfEntry({ query: '', manual: false }); graphAt(undefined); pauseGraph(undefined); editPlan(undefined); askRecords(undefined)
       setAssistantTrip(undefined)
       setHomeCategory('anime'); setDiscoverQuery(''); setDiscoverCategory('all')
       writePref('anime-log:r7:home', 'anime')
@@ -544,8 +548,9 @@ export default function App() {
   /** 读库失败时不能装作「没有数据」，见 useLive.ts */
   const dbError = useLiveError()
 
-  const searchWarning = queryIssue(q)
-  const externalQuery = quick && !pickReturn && !searchWarning ? q : ''
+  const searchWarning = quick ? publicQueryIssue('anime', q) : queryIssue(q)
+  const quickCriteria = useMemo(() => mediaQuery('movie', q), [q])
+  const externalQuery = quick && quickSubmitted === q && !pickReturn && !searchWarning ? quickCriteria.title : ''
   const { items: remote, loading: remoteLoading, error: remoteError, usedQuery: remoteUsed, cooldown: biliCooldown, retry: retryBili } = useBiliSearch(externalQuery)
   const { items: bgmItems, loading: bgmTrying, error: bgmError, usedQuery: bgmUsed, cooldown: bgmCooldown, retry: retryBgm } = useBiliSearch(externalQuery, 'bgm')
   const { items: iqItems, loading: iqTrying, error: iqError, usedQuery: iqUsed, cooldown: iqCooldown, retry: retryIq } = useBiliSearch(externalQuery, 'iqiyi')
@@ -563,12 +568,12 @@ export default function App() {
 
   const bgmRetry = useMemo(() => {
     if (!externalQuery || remoteLoading || bgmTrying || iqTrying || qqTrying || bgmCooldown) return
-    const retry = planBangumiRetry(q, { items: bgmItems, usedQuery: bgmUsed, error: bgmError }, [
+    const retry = planBangumiRetry(externalQuery, { items: bgmItems, usedQuery: bgmUsed, error: bgmError }, [
       { items: remote, usedQuery: remoteUsed, error: remoteError },
       { items: qqItems, usedQuery: qqUsed, error: qqError },
       { items: iqItems, usedQuery: iqUsed, error: iqError },
     ])
-    if (retry) return { keyword: q, retry }
+    if (retry) return { keyword: externalQuery, retry }
   }, [externalQuery, q, remoteLoading, bgmTrying, iqTrying, qqTrying, bgmCooldown,
     remote, remoteUsed, remoteError, qqItems, qqUsed, qqError, iqItems, iqUsed, iqError, bgmItems, bgmUsed, bgmError])
   const [bgmRetryResult, setBgmRetryResult] = useState<{ plan: typeof bgmRetry; item: BiliItem }>()
@@ -585,7 +590,8 @@ export default function App() {
   const rankedRemote = useMemo(() => rankByRelevance(dedupeRemote([
     ...remote, ...qqItems, ...(iqDetails?.items === iqItems ? iqDetails.enriched : iqItems),
     ...(recoveredBgmItem ? [recoveredBgmItem, ...bgmItems.filter(item => itemKey(item) !== itemKey(recoveredBgmItem))] : bgmItems),
-  ]), q), [remote, qqItems, iqItems, iqDetails, bgmItems, recoveredBgmItem, q])
+  ]).filter(item => quickCriteria.matches({ year: releaseYear(item) })), externalQuery),
+  [remote, qqItems, iqItems, iqDetails, bgmItems, recoveredBgmItem, quickCriteria, externalQuery])
 
   const editionCheck = useMemo(() => {
     const edition = parseSearchEdition(q)
@@ -1062,7 +1068,7 @@ export default function App() {
     const timer = window.setTimeout(async () => {
       doneTimers.current.delete(result.logId)
       try {
-        const completion = await completeProgress(result.logId, receipt?.id)
+        const completion = await completeProgress(result.logId, receipt?.id, result.continuation)
         if (completion) onComplete?.(completion)
       } catch {
         setToast({ message: '进度已记录，自动转为看完失败', logId: receipt ? null : result.logId })
@@ -1097,11 +1103,15 @@ export default function App() {
     freezeTimer.current = window.setTimeout(() => setFrozenIds(null), 2500)
 
     const target = row.multi ? row.work.title + ' · ' + displayLabel(row.season) : row.work.title
-    setToast({ target, message: `已记为第 ${result.to} 集`, logId: result.logId })
+    // 末集结算延迟 3 秒，回执需等到结算结果返回，避免与自动关闭同时触发。
+    setToast({ target, message: `已记为第 ${result.to} 集`, logId: result.logId, ttl: result.atEnd ? 8000 : undefined })
     scheduleProgressCompletion(result, completion => {
       const { next, workId, label, logId } = completion
       setToast(current => current?.logId !== logId ? current : {
-        message: next ? next.startedVersion !== null
+        ...(next?.manual && { target: row.work.title, ttl: 15000 }),
+        message: completion.continuationChanged ? '已看完本季，接续条件已变化，请到详情核对'
+          : next?.manual ? '「' + label + '」已看完'
+          : next ? next.startedVersion !== null
           ? `「${label}」看完 · 「${next.label}」已转到在追`
           : `「${label}」看完了 · 还有「${next.label}」` : '已移到「看完」',
         logId, completion, action: next && { label: '去记', run: () => openWork(workId, next.id) },
@@ -1118,18 +1128,19 @@ export default function App() {
   }, [toast])
 
   const handleCreate = useCallback(async (requestedTitle?: string) => {
-    const title = (requestedTitle ?? q).trim()
-    if (!title) return
-    const issue = queryIssue(title)
+    const raw = (requestedTitle ?? q).trim()
+    if (!raw) return
+    const issue = publicQueryIssue('anime', raw)
     if (issue) { setToast({ message: issue, logId: null }); return }
-    remember(title)
+    const { title, year } = mediaQuery('movie', raw)
+    remember(raw)
 
     const key = seriesKey(title) || title
     const g = guessMeta(title)
     // Native quick-add and the assistant use the same in-transaction duplicate check.
     const result = await db.transaction('rw', db.works, db.seasons, async () => {
       const existing = await db.works.filter(work => !work.deletedAt && (seriesKey(work.title) || work.title) === key).first()
-      if (!existing) return { kind: 'new' as const, ...(await createWork({ title, type: g.type, totalEps: g.totalEps, status: 'wish' })) }
+      if (!existing) return { kind: 'new' as const, ...(await createWork({ title, yearSeason: year || null, type: g.type, totalEps: g.totalEps, status: 'wish', skipAutoLookup: true })) }
       if (isStandaloneItem({ title })) {
         const extra = await addManualExtra(existing.id, existing.title, title, g.totalEps)
         if (extra) return { kind: 'extra' as const, work: existing, season: extra }
@@ -1146,23 +1157,7 @@ export default function App() {
     setQ('')
     setToast({ message: `已加入「想看」· ${title}`, logId: null })
 
-    /*
-     * 手动添加的条目没有封面，列表里只剩一个首字色块。
-     * B 站没版权的番（比如「我的英雄学院」）在这里根本搜不到，但 Bangumi 往往有，
-     * 后台补一张；补不上就算了，不能因为配图失败打断添加。
-     */
-    void (async () => {
-      try {
-        const out = await searchFallback('/api/bgm/search', title)
-        const key = seriesKey(title) || title
-        const hit = out.items.find(
-          (i) => i.cover && (seriesKey(i.title) || i.title) === key
-        )
-        if (hit?.cover) await db.works.update(work.id, { coverUrl: hit.cover })
-      } catch {
-        /* 配图失败不影响添加 */
-      }
-    })()
+    // 手录与发现页一致。由用户主动找资料时再发送标题，后台补图也遵守 skipAutoLookup。
   }, [q, openWork])
 
   const library = useMemo(() => libraryIndex(works ?? [], seasons ?? []), [works, seasons])
@@ -1264,13 +1259,13 @@ export default function App() {
   const collecting = useRef(false)
   const [collectBusy, setCollectBusy] = useState(false)
   const [collectError, setCollectError] = useState<string | null>(null)
-  const [collectionPreview, setCollectionPreview] = useState<{ items: BiliItem[]; initialKey: string; series: boolean; compare?: boolean; workflow?: { mode: 'compare' | 'link' | 'switch'; row: SeasonRow } } | null>(null)
-  const confirmCollection = async (items: BiliItem[], action?: 'link' | 'unlink' | 'separate' | 'switch', target?: string) => {
+  const [collectionPreview, setCollectionPreview] = useState<{ items: BiliItem[]; initialKey: string; series: boolean; compare?: boolean; onCreated?: (id: string) => void; workflow?: { mode: 'compare' | 'link' | 'switch'; row: SeasonRow } } | null>(null)
+  const confirmCollection = async (items: BiliItem[], action?: 'link' | 'unlink' | 'separate' | 'switch', target?: string, watchedEps?: number) => {
     if (collecting.current || !collectionPreview || !items.length) return
     collecting.current = true
     setCollectBusy(true)
     setCollectError(null)
-    remember(q)
+    if (!collectionPreview.onCreated) remember(q)
     try {
       let message: string
       let addedToWish = false
@@ -1298,14 +1293,15 @@ export default function App() {
         message = count ? `已收录 ${count} 个条目` : '选中的条目已在库或已有对应季度'
       } else {
         const item = items[0]
-        const added = await collectSearchItem(item, action === 'separate')
+        const added = await collectSearchItem(item, action === 'separate', { onCreated: collectionPreview.onCreated, watchedEps })
         addedToWish = !!added
-        message = added ? `已加入「想看」· ${item.title}` : `「${item.title}」已经收录了`
+        message = !added ? `「${item.title}」已经收录了` : watchedEps ? `已收录并记进度 · ${item.title}` : `已加入「想看」· ${item.title}`
       }
       setCollectionPreview(null)
-      const firstCollection = entryView === 'home' && addedToWish && tab === 'watching' && works?.length === 0
+      if (addedToWish && collectionPreview.onCreated) return
+      const firstCollection = !watchedEps && entryView === 'home' && addedToWish && tab === 'watching' && works?.length === 0
       if (firstCollection) changeTab('wish')
-      setToast({ message, logId: null, action: addedToWish && !firstCollection && tab !== 'wish'
+      setToast({ message, logId: null, action: addedToWish && !watchedEps && !firstCollection && tab !== 'wish'
         ? { label: '去想看', run: () => { selectEntry('home'); setHomeCategory('anime'); setHomeQuery(''); changeTab('wish') } } : undefined })
     } catch (e) {
       setCollectError(`收录失败：${String(e)}`)
@@ -1785,8 +1781,19 @@ export default function App() {
       return
     }
     // 刚创建的新版本可能先于 liveQuery 到达；只接受同一 ID 的有效记录。
-    if (!key.startsWith('record:') || !mediaLab) return unavailable()
     const origin = path.current
+    if (key.startsWith('season:')) {
+      void db.transaction('r', db.works, db.seasons, async () => {
+        const season = await db.seasons.get(key.slice(7))
+        const work = season && await db.works.get(season.workId)
+        if (path.current !== origin) return
+        if (!work || work.deletedAt || !season) return unavailable()
+        path.current = nextPath(origin, key)
+        setShelfOpen(false); setOpenWorkId(work.id); setOpenSeasonId(season.id)
+      }).catch(unavailable)
+      return
+    }
+    if (!key.startsWith('record:') || !mediaLab) return unavailable()
     void db.mediaShelf.get(key.slice(7)).then(row => {
       if (path.current !== origin) return
       if (!row || removed(row)) return unavailable()
@@ -2353,12 +2360,13 @@ export default function App() {
     if (graphRoot && !graphHidden) {
       pauseGraph(graphRoot); hideGraph(true); setReturnGraphPage(entryView)
     }
-    if (!discoverFrom) setDiscoverFrom({ category: discoverCategory, query: discoverQuery })
-    setDiscoverQuery(query); setDiscoverCategory(mediaLab ? kind : 'anime')
+    if (!discoverFrom) setDiscoverFrom({ category: discoverCategory, query: discoverQuery, request: Date.now() })
+    setDiscoverQuery(queryIssue(query) ? '' : query); setDiscoverCategory(mediaLab ? kind : 'anime')
     switchArea('discover')
     restorePath([])
   }
   function quickSearch(title: string) {
+    submitQuick('')
     setQuickQuery(title); switchArea('quick'); setSuggestHidden(false)
     requestAnimationFrame(() => searchRef.current?.focus())
   }
@@ -2387,12 +2395,12 @@ export default function App() {
   function assistantCalendar(date?: string) {
     visitFromAssistant(recordsVisible ? 'records' : 'anime', undefined, date)
   }
-  function findRecord(kind: MediaKind, query = '') {
-    path.current = []; setShelfQuery(query); setShelfOpen(kind)
+  function findRecord(kind: MediaKind, query = '', manual = false) {
+    path.current = []; setShelfEntry({ query: queryIssue(query) ? '' : query, manual }); setShelfOpen(kind)
   }
-  function collectCandidate(item: BiliItem) {
+  function collectCandidate(item: BiliItem, onCreated?: (id: string) => void) {
     setCollectError(null)
-    setCollectionPreview({ items: [item], initialKey: itemKey(item), series: false })
+    setCollectionPreview({ items: [item], initialKey: itemKey(item), series: false, onCreated })
   }
   const libraryScope = useRef<LocalKey[]>([])
   const readScope = useCallback((keys: LocalKey[]) => { libraryScope.current = keys }, [])
@@ -2415,7 +2423,7 @@ export default function App() {
     showAssistant({ kind: 'list', label: '当前范围 · 番剧', ids: rows.filter(r => keys.has(`season:${r.season.id}`)).map(r => r.season.id) })
   }
   const planWork = graph.nodes.find(n => n.id === plan?.target)
-  const layerCount = [filtersOpen, plan, recordsVisible, trailEditor, pickReturn,
+  const layerCount = [filtersOpen, plan, recordsVisible, trailEditor, libraryDetail, pickReturn,
     assistantTrip && (assistantTrip.destination === 'detail' || assistantTrip.origin === 'weekly'), graphRoot && !graphHidden, assistantOpen, settingsOpen, moveStart,
     historyOpen, doctorOpen, trashOpen, seasonWorkId, editWorkId, ovWorkId, review, collectionPreview, batchMode].filter(Boolean).length
     + (openWorkId || shelfOpen ? Math.max(1, path.current.length) : 0) + Number(!!returnToGraph && !returnGraphPage)
@@ -2434,6 +2442,7 @@ export default function App() {
     if (shelfOpen) { closeDetail(); return }
     if (closeAnyOverlay()) return
     if (trailEditor) return trailEditor.back()
+    if (libraryDetail) return libraryDetail.back()
     if (pickReturn) returnFromPicking()
     else previousArea()
   })
@@ -2575,16 +2584,16 @@ export default function App() {
       data-area={entryView}>
       {entryView === 'home' && category !== 'anime' && mediaLab && !libraryReady && !dbError &&
         <p className="cl-empty" role="status">正在读取作品库…</p>}
-      {entryView === 'home' && category !== 'anime' && libraryReady && <CrossLibrary rows={rows} shelf={shelf} category={category}
-        onScope={readScope} onOpen={openTarget} onAdd={findRecord} onDiscover={discover} onBump={id => {
+      {entryView === 'home' && category !== 'anime' && libraryReady && <CrossLibrary onLayer={setLibraryDetail} rows={rows} shelf={shelf} category={category}
+        onScope={readScope} onOpen={openTarget} onAdd={(kind, query) => findRecord(kind, query, true)} onDiscover={discover} onBump={id => {
           const row = rows.find(r => r.season.id === id)
           if (row) void commit(row, 1)
           else unavailable()
         }} />}
       {entryView === 'discover' && <>
         {discoverFrom && <div className="r7-backline"><button onClick={previousArea}>← 返回原任务</button></div>}
-        <Discovery key={String(mediaLab)} rows={rows} shelf={shelf} mediaLab={mediaLab} category={category} query={discoverQuery}
-          onOpen={openTarget} onCategory={chooseCategory} onSearch={findRecord} onAnime={quickSearch} onBangumi={() => selectEntry('bangumi')} />
+        <Discovery key={String(mediaLab)} request={discoverFrom?.request} rows={rows} shelf={shelf} mediaLab={mediaLab} category={category} query={discoverQuery}
+          onOpen={openTarget} onPlan={addPlan} onCollect={collectCandidate} onCategory={chooseCategory} onSearch={findRecord} onAnime={quickSearch} onBangumi={() => selectEntry('bangumi')} />
       </>}
       {visited.has('trail') && <Activity mode={entryView === 'trail' ? 'visible' : 'hidden'}>
         <Trail onEditor={setTrailEditor} rows={rows} shelf={shelf} mediaLab={mediaLab} onOpen={openTarget} onHistory={openHistory} onAsk={askTarget} />
@@ -2658,8 +2667,13 @@ export default function App() {
             enterKeyHint="search"
             onFocus={() => { setSearchFocus(true); if (wide && !quick && mediaLab) revealSearch(true) }}
             onBlur={() => { setSearchFocus(false); if (wide && !quick) revealSearch(false) }}
+            {...ime.events}
             onKeyDown={(e) => {
-              if (!pickReturn && e.key === 'Enter' && !searchWarning) remember(q)
+              if (ime.guard(e)) return
+              if (!pickReturn && e.key === 'Enter' && !searchWarning) {
+                if (quick) submitQuick(q)
+                remember(q)
+              }
               if (e.key === 'Escape' && !quick && !pickReturn && mobileSearch && !q) {
                 revealSearch(false)
                 e.preventDefault()
@@ -2750,6 +2764,10 @@ export default function App() {
                 <button onClick={() => quickSearch(q)}>动画快速搜索</button>
               </div>}
               {searchWarning && <div role="status" className="suggest-hint">只在本机查找。{searchWarning}</div>}
+              {quick && !searchWarning && !externalQuery && <div className="r7-search-links" onMouseDown={e => e.preventDefault()}>
+                <button onClick={() => { submitQuick(q); remember(q) }}>搜公开动画资料</button>
+                <small>B 站、Bangumi、爱奇艺、腾讯视频</small>
+              </div>}
               {quick && !!externalQuery && <>{allRemote.length > 0 && (remoteLoading || bgmTrying || iqTrying || qqTrying) && (
                 <div className="suggest-hint" role="status">已显示部分结果，仍在检索…</div>
               )}
@@ -2806,7 +2824,7 @@ export default function App() {
                 return renderSearchEntry(row.entry)
               })}
               </>}
-              {!exists && !searchWarning && (!quick || (!remoteLoading && !bgmTrying && !iqTrying && !qqTrying && !allRemote.length)) && (
+              {!exists && !publicQueryIssue('anime', q) && (!quick || (!remoteLoading && !bgmTrying && !iqTrying && !qqTrying && !allRemote.length)) && (
                 <button className="suggest-add" onClick={() => void handleCreate()}>
                   ＋ 手动添加「{q.trim()}」
                 </button>
@@ -3352,14 +3370,15 @@ export default function App() {
       <Toast toast={toast} onUndo={handleUndo} onClose={() => setToast(null)} />
 
       {collectionPreview && (
-        <CollectionPreview {...collectionPreview} libraryMatch={libraryMatch} inLibrary={inLibrary} busy={collectBusy} error={collectError}
+        <CollectionPreview {...collectionPreview} requireDetail={!!collectionPreview.onCreated} libraryMatch={libraryMatch} inLibrary={inLibrary} busy={collectBusy} error={collectError}
           onClose={() => { if (!collecting.current) setCollectionPreview(null) }}
           onConfirm={confirmCollection} />
       )}
 
       {!inlineDetail && <Presence open={!!detail}>{detail}</Presence>}
       {mediaLab && shelfOpen && <MediaShelfPanel key={typeof shelfOpen === 'object' ? shelfOpen.id : shelfOpen}
-        initial={typeof shelfOpen === 'object' ? shelfOpen : null} initialQuery={shelfQuery}
+        initial={typeof shelfOpen === 'object' ? shelfOpen : null} initialQuery={typeof shelfOpen === 'string' ? shelfEntry.query : ''}
+        manual={typeof shelfOpen === 'string' && shelfEntry.manual}
         initialKind={typeof shelfOpen === 'string' ? shelfOpen : undefined} close={closeDetail}
         tools={row => <>
           <RecordTools row={row} onOpen={openTarget} onGraph={startGraph} onPlan={addPlan} onAsk={askTarget} />

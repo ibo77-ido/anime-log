@@ -15,7 +15,7 @@ import { bangumiSubjectUrl, primarySourceKey, slotOf } from '@/lib/source'
 import { readList, writeList, writePref } from '@/lib/prefs'
 import { solidChars } from '@/lib/text'
 import { BILI_TIMELINE_CACHE, BiliTimelineUnavailable, beijingDate, dateInWeek, fetchBiliTimeline, readBiliTimeline, scheduleOwners, scheduleStatus, shiftDate, weekdayOf, type ScheduleEntry } from '@/lib/updateCalendar'
-import { automaticWeekday, calendarIndex, calendarProgress, isWeekday, WEEKDAYS, WEEKDAY_NAMES } from '@/lib/weeklyCalendar'
+import { automaticWeekday, calendarIndex, calendarPosition, calendarProgress, isWeekday, WEEKDAYS, WEEKDAY_NAMES } from '@/lib/weeklyCalendar'
 import type { BiliItem, SeasonRow, Weekday } from '@/types'
 import { createScheduleView, domesticCoverage, scheduleRowName as rowName } from '@/lib/scheduleView'
 import WatchPlanner from '@/components/WatchPlanner'
@@ -274,6 +274,8 @@ export default function WeeklyCalendar({ onAsk, rows, requestedDate, requestedPa
     return dayAgenda(dayKey, entries, planWeek?.plans ?? [], targets, view)
   })
   const scheduled = week[day - 1]
+  // 日期统计的是按目标归并后的事项，不是更新集数；私人计划也不等于平台排期。
+  const agendaLabel = view === 'plans' ? '计划' : view === 'platform' ? '排期' : '日程'
   const { count: askCount, ...askScope } = calendarScope(scheduled)
   const askDay = () => {
     if (!askCount) return
@@ -345,9 +347,11 @@ export default function WeeklyCalendar({ onAsk, rows, requestedDate, requestedPa
       (season.airedEps == null && (season.status === 'watching' || (season.status === 'wish' && !!primarySourceKey(season))) &&
         seasonProgressType(row.work.type, season) !== 'movie'))
   })
-  const pending = cards.filter((card) => card.row.season.status === 'watching' && (card.pending ?? 0) > 0)
+  const watching = cards.filter(({ row }) => row.season.status === 'watching' && seasonProgressType(row.work.type, row.season) !== 'movie')
+  const pending = watching.filter(card => card.pending != null && card.pending > 0)
   const pendingCount = pending.reduce((sum, card) => sum + (card.pending ?? 0), 0)
-  const unknown = cards.filter((card) => card.row.season.status === 'watching' && card.aired === null).length
+  const unknown = watching.filter(card => card.aired === null).length
+  const detailRow = selectedEntry?.row && !selectedEntry.provisional && rows.find(row => row.season.id === selectedEntry.row?.season.id)
   const unplacedOpen = showUnscheduled ?? false
   const editingCard = cards.find(({ row }) => row.season.id === editing)
   const providerStatus = { bili: biliStatus, bgm: calendarStatus, iqiyi: domestic.iqiyi.status, tencent: domestic.tencent.status, youku: domestic.youku.status }
@@ -457,11 +461,11 @@ export default function WeeklyCalendar({ onAsk, rows, requestedDate, requestedPa
         </div>}
         {index === 0 && planned && target && onPlan && <button type="button" className="r7-week-edit"
           aria-label={`管理计划：${title}`} onClick={() => onPlan(target, date)}>管理日程</button>}
-        {index === 0 && row && progress?.aired != null && progress.aired > 0 && <div className="weekly-progress">
+        {index === 0 && row && progress && (progress.aired && seasonProgressType(row.work.type, row.season) !== 'movie' ? <div className="weekly-progress">
           <span>已看 {row.season.watchedEps} · 已播 {progress.aired}</span>
           <div aria-hidden="true"><i style={{ width: `${Math.min(100, row.season.watchedEps / progress.aired * 100)}%` }} /></div>
-          {progress.pending != null && progress.pending > 0 && <span className="weekly-remaining">待看 {progress.pending} 集</span>}
-        </div>}
+          <span className="weekly-remaining">待看 {progress.pending} 集</span>
+        </div> : <small className="r7-week-position">{calendarPosition(row)}</small>)}
       </div>
       {canRecord ? advanceButton(row) : <button type="button" className="weekly-row-action" disabled={isRecording} onClick={() => openEntry(entry)} aria-label={`${entry.title}：详情`}>详情</button>}
     </div>
@@ -496,7 +500,7 @@ export default function WeeklyCalendar({ onAsk, rows, requestedDate, requestedPa
               <span className="r7-week-tag">计划</span><span>{record ? mediaLabels[record.kind] : '动画'}</span>
               {record && (record.edition || record.author || record.year) && <span>{[record.edition, record.author, record.year].filter(Boolean).join(' · ')}</span>}
             </div>
-            <small>{record ? positionLabel(record.position) : row && `已看 ${row.season.watchedEps} 集`}</small>
+            <small>{record ? positionLabel(record.position) : row && calendarPosition(row)}</small>
           </div>
           {row && item.planned && date <= dateToday && row.season.status === 'watching' && calendarProgress(row).canAdvance && advanceButton(row)}
           {onPlan && <button type="button" className="weekly-row-action" aria-label={`管理计划：${title}`}
@@ -538,7 +542,8 @@ export default function WeeklyCalendar({ onAsk, rows, requestedDate, requestedPa
     else setShowUnscheduled(true)
   }
 
-  const pendingTitle = unknown > 0 ? '已知待看' : '待看'
+  const pendingTitle = unknown && !pendingCount ? '待看 · 待核实'
+    : <>{unknown ? '已知待看' : '待看'} <strong>{pendingCount}</strong> 集</>
   const renderPendingList = () => pending.length ? (
     <ul className="weekly-ahead-list">{pending.map((card) => {
       const id = card.row.season.id
@@ -561,13 +566,13 @@ export default function WeeklyCalendar({ onAsk, rows, requestedDate, requestedPa
         <button type="button" className="r7-week-disclosure r7-week-choose" aria-controls="r7-recommendations" aria-expanded={picksOpen}
           onClick={() => showPicks(!picksOpen)}><Dices size={16} aria-hidden="true"/>帮我选<ChevronDown size={13} aria-hidden="true"/></button>
         <button type="button" className="weekly-pending" onClick={() => aheadDialog.current?.showModal()}>
-          <ListVideo size={16} aria-hidden="true" />{pendingTitle} <strong>{pendingCount}</strong> 集 <ChevronRight size={15} aria-hidden="true" />
+          <ListVideo size={16} aria-hidden="true" />{pendingTitle}<ChevronRight size={15} aria-hidden="true" />
         </button>
       </header>
       <WatchPlanner key={todayAt} requestedPanel={requestedPanel?.page !== 'picker' ? requestedPanel : undefined} loading={loading} onPanelHandled={onPanelHandled} todayAt={todayAt} month={dateToday.slice(0, 7)} rows={rows} days={days} fetchedAt={calendarFetchedAt}
         calendarStatus={calendarStatus} confirmedToday={confirmed} scheduledToday={personalToday}
         onOpen={onOpen} onCollect={onCollect} onNotice={onNotice} />
-      <div className="weekly-days" role="group" aria-label="一周排期">
+      <div className="weekly-days" role="group" aria-label={'一周' + agendaLabel}>
         {WEEKDAYS.map((weekday) => {
           const count = week[weekday - 1].length
           const label = WEEKDAY_NAMES[weekday - 1]
@@ -575,7 +580,7 @@ export default function WeeklyCalendar({ onAsk, rows, requestedDate, requestedPa
           const isToday = thisWeek && weekday === today
           return <button type="button" key={weekday} className="weekly-day" aria-pressed={weekday === day}
             aria-current={isToday ? 'date' : undefined}
-            aria-label={`周${label}${isToday ? '，今天' : ''}，${display}，${count} 条排期`} onClick={() => selectDay(weekday)}>
+            aria-label={`周${label}${isToday ? '，今天' : ''}，${display}，${count} 条${agendaLabel}`} onClick={() => selectDay(weekday)}>
             <span className="weekly-day-name">{isToday ? '今天' : `周${label}`}</span>
             <span className="weekly-day-date">{weekDate(weekday).getUTCDate()}</span>
             <span className="weekly-day-count" aria-hidden="true">
@@ -618,7 +623,7 @@ export default function WeeklyCalendar({ onAsk, rows, requestedDate, requestedPa
       </div>
       <section className="weekly-section weekly-agenda" aria-labelledby="weekly-selected">
         <div className="weekly-section-head">
-          <h2 id="weekly-selected" aria-live="polite">{date === dateToday ? '今天排期' : `${date.slice(0, 4) === dateToday.slice(0, 4) ? '' : date.slice(0, 4) + '年'}${rangeDate.format(weekDate(day))} · 周${WEEKDAY_NAMES[day - 1]}排期`}</h2>
+          <h2 id="weekly-selected" aria-live="polite">{date === dateToday ? '今天' : `${date.slice(0, 4) === dateToday.slice(0, 4) ? '' : date.slice(0, 4) + '年'}${rangeDate.format(weekDate(day))} · 周${WEEKDAY_NAMES[day - 1]}`}{agendaLabel}</h2>
           <span>{hasTime ? '北京时间' : `${scheduled.length} 条`}</span>
           {showPlans && date === dateToday && dated.some(item => item.entries.some(entry => scheduleStatus(entry, date, now) === '已更新')) && <h3 className="weekly-confirmed">含今天已确认更新</h3>}
           {date !== dateToday && <button type="button" className="weekly-text-button weekly-return" onClick={() => selectDate(dateToday)}>回今天</button>}
@@ -650,7 +655,7 @@ export default function WeeklyCalendar({ onAsk, rows, requestedDate, requestedPa
           </span>
           {retrySources}
           {showBili && source === 'bili' && biliEmpty ? biliLink : !loading && otherDay && (
-            <button type="button" className="weekly-text-button" onClick={() => selectDay(otherDay)}>查看周{weekdayLabel(otherDay)}排期</button>
+            <button type="button" className="weekly-text-button" onClick={() => selectDay(otherDay)}>查看周{weekdayLabel(otherDay)}{agendaLabel}</button>
           )}
         </div>}
         {showPlans && !scheduled.length && !otherDay && planWeek && (planWeek.before || planWeek.after) && (
@@ -705,6 +710,7 @@ export default function WeeklyCalendar({ onAsk, rows, requestedDate, requestedPa
         <div className="weekly-dialog-body">
           <header className="weekly-dialog-head"><h2 id="weekly-entry-title">{selectedEntry?.row ? rowName(selectedEntry.row) : selectedEntry?.title}</h2><button type="button" className="weekly-icon" aria-label="关闭排期详情" onClick={() => entryDialog.current?.close()}><X size={19} aria-hidden="true" /></button></header>
           {selectedEntry && <>
+            {detailRow && <p>{calendarPosition(detailRow)}</p>}
             {selectedEntry.undated
               ? <p>{selectedEntry.notice ? '正片停更' : selectedEntry.row && missingReason(selectedEntry.row)}</p>
               : <p>{scheduleStatus(selectedEntry, selectedDate ?? date, now)}</p>}
@@ -764,7 +770,7 @@ export default function WeeklyCalendar({ onAsk, rows, requestedDate, requestedPa
       <dialog className="weekly-dialog weekly-drawer" aria-labelledby="weekly-ahead-title" ref={aheadDialog} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close() }}>
         <div className="weekly-dialog-body">
           <header className="weekly-dialog-head">
-            <h2 id="weekly-ahead-title">{pendingTitle} <strong>{pendingCount}</strong> 集</h2>
+            <h2 id="weekly-ahead-title">{pendingTitle}</h2>
             <button type="button" className="weekly-icon" aria-label="关闭待看列表" onClick={() => aheadDialog.current?.close()}><X size={19} aria-hidden="true" /></button>
           </header>
           <p>含上周及更早漏看的集数{unknown > 0 && `。另有 ${unknown} 季的已播集数待核对。`}</p>

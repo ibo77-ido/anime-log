@@ -6,7 +6,9 @@ import type { useDiscoverySearch } from '@/lib/discoverySession'
 
 type State = ReturnType<typeof useDiscoverySearch>
 const available = (kind: Kind): MediaSource[] => kind === 'anime' ? ['bgm'] : availableSources(kind)
-export function DiscoverySources({ active, plan, toggle }: Pick<State, 'active' | 'plan' | 'toggle'>) {
+export function DiscoverySources({ active, plan, toggle, trial, changeTrial }: Pick<State, 'active' | 'plan' | 'toggle'> & {
+  trial: boolean; changeTrial: (value: boolean) => void
+}) {
   const names = [...new Set(plan.map(lookupName))]
   return <details className="dc-options">
     <summary>选择来源 · {names.slice(0, 2).join('、') || '未选择'}{names.length > 2 && ' 等 ' + names.length + ' 个'}</summary>
@@ -19,6 +21,11 @@ export function DiscoverySources({ active, plan, toggle }: Pick<State, 'active' 
           {task ? lookupName(task) : sourceNames[source]}</label>
       })}
     </fieldset>)}
+    {active.includes('novel') && <fieldset>
+      <legend>本机目录</legend>
+      <label><input type="checkbox" checked={trial} onChange={e => changeTrial(e.target.checked)}/>试用本机小说快捷收藏</label>
+      <p>选小说并输入完整题名。只支持可回读、作者和年份齐全、版次明确且无同名冲突的本机条目，可随时关闭。</p>
+    </fieldset>}
     {plan.some(t => t.mirror) && <p>镜像线路使用 bgmapi.anibt.net，不同时查询官方。</p>}
     {plan.some(t => t.source.startsWith('weread')) && <p>微信读书需要本机个人授权，书目不代表已确认媒介。</p>}
   </details>

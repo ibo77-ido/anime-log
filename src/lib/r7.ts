@@ -1,6 +1,6 @@
 import type { MediaKind } from '../../shared/media-discovery.mjs'
 import type { Position, ShelfRecord } from './mediaShelf'
-import type { SeasonRow } from '@/types'
+import type { BiliItem, SeasonRow } from '@/types'
 
 export type Area = 'home' | 'discover' | 'weekly' | 'trail'
 export type Category = 'all' | 'anime' | 'screen' | 'novel' | 'manga'
@@ -31,13 +31,15 @@ export interface GraphProps extends Network {
 export interface LibraryProps {
   onScope?: (keys: LocalKey[]) => void
   rows: SeasonRow[]; shelf: ShelfRecord[]; category: Category; onOpen: (id: LocalKey) => void
-  onDiscover: (query: string, category: Category) => void; onAdd: (kind: MediaKind) => void
+  onDiscover: (query: string, category: Category) => void; onAdd: (kind: MediaKind, query: string) => void
   onBump: (seasonId: string) => void
 }
 export interface RecordToolsProps { row: ShelfRecord; onOpen: (id: LocalKey) => void; onGraph: (id: LocalKey) => void; onPlan: (id: LocalKey) => void; onAsk: (id: LocalKey) => void }
 export interface DiscoveryProps {
+  request?: number
   category: Category; query: string; rows: SeasonRow[]; shelf: ShelfRecord[]; mediaLab: boolean
   onOpen: (id: LocalKey) => void; onBangumi: () => void; onAnime: (query: string) => void
+  onPlan: (id: LocalKey) => void; onCollect: (item: BiliItem, onCreated: (id: string) => void) => void
   onSearch: (kind: MediaKind, query: string) => void; onCategory: (category: Category) => void
 }
 export interface RecordEvent {

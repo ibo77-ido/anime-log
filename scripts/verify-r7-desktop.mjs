@@ -388,7 +388,8 @@ async function workflows(launcher, port, proxyPort) {
     await button(p.locator('.cl-toolbar'), '手动添加').click()
     const box = shelf(p)
     await modal(box)
-    await button(box, '手动添加').click()
+    await field(box, '作品名').waitFor()
+    assert.equal(await button(box, '手动添加').count(), 0, '手动添加应直达编辑器')
     await field(box, '作品名').fill(title)
     await field(box, '作者 / 笔名').fill('验证作者')
     await field(box, progress).fill(number)
@@ -415,6 +416,9 @@ async function workflows(launcher, port, proxyPort) {
     const g = dialog(p, '作品关系网')
     await modal(g)
     await g.locator('h1').filter({ hasText: novel }).waitFor()
+    // R8 默认先读清单；明确进入全景后继续原键盘、方向、证据与箭头断言。
+    await enter(p, button(g, '关系全景'))
+    await g.locator('.wn-card[data-focus=true]').filter({ hasText: novel }).waitFor()
     assert.equal(await g.getByRole('switch', { name: '防剧透' }).getAttribute('aria-checked'), 'true')
     return g
   }
@@ -498,7 +502,8 @@ async function workflows(launcher, port, proxyPort) {
     await enter(p, button(g, '查两部的关系'))
     const direction = g.locator('.wn-step .wn-direction')
     await direction.waitFor()
-    assert.deepEqual(await direction.locator(':scope > *').allTextContents(), [novel, '改编版本', manga])
+    assert.deepEqual(await direction.locator('.wn-end-title, :scope > strong').allTextContents(), [novel, '改编版本', manga])
+    assert.deepEqual(await direction.locator('.wn-end-edition').allTextContents(), ['验证作者', '验证作者'])
     await g.locator('.wn-step').filter({ hasText: evidence }).waitFor()
     const line = g.locator('.wn-lines g[data-active=true] .wn-stroke')
     assert(await line.evaluate(path => {
@@ -509,6 +514,8 @@ async function workflows(launcher, port, proxyPort) {
     await shot('03-relation')
     await p.keyboard.press('Escape')
     await button(g, '查两部的关系').waitFor()
+    await p.keyboard.press('Escape')
+    await g.getByRole('heading', { name: /^关系清单/ }).waitFor()
     await p.keyboard.press('Escape')
     await g.waitFor({ state: 'hidden' })
     await focused(button(shelf(p), '关系网'))

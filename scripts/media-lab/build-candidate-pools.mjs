@@ -25,7 +25,7 @@ const configs = {
 const root = new URL('../../', import.meta.url)
 const file = name => new URL('logs/media-lab/' + name, root)
 const read = async path => JSON.parse(await readFile(path, 'utf8'))
-const headers = { 'User-Agent': 'ibo77-ido/anime-log/0.4.0-rc.1 (https://github.com/ibo77-ido/anime-log)', Accept:'application/sparql-results+json' }
+const headers = { 'User-Agent': 'ibo77-ido/anime-log/0.4.0-rc.2 (https://github.com/ibo77-ido/anime-log)', Accept:'application/sparql-results+json' }
 export async function collect(name) {
   const [, , clause, date] = configs[name]
   await mkdir(file(''),{recursive:true})

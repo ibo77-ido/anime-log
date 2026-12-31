@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { previewSearchItem } from '@/lib/enrich'
 import { summarizeEpisodes } from '@/lib/episodeSummary'
 import { readSeasonNo } from '@/lib/guess'
+import { finishTarget } from '@/lib/runstate'
 import { airedOfItem } from '@/lib/series'
 import { sourceItemKey, sourceName, sourceOf, tencentCidOf, youkuDetailPath } from '@/lib/source'
 import { canSwitchVerifiedSource, matchLabel, type LibraryMatch } from '@/lib/libraryIdentity'
@@ -13,6 +14,7 @@ interface Props {
   items: BiliItem[]
   series: boolean
   compare?: boolean
+  requireDetail?: boolean
   workflow?: { mode: 'compare' | 'link' | 'switch'; row: SeasonRow }
   initialKey: string
   inLibrary: (item: BiliItem) => boolean
@@ -20,7 +22,7 @@ interface Props {
   busy: boolean
   error: string | null
   onClose: () => void
-  onConfirm: (items: BiliItem[], action?: 'link' | 'unlink' | 'separate' | 'switch', target?: string) => void
+  onConfirm: (items: BiliItem[], action?: 'link' | 'unlink' | 'separate' | 'switch', target?: string, watchedEps?: number) => void
 }
 
 function episodeLabel(ep: EpisodeMeta): string {
@@ -52,7 +54,8 @@ function CandidateDetails({ item, loading }: { item: BiliItem; loading: boolean 
   )
 }
 
-export default function CollectionPreview({ items, series, compare, workflow, initialKey, inLibrary, libraryMatch, busy, error, onClose, onConfirm }: Props) {
+export default function CollectionPreview({ items, series, compare, workflow, requireDetail, initialKey, inLibrary, libraryMatch, busy, error, onClose, onConfirm }: Props) {
+  const [watched, setWatched] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
   const loaded = useRef(new Set<string>())
   const [selected, setSelected] = useState(() => new Set(series
@@ -71,14 +74,14 @@ export default function CollectionPreview({ items, series, compare, workflow, in
     for (const item of items) {
       const key = sourceItemKey(item)
       if (!selected.has(key) || item.detailsCheckedAt || loaded.current.has(key)) continue
-      void previewSearchItem(item, controller.signal).then((result) => {
+      void previewSearchItem(item, controller.signal, requireDetail).then((result) => {
         if (controller.signal.aborted) return
         loaded.current.add(key)
         setChecked((previous) => ({ ...previous, [key]: result }))
       })
     }
     return () => controller.abort()
-  }, [items, selected])
+  }, [items, selected, requireDetail])
 
   const selectedItems = items.filter(item => selected.has(sourceItemKey(item))).map(item => checked[sourceItemKey(item)] ?? item)
   const focus = !series ? selectedItems[0] : undefined
@@ -100,19 +103,25 @@ export default function CollectionPreview({ items, series, compare, workflow, in
   ).length
   const correctTarget = !hit || hit.entry.season.id === workflow?.row.season.id
   const canSwitch = workflow?.mode === 'switch' && focus && canSwitchVerifiedSource(hit, workflow.row.season.id)
-  const canConfirm = !workflow && picked.length > 0 && (!hit || hit.kind === 'possible')
+  // 发现卡直达预览时不再经过专区，必须核实原条目。仅单条无歧义收录可附带进度。
+  const needsDetail = !!requireDetail && !focus?.detailsCheckedAt
+  const maximum = focus && !series && !compare && !workflow && !hit && items.length === 1 && focus.detailsCheckedAt
+    ? finishTarget({ totalEps: focus.totalEps, airedEps: airedOfItem(focus) }, focus.type) : null
+  const watchedEps = watched && Number(watched) !== 0 ? Number(watched) : undefined
+  const invalid = !!watched && (!/^\d{1,7}$/.test(watched) || maximum == null || Number(watched) > maximum)
+  const canConfirm = !workflow && !invalid && !needsDetail && picked.length > 0 && (!hit || hit.kind === 'possible')
 
   function confirm() {
     if (!canConfirm || busy) return
     const keep = series ? items.filter((item) => inLibrary(item) || selected.has(sourceItemKey(item))) : picked
-    onConfirm(keep.map((item) => checked[sourceItemKey(item)] ?? item), hit?.kind === 'possible' ? 'separate' : undefined)
+    onConfirm(keep.map((item) => checked[sourceItemKey(item)] ?? item), hit?.kind === 'possible' ? 'separate' : undefined, undefined, watchedEps)
   }
 
   return (
     <dialog ref={dialog} className="merge-confirm collect-preview" aria-labelledby="collect-preview-title"
-      onCancel={(e) => { e.preventDefault(); onClose() }}
+      onCancel={(e) => { e.preventDefault(); if (!busy) onClose() }}
       onClick={(e) => {
-        if (e.target !== e.currentTarget) return
+        if (busy || e.target !== e.currentTarget) return
         const box = e.currentTarget.getBoundingClientRect()
         if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) onClose()
       }}>
@@ -160,11 +169,21 @@ export default function CollectionPreview({ items, series, compare, workflow, in
           )
         })}
       </div>
+      {needsDetail && !pendingCount && <p className="collect-preview-error" role="alert">未能核实原条目，请返回重试或查看条目。</p>}
+      {maximum != null && maximum > 0 && <label className="collect-progress">
+        {focus?.type === 'movie' ? <><input type="checkbox" disabled={busy} checked={watched === '1'}
+          onChange={e => setWatched(e.target.checked ? '1' : '')}/>已看完 · 记入今天的足迹</> : <>
+          已看集数<input type="text" inputMode="numeric" value={watched} placeholder="可选" disabled={busy}
+            onChange={e => setWatched(e.target.value)} aria-invalid={invalid} aria-label="已看集数"/>
+          <small>最多 {maximum} 集</small>
+        </>}
+      </label>}
+      {invalid && <p className="collect-preview-error" role="alert">{maximum == null ? '条目已变化，请重新核对。' : `请填写 0 至 ${maximum} 的整数。`}</p>}
       {hit && focus && hit.kind !== 'stored' && (
         <div className="collect-link-info">
           <span>{matchLabel(hit)} · {hit.entry.item.title} · 已看 {hit.entry.season.watchedEps}/{hit.entry.season.totalEps ?? '?'} 集</span>
           {(!workflow ? canLink || hit.kind === 'linked' : workflow.mode === 'link' && correctTarget && canLink) && (
-            <button className="data-btn" disabled={busy} onClick={() => onConfirm([focus], hit.kind === 'linked' ? 'unlink' : 'link', hit.entry.season.id)}>
+            <button className="data-btn" disabled={busy || needsDetail || invalid} onClick={() => onConfirm([focus], hit.kind === 'linked' ? 'unlink' : 'link', hit.entry.season.id)}>
               {hit.kind === 'linked' ? '解除关联' : hit.range ? '记住覆盖范围' : '确认是同一条，关联来源'}
             </button>
           )}
@@ -175,7 +194,7 @@ export default function CollectionPreview({ items, series, compare, workflow, in
       {error && <p className="collect-preview-error" role="alert">{error}</p>}
       <div className="review-foot">
         <span className="review-total">
-          {workflow ? '未修改番库' : series ? `待收录 ${picked.length} 条` : picked.length ? '加入想看' : '该条目已在库'}
+          {workflow ? '未修改番库' : series ? `待收录 ${picked.length} 条` : watchedEps && !invalid ? '记入今天的足迹' : picked.length ? '加入想看' : '该条目已在库'}
           {!workflow && pendingCount > 0 && ` · ${pendingCount} 条未核对`}
         </span>
         <div className="review-actions">
@@ -183,7 +202,7 @@ export default function CollectionPreview({ items, series, compare, workflow, in
           {workflow?.mode === 'switch' && <button className="data-btn primary" disabled={!canSwitch || busy}
             onClick={() => { if (focus && canSwitch) onConfirm([focus], 'switch', workflow.row.season.id) }}>确认切换主来源</button>}
           {!workflow && <button className="data-btn primary" onClick={confirm} disabled={!canConfirm || busy}>
-            {busy ? '正在收录…' : hit?.kind === 'possible' ? '作为不同版本收录' : pendingCount > 0 ? '直接收录' : '确认收录'}
+            {busy ? '正在收录…' : hit?.kind === 'possible' ? '作为不同版本收录' : watchedEps && !invalid ? '收藏并记进度' : pendingCount > 0 && !requireDetail ? '直接收录' : '确认收录'}
           </button>}
         </div>
       </div>

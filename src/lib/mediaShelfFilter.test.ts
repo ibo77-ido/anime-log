@@ -21,6 +21,7 @@ describe('书架本机检索', () => {
     ], false, 'recent')
     expect(ids(filterShelf(entries, '  FRANK　ｄＵｎＥ  修订 ２０２１ ', 'all', 'all'))).toEqual(['a'])
     expect(ids(filterShelf(entries, '沙丘 2021', 'all', 'all'))).toEqual(['a', 'b'])
+    expect(ids(filterShelf(entries, '《沙丘》 ２０２１ 作者：Frank', 'all', 'all'))).toEqual(['a', 'b'])
     expect(filterShelf(entries, '沙丘 2022', 'all', 'all')).toHaveLength(0)
     expect(filterShelf(entries, '   ', 'all', 'all')).toBe(entries)
   })

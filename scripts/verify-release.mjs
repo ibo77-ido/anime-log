@@ -147,6 +147,12 @@ async function quickSearch(page, action = 'click') {
   return input
 }
 
+// 快搜输入保留在本机，显式提交后沿用原来的换词、熔断、选版和取消断言。
+async function submitQuick(input, title) {
+  await input.fill(title)
+  await input.press('Enter')
+}
+
 async function weeklyPanel(page, panel, action = 'click') {
   const weekly = page.locator('.weekly-page')
   await weekly.waitFor()
@@ -1196,7 +1202,7 @@ try {
       const selectedDate = page.locator('#weekly-selected')
       await page.waitForFunction(() => document.getElementById('weekly-selected')?.textContent?.includes('18'))
       await button(page, '回今天').click()
-      assert.equal(await selectedDate.textContent(), '今天排期')
+      assert.equal(await selectedDate.textContent(), '今天日程')
       await ask('打开 12 月 18 日周历')
       await page.waitForFunction(() => document.getElementById('weekly-selected')?.textContent?.includes('18'))
       await ask('给我抽一张卡')
@@ -1944,10 +1950,10 @@ try {
     })
     try {
       await quickSearch(page)
-      await search.fill('旧番测试')
+      await submitQuick(search, '旧番测试')
       await page.locator('.cand-title').filter({ hasText: '旧番测试' }).waitFor()
       const sent = page.waitForRequest((req) => req.url().includes('/api/bili/search?') && new URL(req.url()).searchParams.get('kw') === '慢速新番')
-      await search.fill('慢速新番')
+      await submitQuick(search, '慢速新番')
       const request = await sent
       assert.equal(await page.locator('.cand-title').count(), 0)
       const aborted = page.waitForEvent('requestfailed', { predicate: (req) => req === request })
@@ -1957,7 +1963,7 @@ try {
       fail = true
       for (const q of ['故障一号', '故障二号', '故障三号']) {
         const reply = page.waitForResponse((res) => res.url().includes('/api/bili/search?') && new URL(res.url()).searchParams.get('kw') === q)
-        await search.fill(q)
+        await submitQuick(search, q)
         await reply
         await page.locator('.suggest-hint').filter({ hasText: /测试源不可用|暂时冷却/ }).first().waitFor()
       }
@@ -1983,7 +1989,7 @@ try {
     } }))
     try {
       await quickSearch(page, 'tap')
-      await search.fill(keyword)
+      await submitQuick(search, keyword)
       await candidate(titles[1]).waitFor()
       await candidate(titles[0]).tap()
       await preview.locator('.collect-option.chosen').getByText(titles[0], { exact: true }).waitFor()
@@ -2035,7 +2041,7 @@ try {
       }
     }))
     try {
-      await (await quickSearch(page)).fill(sameName)
+      await submitQuick(await quickSearch(page), sameName)
       const film = page.locator('.cand-main').filter({ hasText: '2024' })
       const series = page.locator('.cand-main').filter({ hasText: '1998' })
       await film.waitFor()
@@ -2052,7 +2058,7 @@ try {
       await page.getByText(`已加入「想看」· ${sameName}`, { exact: true }).waitFor()
       const [savedTV] = await seasons()
       assert.deepEqual([savedTV.sourceId, savedTV.totalEps, savedTV.episodes ?? []], [910002, null, []])
-      await (await quickSearch(page)).fill(sameName)
+      await submitQuick(await quickSearch(page), sameName)
       await film.tap()
       const confirm = button(preview, '确认收录')
       await preview.getByText('电影版', { exact: false }).waitFor()
@@ -2093,14 +2099,14 @@ try {
       await button(page, '导入 1 部').tap()
       await page.getByText('导入完成 · 1 部作品 / 1 条记录', { exact: true }).waitFor()
       assert.deepEqual((await seasons()).map((s) => s.sourceId).sort(), [910002, 910003, 910004])
-      await (await quickSearch(page)).fill(theatrical.title)
+      await submitQuick(await quickSearch(page), theatrical.title)
       const theatricalCard = page.locator('.cand-main').filter({ hasText: theatrical.title })
       await theatricalCard.waitFor()
       assert.equal(await theatricalCard.locator('.search-type').innerText(), '剧场版')
       await theatricalCard.tap()
       assert.equal(await preview.locator('.collect-option.chosen .search-type').innerText(), '剧场版')
       await button(preview, '取消').tap()
-      await (await quickSearch(page)).fill(comic.title)
+      await submitQuick(await quickSearch(page), comic.title)
       const comicCard = page.locator('.cand-main').filter({ hasText: comic.title })
       assert.equal(await comicCard.locator('.search-type').innerText(), '漫剧')
       await comicCard.tap()
@@ -2111,7 +2117,7 @@ try {
       await chooseFilters(page, { type: '漫剧 / 动态漫画' }, 'tap')
       await listRow(page, comic.title).waitFor()
       assert.equal(await listRow(page, sameName).count(), 0)
-      await (await quickSearch(page)).fill(unknown.title)
+      await submitQuick(await quickSearch(page), unknown.title)
       const otherCard = page.locator('.cand-main').filter({ hasText: unknown.title })
       assert.equal(await otherCard.locator('.search-type').innerText(), unknown.sourceTypeLabel)
       await otherCard.tap()
@@ -2158,7 +2164,7 @@ try {
     const preview = page.locator('dialog.collect-preview')
     const compared = page.locator('.suggest button').filter({ hasText: '比较来源' })
     try {
-      await (await quickSearch(page)).fill(name)
+      await submitQuick(await quickSearch(page), name)
       await page.locator('.cand-title').getByText(name, { exact: true }).first().waitFor()
       assert.equal(await compared.count(), 0)
       await compared.nth(1).waitFor()
@@ -2182,7 +2188,7 @@ try {
       assert.equal(details, 2)
       await button(preview, '确认收录').tap()
       await page.getByText(`已加入「想看」· ${name}`, { exact: true }).waitFor()
-      await (await quickSearch(page)).fill(name)
+      await submitQuick(await quickSearch(page), name)
       const saved = compared.filter({ hasText: '已收录其中一源' })
       await saved.tap()
       await bgmOption.getByText('已在库', { exact: false }).waitFor()
@@ -2217,7 +2223,7 @@ try {
         episodes: summary ? [] : [{ no: 1, title: '石村' }, { no: 288, title: '官方分集' }] } })
     })
     try {
-      await (await quickSearch(page)).fill(name)
+      await submitQuick(await quickSearch(page), name)
       const retry = button(page, '立即重试 腾讯视频')
       await retry.waitFor()
       await page.locator('.cand-main').filter({ hasText: 'Bangumi' }).waitFor()
@@ -2233,7 +2239,7 @@ try {
       await preview.getByText('第 288 集 · 官方分集', { exact: false }).waitFor()
       await button(preview, '确认收录').click()
       await page.getByText(`已加入「想看」· ${name}`, { exact: true }).waitFor()
-      await (await quickSearch(page)).fill(name)
+      await submitQuick(await quickSearch(page), name)
       await tencent.getByText('已在库', { exact: true }).waitFor()
       assert.deepEqual(errors, [])
     } finally { await page.context().close() }
@@ -2260,7 +2266,7 @@ try {
       await page.route(/\/api\/img\?/, (route) => route.fulfill({ status: 502 }))
       await page.route('https://lain.bgm.tv/**', (route) => route.request().url() === https
         ? route.fulfill({ contentType: 'image/png', body: image }) : route.fulfill({ status: 404 }))
-      await (await quickSearch(page)).fill('封面检查')
+      await submitQuick(await quickSearch(page), '封面检查')
       const loaded = page.locator(`.cand-cover img[src="${https}"]`)
       await loaded.waitFor()
       await page.waitForFunction((src) => document.querySelector(`.cand-cover img[src="${src}"]`)?.naturalWidth > 0, https)
@@ -2327,7 +2333,7 @@ try {
       await button(page, '切换到封面墙').tap()
       await page.locator('.wall').waitFor()
       await button(page, '切换到列表').tap()
-      await (await quickSearch(page, 'tap')).fill(importTitle)
+      await submitQuick(await quickSearch(page, 'tap'), importTitle)
       await page.locator('.cand-title').filter({ hasText: importTitle }).first().waitFor()
       await button(page, '清空').tap()
       await page.locator('.cand-title').waitFor({ state: 'hidden' })

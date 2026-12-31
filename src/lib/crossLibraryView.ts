@@ -1,9 +1,12 @@
-import { defaultView, intents, progressLabels, releases, sorts, type LibraryView } from './crossLibrary'
+import { defaultView, intents, progressLabels, releases, sorts, type Intent, type LibraryView } from './crossLibrary'
+import type { StateChange } from './crossLibraryStore'
 import type { Category, LocalKey } from './r7'
 
 export interface Anchor { group: string; index: number; offset: number; top: number; focus: string }
 export interface LibrarySession {
   view: LibraryView; anchor?: Anchor; seasons: Partial<Record<LocalKey, LocalKey>>; count: number
+  // 仅保留当前页面的待确认操作，保留原行快照，以便提交时仍能拒绝过期更改。
+  draft?: { view: LibraryView; batch: StateChange[] | null; newIntent: Intent; preview?: LocalKey; searching: boolean }
 }
 export const pageSize = 48
 const sessions = new Map<Category, LibrarySession>()
@@ -28,9 +31,10 @@ export function loadLibrarySession(category: Category): LibrarySession {
     const stored = { ...JSON.parse(localStorage.getItem(key(category)) || '{}'),
       ...JSON.parse(sessionStorage.getItem(key(category)) || '{}') }
     const v = session.view
-    for (const name of ['folded', 'wall', 'everywhere', 'trash'] as const) {
+    for (const name of ['folded', 'wall', 'split', 'everywhere', 'trash'] as const) {
       if (typeof stored[name] === 'boolean') v[name] = stored[name]
     }
+    if (v.wall) v.split = false
     for (const name of ['query', 'kind', 'region'] as const) {
       if (typeof stored[name] === 'string') v[name] = stored[name].slice(0, 180)
     }

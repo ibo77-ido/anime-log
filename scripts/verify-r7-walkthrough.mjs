@@ -18,7 +18,8 @@ console.log(entry, images)
 
 // 虚拟回环源，不监听端口，不转发任何请求；禁用后台联网、连接提示与 SW。
 const origin = 'http://127.0.0.1:49152'
-const phone = process.argv.includes('--phone')
+const compact = process.argv.includes('--compact')
+const phone = compact || process.argv.includes('--phone')
 const errors = []
 const api = new Set()
 let phase = '首启'
@@ -147,6 +148,17 @@ async function walk(p) {
   assert.equal(notices.length, 2)
   notices.sort((a, b) => a.top - b.top)
   assert(notices[0].bottom <= notices[1].top && notices.every(n => n.reachable), JSON.stringify(notices))
+  const justUpdated = await card('series').evaluate(el => {
+    const bounds = el.getBoundingClientRect()
+    const above = document.querySelector('.cl-toolbar').getBoundingClientRect().bottom
+    const below = document.querySelector('.cl-content').getBoundingClientRect().bottom
+    const action = el.querySelector('.cl-quick')
+    const r = action.getBoundingClientRect()
+    const hit = [r.top + 2, r.bottom - 2].every(y => action.contains(document.elementFromPoint(r.x + r.width / 2, y)))
+    return { top: bounds.top, bottom: bounds.bottom, above, below, hit }
+  })
+  assert(justUpdated.top >= justUpdated.above && justUpdated.bottom <= justUpdated.below && justUpdated.hit,
+    '刚记录的作品在自动排序后被裁切：' + JSON.stringify(justUpdated))
   for (const [kind, unit, number] of [['manga', '话', '7'], ['novel', '章', '4']]) {
     await card(kind).locator('.cl-summary').click()
     await text(edit.locator('.ms-title'), titles[kind])
@@ -181,6 +193,7 @@ async function walk(p) {
   await button(edit, '关系网').click()
   const g = graph(p)
   await text(g.locator('h1'), titles.novel)
+  if (!phone) await button(g, '关系全景').click()
   await button(g, '添加关联').click()
   await picker(g, 'A').selectOption(keys.series)
   await picker(g, 'B').selectOption(keys.novel)
@@ -224,6 +237,12 @@ async function walk(p) {
   const saved = await snapshot(p)
   assert.deepEqual(saved.personalPlans.map(plan => [plan.target, plan.day]).sort(), Object.values(keys).map(key => [key, day]).sort())
   assert.deepEqual({ ...saved, personalPlans: [] }, linked)
+  await text(p.locator('#weekly-selected'), /日程$/)
+  assert.match(await p.locator('.weekly-day[aria-pressed=true]').getAttribute('aria-label'), /3 条日程$/)
+  await button(p.locator('.weekly-view'), '我的计划').click()
+  await text(p.locator('#weekly-selected'), /计划$/)
+  assert.match(await p.locator('.weekly-day[aria-pressed=true]').getAttribute('aria-label'), /3 条计划$/)
+  await button(p.locator('.weekly-view'), '我的追更').click()
   await shot('09-schedule')
 
   phase = '重载'
@@ -234,13 +253,68 @@ async function walk(p) {
   await shot('10-reload')
   const notice = p.locator('.cl-notice').filter({ hasText: '原作品已不在当前筛选中' })
   assert.equal(await notice.count(), 0, '四部作品都在，重载不应误报筛选结果丢失')
+
+  // 双回执互不覆盖还不够：已显示的卡片操作也要完整可点，且两次撤销必须彼此独立。
+  phase = '重载后连续快记与分别撤销'
+  if (phone) await p.setViewportSize({ width: 360, height: 780 })
+  await card('anime').locator('.cl-quick').click()
+  await text(position('anime'), '2 集')
+  await card('series').locator('.cl-quick').click()
+  await text(position('series'), '第2集')
+  const animeUndo = button(p.locator('.toast.show'), '撤销')
+  const seriesUndo = button(p.locator('.cl-notice'), '撤销')
+  await shown(animeUndo)
+  await shown(seriesUndo)
+  await settled(p)
+  const checks = await p.locator('.cl-card-actions .cl-quick').evaluateAll(nodes => nodes.map(el => {
+    const r = el.getBoundingClientRect()
+    const hit = [r.top + 2, r.top + r.height / 2, r.bottom - 2].every(y =>
+      el.contains(document.elementFromPoint(r.left + r.width / 2, y)))
+    return { name: el.getAttribute('aria-label'), y: r.top, bottom: r.bottom, hit }
+  }))
+  assert.equal(checks.length, 4)
+  assert(checks.every(item => item.hit), '快记按钮被裁切或遮挡：' + JSON.stringify(checks))
+  for (const [undo, title] of [[animeUndo, titles.anime], [seriesUndo, titles.series]]) {
+    assert(await undo.evaluate((el, name) => el.ariaDescribedByElements?.some(node => node.textContent.includes(name)), title),
+      '撤销没有关联对应作品：' + title)
+  }
+  const advanced = await snapshot(p)
+  const extraLog = advanced.logs.find(log => !saved.logs.some(old => old.id === log.id))
+  const extraEvent = advanced.recordEvents.find(event => !saved.recordEvents.some(old => old.id === event.id))
+  assert.equal(extraLog?.toEp, 2)
+  assert.equal(extraEvent?.after.number, 2)
+  await shot('11-independent-undo')
+  await animeUndo.click()
+  await text(position('anime'), progress.anime)
+  await text(position('series'), '第2集')
+  const partial = await snapshot(p)
+  assert.deepEqual(partial.logs, saved.logs)
+  assert.deepEqual(partial.mediaShelf, advanced.mediaShelf)
+  assert.deepEqual(partial.recordEvents, advanced.recordEvents)
+  assert((await snapshot(p, ['graves'])).graves.some(g => g.id === extraLog.id && g.kind === 'log'))
+  await seriesUndo.click()
+  await text(p.locator('.cl-notice'), '已撤销')
+  await checkProgress()
+  const reverted = await snapshot(p)
+  assert.deepEqual(reverted.seasons, partial.seasons)
+  assert.deepEqual(reverted.logs, saved.logs)
+  assert.equal(reverted.recordEvents.length, saved.recordEvents.length + 2)
+  assert.equal(reverted.recordEvents.filter(event => event.undoOf === extraEvent.id).length, 1)
+  assert.deepEqual(reverted.personalPlans, saved.personalPlans)
+  assert.deepEqual(reverted.relations, saved.relations)
+  await area(p, '足迹')
+  // 导航选中时，重新挂载的足迹仍可能在等待 IndexedDB 的首次投影。
+  for (const [kind, label] of Object.entries(progress)) await text(trail(kind).locator('.trail-change'), '→ ' + label)
+  assert.equal(await p.locator('.trail-item').count(), 4)
+  await shot('12-undo-trail')
   assert.deepEqual([...api].filter(call => call.includes('/search')), [], '手动收录的标题不应被用于后台检索')
 }
 
 const browser = await chromium.launch({ args: ['--disable-background-networking', '--disable-component-update',
   '--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] })
 try {
-  const context = await browser.newContext({ serviceWorkers: 'block', viewport: phone ? { width: 360, height: 640 } : { width: 1440, height: 960 },
+  const context = await browser.newContext({ serviceWorkers: 'block',
+    viewport: compact ? { width: 320, height: 568 } : phone ? { width: 360, height: 640 } : { width: 1440, height: 960 },
     locale: 'zh-CN', timezoneId: 'Asia/Shanghai', reducedMotion: 'reduce' })
   await isolate(context)
   const page = await context.newPage()

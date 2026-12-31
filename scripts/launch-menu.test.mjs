@@ -63,3 +63,19 @@ test('R7 使用专用资料与本机端口，不继承旧版、云模型或公�
   assert(args.includes('--r7-local'))
   assert.equal(path.basename(executablePath), 'electron.exe')
 })
+
+test('R8 独立窗口与旧试用版不同源，固定回环端口且不带入模型和公网配置', () => {
+  const env = { LOCALAPPDATA: path.resolve('模拟 R8 资料'), ANIME_LOG_ENABLE_DUMP: '1', ANIME_LOG_AI_URL: 'local',
+    ANIME_LOG_PUBLIC_SYNC: '1', ANIME_LOG_DESKTOP_PORT: '5273', NODE_OPTIONS: '--inspect', WEREAD_API_KEY: 'demo' }
+  const launch = desktopOptions(env, 'R8')
+  const profile = path.join(env.LOCALAPPDATA, 'Fanzhang-R8-Dev')
+  assert.equal(launch.env.ANIME_LOG_DESKTOP_TEST_PROFILE, profile)
+  assert.equal(launch.env.ANIME_LOG_DESKTOP_PORT, '15382')
+  assert.equal(launch.env.ANIME_LOG_PUBLIC_SYNC, '0')
+  assert.equal(launch.env.ANIME_LOG_AI_ENABLE_MODEL_WRITES, '0')
+  for (const name of ['NODE_OPTIONS', 'ANIME_LOG_ENABLE_DUMP', 'ANIME_LOG_AI_URL', 'WEREAD_API_KEY']) assert.equal(launch.env[name], undefined)
+  assert(launch.args.includes('--user-data-dir=' + profile))
+  assert(launch.args.includes('--r8-local'))
+  assert.notEqual(desktopOptions(env).env.ANIME_LOG_DESKTOP_TEST_PROFILE, profile)
+  assert.throws(() => desktopOptions(env, 'unknown'), /版本/)
+})

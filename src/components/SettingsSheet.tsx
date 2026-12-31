@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react'
 import { BookOpen, Database, FileInput, HardDriveDownload, Keyboard, MonitorSmartphone, SlidersHorizontal, Sparkles, X } from 'lucide-react'
 import MediaLaunchSettings from './MediaLaunchSettings'
+import { ContinuationSetting } from './SeasonContinuation'
 import MediaCatalogSettings from './MediaCatalogSettings'
 import AskAssistant from './AskAssistant'
 import AssistantSubscriptions from './AssistantSubscriptions'
@@ -183,6 +184,7 @@ export default function SettingsSheet({
             <p className="data-sub">在顶栏显示电影、电视剧、纪录片、综艺、小说和漫画入口。来源覆盖与跳转仍在验证；关闭只隐藏入口，不删除收藏或进度。</p>
             {mediaLab && <MediaCatalogSettings />}
           </section>
+          <ContinuationSetting />
           <div ref={platforms} tabIndex={-1} className="settings-platforms">
             <MediaLaunchSettings />
           </div>

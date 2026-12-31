@@ -11,7 +11,7 @@ import { MediaCandidate } from './DiscoveryCards'
 function render(patch: Partial<DiscoveryProps>) {
   return renderToStaticMarkup(<Discovery category="all" query="晴空" mediaLab rows={[]}
     shelf={[draftRecord('novel', '晴空·本机版')]} onAnime={vi.fn()} onBangumi={vi.fn()} onCategory={vi.fn()}
-    onOpen={vi.fn()} onSearch={vi.fn()} {...patch}/>)
+    onOpen={vi.fn()} onPlan={vi.fn()} onCollect={vi.fn()} onSearch={vi.fn()} {...patch}/>)
 }
 
 afterEach(() => { vi.unstubAllGlobals() })

@@ -2,7 +2,7 @@ import MediaLaunch from './MediaLaunch'
 import { animeLaunch } from '@/lib/mediaLaunch'
 import { readBiliTimeline } from '@/lib/updateCalendar'
 import AskAssistant from '@/components/AskAssistant'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { BiliItem, ResumePoint, Season, Status, Work } from '@/types'
 import { STATUS_LABEL, STATUS_ORDER, TYPE_LABEL } from '@/types'
@@ -55,6 +55,19 @@ export default function DetailSheet({
   work, season, seasons, inline, multi, seasonCount, onSelectSeason, onSetResume, connections,
   requestedSection, onClose, onStatus, onSetProgress, onSetTotalEps, onAdoptSourceTotal, onRelink, onEdit, onManageSeasons, onCheckSeason, onRefreshDetails, onDeleteSeason, onTogglePin,
 }: Props) {
+  const sheet = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (inline) return
+    const element = sheet.current
+    const opener = document.activeElement
+    element?.focus({ preventScroll: true })
+    return () => {
+      const active = document.activeElement
+      if (opener instanceof HTMLElement && opener.isConnected && (active === document.body || element?.contains(active))) {
+        opener.focus({ preventScroll: true })
+      }
+    }
+  }, [inline])
   const [confirmingDrop, setConfirmingDrop] = useState(false)
   const [confirmingDeleteSeason, setConfirmingDeleteSeason] = useState(false)
   const [coverBroken, setCoverBroken] = useState(false)
@@ -278,6 +291,8 @@ export default function DetailSheet({
     <div className={inline ? "inline-detail" : "sheet-mask"} onClick={inline ? undefined : onClose}>
       <div
         className={`sheet${expanded ? ' expanded' : ''}`}
+        ref={sheet}
+        tabIndex={inline ? undefined : -1}
         onClick={(e) => {
           e.stopPropagation()
           if (menuOpen) setMenuOpen(false)

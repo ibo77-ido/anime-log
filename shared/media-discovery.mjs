@@ -193,6 +193,44 @@ function volumeScore(names, kind, q, wanted) {
     return kind === 'novel' && part.number !== 1 ? 0 : 2
   }
 }
+// 版次以主标题、原名和明确版次字段为证。别名只能召回，不能否定这些字段。
+const editionMarks = /导演剪辑版|院线版|剧场版|重制版?|重製版?|原版|旧译本|新译本|初译本|普通版|标准版|典藏版|精装版|平装版|修订[版本]|初版|再版|增订版|珍藏版|完整版|删减版|限定版|第[一二三四五六七八九十\d]+版/gu
+function versionMarks(raw) {
+  const text = clean(raw).normalize('NFKC').toLowerCase()
+  const season = /第\s*([一二三四五六七八九十两\d]+)\s*季|(?:^|[^a-z])s(?:eason\s*)?0*(\d{1,3})(?![a-z\d])/u.exec(text)
+  const part = /(上篇|下篇|前篇|后篇|後篇|上部|下部|上半篇|下半篇|前编|后编|後編)(?=$|[\s):])/u.exec(text)?.[1]
+  const special = /番外|外传|外傳|特别篇|特別篇|总集篇|總集篇|(?:^|\s)sp(?:$|\s)/u.test(text)
+  const editions = (text.match(editionMarks) ?? []).map(m => m.replace('修订本', '修订版').replace('製', '制').replace(/^重制$/, '重制版'))
+  return { season: season && ordinalNumber(season[1] || season[2]), part: part?.replace('後', '后'), special, editions }
+}
+function conflict(hit, query, wanted, volume) {
+  const evidence = [hit.title, hit.originalTitle, hit.edition].filter(Boolean).map(versionMarks)
+  const editions = evidence.flatMap(e => e.editions)
+  if (editions.length && wanted.editions.some(m => !editions.includes(m))) return '版次不一致'
+  if (wanted.season && evidence.some(e => e.season && e.season !== wanted.season)) return '季号不一致'
+  if (wanted.part && evidence.some(e => e.part && e.part !== wanted.part)) return '分篇不一致'
+  if (!wanted.special && (wanted.season || /正篇|正传|本篇/u.test(query)) && evidence.some(e => e.special)) return '番外不能代替正篇'
+  if (wanted.special && !evidence.some(e => e.special) && evidence.some(e => e.season)) return '正季不能代替番外'
+  if (volume && [hit.title, hit.originalTitle, hit.edition].some(name => {
+    const part = bookVolume(name)
+    return part && (part.number !== volume.number || (part.base === volume.base && part.subtitle && volume.subtitle && part.subtitle !== volume.subtitle))
+  })) return '卷号或副题不一致'
+  return ''
+}
+export function hasEditionEvidence(hit) {
+  const explicit = clean(hit.edition)
+  if (explicit && (!key(explicit) || /^(?:默认版?|普通|未知|未注明|不详|待定|待核对|无|未填[写]?|暂无|unknown|n\/?a)$/iu.test(explicit))) return false
+  const marks = new Set([hit.title, hit.originalTitle, explicit].flatMap(name => versionMarks(name).editions))
+  // 译本和装帧可以并存，但互斥的两版不能因为其中一个词吻合就放行。
+  for (const group of [['典藏版', '普通版', '标准版'], ['新译本', '旧译本', '初译本'], ['精装版', '平装版'], ['初版', '再版'], ['原版', '重制版'], ['完整版', '删减版']]) {
+    if (group.filter(m => marks.has(m)).length > 1) return false
+  }
+  return !!explicit || versionMarks(hit.title).editions.length > 0
+}
+export function mediaVersionConflict(hit, query) {
+  return conflict(hit, query, versionMarks(query), bookVolume(query))
+}
+
 // 两个维基入口用同一 QID 作为资料身份，不重复挤占首屏。
 export function mediaRef(hit) { return [hit.source === 'wikipedia' ? 'wikidata' : hit.source === 'wereadNovel' ? 'weread' : hit.source, hit.sourceType, hit.sourceId].join(':') }
 export function rankMedia(hits, kind, query) {
@@ -200,6 +238,7 @@ export function rankMedia(hits, kind, query) {
   if (!q || !mediaKinds.includes(kind)) return []
   const reading = kind === 'novel' || kind === 'manga'
   const wanted = reading && bookVolume(query)
+  const marks = versionMarks(query)
   const numbered = kind === 'novel' && !wanted && numberedTitle(query)
   const translated = kind === 'manga' ? mediaTerms(kind, query, true).slice(1).map(key) : []
   const scored = new Map()
@@ -207,6 +246,7 @@ export function rankMedia(hits, kind, query) {
     if (h.kind !== kind || !h.sourceId || !h.title) continue
     const title = key(h.title), candidate = seasonNumber(title)
     if (requested && candidate && requested !== candidate) continue
+    if (conflict(h, query, marks, wanted)) continue
     const names = [h.title, h.originalTitle, ...(h.aliases ?? [])]
     const book = reading && h.source === 'bgm' && h.sourceType === 'subject'
     let bookScore = book ? volumeScore(names, kind, q, wanted) : undefined

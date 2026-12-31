@@ -29,6 +29,7 @@ export default function RecordAssistant(props: Props) {
 function Session({ ids, scope, onClose, onOpen, onCalendar, onAnime }: Props & { scope: ShelfRecord[] }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const position = useRef<{ top: number; focus: HTMLElement | null }>(null)
+  const opener = useRef<HTMLElement | null>(null)
   const [busy, wait] = useState(false)
   const [selection, select] = useState(() => scope.map(row => row.id))
   const chosen = useMemo(() => new Set(selection), [selection])
@@ -42,6 +43,7 @@ function Session({ ids, scope, onClose, onOpen, onCalendar, onAnime }: Props & {
     const el = dialog.current!
     const body = el.querySelector<HTMLElement>('.ra-body')!
     const last = position.current
+    if (!last && document.activeElement instanceof HTMLElement) opener.current = document.activeElement
     el.showModal()
     if (last) {
       body.scrollTop = last.top
@@ -51,6 +53,7 @@ function Session({ ids, scope, onClose, onOpen, onCalendar, onAnime }: Props & {
       const focus = document.activeElement
       position.current = { top: body.scrollTop, focus: focus instanceof HTMLElement && el.contains(focus) ? focus : null }
       el.close()
+      if (opener.current?.isConnected) opener.current.focus({ preventScroll: true })
     }
   }, [])
   return <dialog className="ra" ref={dialog} aria-labelledby="ra-title" aria-describedby="ra-privacy"
@@ -98,6 +101,10 @@ function Questions({ rows, busy, wait, onOpen, onCalendar }: QueryProps) {
   const [limit, more] = useState(6)
   const lock = useRef(false)
   const review = useRef<HTMLDivElement>(null)
+  const trigger = useRef<'suggested' | 'manual' | null>(null)
+  const suggested = useRef<HTMLButtonElement>(null)
+  const manual = useRef<HTMLButtonElement>(null)
+  const composing = useRef(false)
   const facts = data?.rows === rows ? data.facts : undefined
   const answer = useMemo(() => facts && answerRecords(facts, question), [facts, question])
   useEffect(() => {
@@ -106,16 +113,26 @@ function Questions({ rows, busy, wait, onOpen, onCalendar }: QueryProps) {
     })
     return () => sub.unsubscribe()
   }, [rows, retry])
-  useLayoutEffect(() => { if (preview) review.current?.focus() }, [preview])
+  useLayoutEffect(() => {
+    if (preview) review.current?.focus()
+    else if (trigger.current) {
+      const previous = trigger.current === 'suggested' ? suggested.current ?? manual.current : manual.current
+      trigger.current = null
+      previous?.focus({ preventScroll: true })
+    }
+  }, [preview])
   function reset() { show(undefined); report(undefined); fail('') }
   function submit(text: string) {
     if (!facts || busy) return
     ask(text.trim()); type(''); more(6); reset()
   }
-  function prepare(items: RecordFact[], date: string) {
+  function prepare(items: RecordFact[], date: string, source: 'suggested' | 'manual') {
     if (busy) return
     reset()
-    try { choose(date); show(previewPlan(items, date)) }
+    try {
+      const next = previewPlan(items, date)
+      choose(date); trigger.current = source; show(next)
+    }
     catch { fail('请核对计划日期与选择。') }
   }
   async function save() {
@@ -135,9 +152,11 @@ function Questions({ rows, busy, wait, onOpen, onCalendar }: QueryProps) {
   const lines = answer.lines ?? []
   return <>
     <fieldset className="ra-ask" disabled={busy} aria-label="本机问答">
-      <form onSubmit={e => { e.preventDefault(); if (draft.trim()) submit(draft) }}>
+      <form onSubmit={e => { e.preventDefault(); if (!composing.current && draft.trim()) submit(draft) }}>
         <input type="text" aria-label="询问已选作品" autoComplete="off" maxLength={240} value={draft}
-          placeholder="例如：明天有什么计划？" onChange={e => { type(e.target.value); show(undefined) }}/>
+          placeholder="例如：把这版安排到周六" onChange={e => { type(e.target.value); show(undefined) }}
+          onCompositionStart={() => { composing.current = true }} onCompositionEnd={() => { composing.current = false }}
+          onKeyDown={e => { if (e.key === 'Enter' && (e.nativeEvent.isComposing || composing.current)) e.preventDefault() }}/>
         <button className="ra-primary" disabled={!draft.trim()} aria-label="提问" type="submit"><Send size={17}/></button>
       </form>
       <div className="ra-row">{['我的进度', '接着看什么', '我的意愿', '已有计划', '作品关系'].map(q =>
@@ -155,13 +174,13 @@ function Questions({ rows, busy, wait, onOpen, onCalendar }: QueryProps) {
         </details>}
       </article>)}
       {Math.max(lines.length, answer.items.length) > limit && <button type="button" onClick={() => more(limit + 12)}>显示更多</button>}
-      {answer.planDay && !preview && !saved && <button type="button" className="ra-primary" disabled={busy}
-        onClick={() => prepare(answer.items, answer.planDay!)}>预览建议 · {answer.items.length} 个版本</button>}
+      {answer.planDay && !preview && !saved && <button type="button" ref={suggested} className="ra-primary" disabled={busy}
+        onClick={() => prepare(answer.items, answer.planDay!, 'suggested')}>预览建议 · {answer.items.length} 个版本</button>}
     </section>
     <section className="ra-plan" aria-label="我的计划">
       {!preview ? <div className="ra-row"><label>计划日期 · 北京时间<input type="date" required value={day} disabled={busy}
         onChange={e => { choose(e.target.value); reset() }}/></label>
-        <button type="button" disabled={busy || !day} onClick={() => prepare(answer.planDay ? answer.items : facts.items, day)}>
+        <button type="button" ref={manual} disabled={busy || !day} onClick={() => prepare(answer.planDay ? answer.items : facts.items, day, 'manual')}>
           <CalendarPlus size={16}/>{answer.planDay ? `自选日期 · 预览建议 ${answer.items.length} 项` : `预览已选 ${rows.length} 项`}</button>
       </div> : <div ref={review} tabIndex={-1} role="group" aria-label="计划预览">
         <strong>计划预览 · {preview.day}（北京时间）</strong>

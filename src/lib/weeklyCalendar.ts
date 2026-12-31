@@ -54,10 +54,20 @@ export function hasReleaseToday(season: Season, date: Date, now = Date.now()): b
 export function calendarProgress({ season, work }: SeasonRow) {
   const movie = seasonProgressType(work.type, season) === 'movie'
   const limit = movie ? 1 : epCeiling(season)
-  const aired = season.airedEps === null ? null : Math.min(season.airedEps, limit ?? season.airedEps)
+  const aired = season.airedEps == null ? null : Math.min(season.airedEps, limit ?? season.airedEps)
   return {
     aired,
     pending: aired === null ? null : Math.max(0, aired - season.watchedEps),
     canAdvance: limit === null || season.watchedEps < limit,
   }
+}
+
+/** 公开排期只能说明有该条更新。待看始终按该季自己的已播和已看计算。 */
+export function calendarPosition(row: SeasonRow) {
+  if (seasonProgressType(row.work.type, row.season) === 'movie') {
+    return row.season.watchedEps || row.season.status === 'done' ? '正片已看完' : '正片未看'
+  }
+  const { aired, pending } = calendarProgress(row)
+  const watched = `已看 ${row.season.watchedEps} 集`
+  return aired == null ? `${watched} · 已播待核实` : `${watched} · 已播 ${aired} 集 · 待看 ${pending} 集`
 }

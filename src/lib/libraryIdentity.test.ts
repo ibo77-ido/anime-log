@@ -312,3 +312,21 @@ it.each(['', ' 第1集', ' EP02', ' 预告'])('篇名与编号后仍是占位符
   }
   expect((await commitImport([row(placeholder), row(next)])).seasons).toBe(1)
 })
+
+it('单条已核实动画携带进度：拒绝越界、非整数及未核实资料，只在成功提交后回传新季', async () => {
+  const candidate = { ...tv, airedEps: 5, detailsCheckedAt: 10 }
+  const onCreated = vi.fn()
+  await expect(collectSearchItem(tv, false, { watchedEps: 2, onCreated })).rejects.toThrow(/核对/)
+  for (const watchedEps of [1.5, 6, -1, NaN]) {
+    await expect(collectSearchItem(candidate, false, { watchedEps, onCreated })).rejects.toThrow()
+  }
+  expect(onCreated).not.toHaveBeenCalled()
+  expect(await db.works.count()).toBe(0)
+  expect(await collectSearchItem(candidate, false, { watchedEps: 5, onCreated })).toBe(true)
+  const [season] = await db.seasons.toArray()
+  expect(season).toMatchObject({ watchedEps: 5, status: 'watching' })
+  expect(onCreated).toHaveBeenCalledWith(season.id)
+  expect(await collectSearchItem(candidate, false, { watchedEps: 3, onCreated })).toBe(false)
+  expect(onCreated).toHaveBeenCalledTimes(1)
+  expect(await db.logs.toArray()).toMatchObject([{ seasonId: season.id, fromEp: 0, toEp: 5 }])
+})

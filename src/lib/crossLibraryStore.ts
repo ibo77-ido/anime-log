@@ -15,7 +15,8 @@ export async function setRecordStates(targets: StateChange[], patch: Partial<Pic
     const changes = targets.map(({ row, previous }, i) => {
       const current = existing[i], saved = rows[i]
       if (!saved || removed(saved) || saved.kind !== row.kind || saved.edition !== row.edition ||
-        saved.title !== row.title || saved.sourceRef !== row.sourceRef || saved.restoredAt !== row.restoredAt ||
+        saved.title !== row.title || saved.author !== row.author || saved.year !== row.year ||
+        saved.sourceRef !== row.sourceRef || saved.restoredAt !== row.restoredAt ||
         current?.id !== previous?.id || current?.updatedAt !== previous?.updatedAt ||
         current?.intent !== previous?.intent || current?.release !== previous?.release) {
         throw new Error('收藏或版本已变化，请重新核对后再试。')

@@ -78,6 +78,7 @@ async function matrix({ p, step, shot, width, theme, motion }) {
   })
   await step('动画详情→图谱→番外→双作品', '图与手机清单分别可用；两段来源同向、没有横溢', async () => {
     const g = await openGraph(p)
+    if (width > 760) await button(g, '关系全景').click()
     await text(g.locator('.wn-hero'), /已看 8\s*\/\s*12 集/)
     if (width === 1440 && theme === 'light') {
       const hero = g.locator('.wn-card.wn-primary[data-focus=true]')
@@ -218,7 +219,8 @@ scenario('U1-thousand', 'thousand', async ({ p, step, shot }) => {
   })
 }, 390, 'light', 'reduce')
 
-const directions = elements => elements.evaluateAll(nodes => nodes.map(n => [...n.children].map(el => el.textContent.trim())))
+const directions = elements => elements.evaluateAll(nodes => nodes.map(n => [...n.children]
+  .map(el => (el.querySelector('.wn-end-title') ?? el).textContent.trim())))
 const pathSteps = g => directions(g.locator('.wn-step .wn-direction'))
 const ledger = g => directions(g.locator('.wn-ledger .wn-direction'))
 const directOrigins = [[novel, '改编版本', opening], [novel, '改编版本', drama]]
@@ -260,7 +262,7 @@ async function unrelated(g, a, b) {
   assert.deepEqual(await pathSteps(g), [])
 }
 async function checkLedger(g, expected) {
-  await button(g, '清单').click()
+  if (!await g.getByRole('heading', { name: /^关系清单/ }).isVisible()) await button(g, '清单').click()
   const rows = await ledger(g)
   assert.deepEqual(rows.toSorted(), expected.toSorted())
   return rows
@@ -431,7 +433,7 @@ async function editRelation(g, a, b) {
   await g.getByLabel('关系类型').selectOption('adaptation')
 }
 async function inspectDoc(g, expected) {
-  await button(g, '清单').click()
+  if (!await g.getByRole('heading', { name: /^关系清单/ }).isVisible()) await button(g, '清单').click()
   const row = relation(g, doc, opening)
   await text(row, '我的关联')
   assert.deepEqual(await directions(row.locator('.wn-direction')), [expected])
@@ -626,6 +628,7 @@ scenario('G5-keyboard', 'network', async ({ p, step, shot, api }) => {
     await text(g.locator('.wn-hero h2'), opening)
     assert.equal(await shield(g).getAttribute('aria-checked'), 'true')
     const main = await masked(g)
+    tabs.push(await enter(p, button(g, '关系全景')))
     tabs.push(await enter(p, button(g, '查两部的关系')))
     await keyboardSelect(p, picker(g, 'B'), second)
     assert.equal(await picker(g, 'A').inputValue(), first)
@@ -676,6 +679,7 @@ scenario('G6-branch-pair', 'network', async ({ p, step, shot, width }) => {
   const g = await openGraph(p)
   const season = await p.locator('.hero-season').textContent()
   await step('悬停番外→查看边依据→聚焦番外→回起点', '邻居高亮、远端变暗，标签可点；番外显示自己的来源及进度，根节点不变', async () => {
+    await button(g, '关系全景').click()
     const target = graphCard(g, branch)
     await target.hover()
     assert.equal(await graphCard(g, opening).getAttribute('data-dim'), 'false')

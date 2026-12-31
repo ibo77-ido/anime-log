@@ -9,15 +9,33 @@
 }
 .r7-work-actions div:first-child button:first-child, .r7-local-links button:first-child { background: var(--accent-soft); color: var(--accent); }
 .r7-work-actions div button:hover, .r7-plan button:hover, .r7-local-links button:hover { box-shadow: inset 0 0 0 1px var(--accent); }
-.r7-plan { margin: auto; width: min(420px, 94vw); max-height: 90dvh; overflow: auto; color: var(--text); background: var(--surface); padding: 20px; border: 1px solid var(--line); border-radius: 22px; }
+.r7-plan {
+  margin: auto; width: 420px; max-width: 94vw; max-height: 90dvh; overflow: auto;
+  color: var(--text); background: var(--surface); padding: clamp(12px, 4vw, 20px);
+  border: 1px solid var(--line); border-radius: 22px; overflow-wrap: anywhere;
+}
 .r7-plan::backdrop { background: #07102380; }
 .r7-plan :is(header, footer) { justify-content: space-between; }
-.r7-plan header { margin-bottom: 16px; }
-.r7-plan h2 { font-size: 1.15rem; }
-.r7-plan strong { overflow-wrap: anywhere; }
-.r7-plan label, .r7-plan input { display: block; margin-top: 12px; }
-.r7-plan input { background: var(--surface-2); color: inherit; border-radius: 10px; padding: 10px; width: 100%; min-height: 44px; font: inherit; border: 1px solid var(--line); }
-.r7-plan :is(p, summary) { margin: 12px 0; color: var(--text-2); font-size: .9rem; line-height: 1.6; }
-.r7-plan footer { margin-top: 18px; }
-.r7-plan button.r7-save { background: var(--accent); color: var(--surface); font-weight: 650; }
+.r7-plan header { margin-bottom: 8px; }
+.r7-plan h2 { margin: 0; font-size: 1.15rem; }
+.r7-plan label { display: block; margin-top: 14px; font-size: .875rem; color: var(--text-2); }
+.r7-plan-quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 8px 0; }
+.r7-plan-quick button { flex-direction: column; gap: 2px; padding: 8px 2px; font-size: clamp(.8125rem, 4vw, .875rem); font-weight: 650; }
+.r7-plan-quick time { color: var(--text-2); font-size: .78rem; font-weight: 400; font-variant-numeric: tabular-nums; }
+.r7-plan-quick small { color: var(--accent); font-size: .75rem; }
+.r7-plan button[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.r7-plan input {
+  background: var(--surface-2); color: inherit; border-radius: 10px; padding: 8px 10px;
+  width: 100%; min-width: 0; min-height: 44px; font: inherit; border: 1px solid var(--line);
+}
+.r7-plan :is(p, summary) { margin: 8px 0; color: var(--text-2); font-size: .875rem; line-height: 1.6; }
+.r7-plan summary { cursor: pointer; min-height: 44px; padding: 11px 0; margin: 0; }
+.r7-plan-existing { display: flex; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+.r7-plan-existing button:first-child { flex: 1 1 auto; }
+.r7-plan-existing button:last-child { color: var(--accent); }
+.r7-plan footer { margin-top: 14px; }
+.r7-plan button.r7-save { background: var(--accent); color: var(--on-accent); font-weight: 650; }
+.r7-plan :is(.r7-plan-warning, [role="alert"]) { color: var(--danger); font-weight: 650; }
+.r7-plan button:disabled { cursor: default; opacity: .6; }
+.r7-plan :is(input, button, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .r7-local-links { display: flex; flex-wrap: wrap; gap: 5px; padding: 8px; }

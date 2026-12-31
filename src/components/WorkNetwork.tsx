@@ -6,7 +6,7 @@ import { bands, edgeStyle, hiddenWorks, local, opposite, readingEnds, reviseEdge
 import type { Edge, GraphProps, Lens, Network, NodeKey, WorkNode } from '@/lib/r7'
 import { Art, GraphContext, Hero, Nearby, progress, useGraph, type VisibleWork } from './WorkNetworkView'
 import { CheckSeries, Chronology, Compare, EdgePanel, EditEdge, Ledger, remove, type Pair } from './WorkNetworkTools'
-import { WorkNetworkCanvas } from './WorkNetworkCanvas'
+import { WorkNetworkCanvas, type CanvasPosition } from './WorkNetworkCanvas'
 import './workNetwork.css'
 
 const lenses = [
@@ -15,8 +15,30 @@ const lenses = [
 ] as const
 const pages = { detail: '当前作品', compare: '这两部有什么关系？', check: '核对与管理', edge: '关系依据', edit: '添加关联', lookup: '核对公开来源' }
 interface View { id: NodeKey; lens: Lens; page: keyof typeof pages; list?: boolean; edge?: string; pair?: Pair; index?: number }
+interface Position { top: number; panel: number; element?: HTMLElement; control?: string; area?: string }
+interface HistoryEntry { view: View; position?: Position }
+type WorkspaceProps = Omit<GraphProps, 'onSave'> & { onSave: (change: Edge, previous?: Edge) => Promise<void> }
 const empty: Edge[] = []
-const initial = (id: NodeKey): View => ({ id, lens: 'all', page: 'detail' })
+const initial = (id: NodeKey, small: boolean): View => ({ id, lens: 'all', page: 'detail', list: !small })
+
+function readPosition(dialog: HTMLDialogElement | null, panel: HTMLElement | null): Position | undefined {
+  if (!dialog?.open) return
+  const active = document.activeElement
+  const element = active instanceof HTMLElement && dialog.contains(active) ? active : undefined
+  const area = element?.closest('.wn-board') ? '.wn-board' : element?.closest('.wn-panel') ? '.wn-panel' : undefined
+  return { top: dialog.scrollTop, panel: panel?.scrollTop ?? 0, element, control: element?.dataset.wnFocus, area }
+}
+
+function restorePosition(dialog: HTMLDialogElement, panel: HTMLElement | null, position: Position) {
+  const { element, control, area } = position
+  const destination = element?.isConnected && element.getClientRects().length ? element : control && area
+    ? Array.from(dialog.querySelectorAll<HTMLElement>(`${area} [data-wn-focus]`)).find(el => el.dataset.wnFocus === control && el.getClientRects().length)
+    : undefined
+  const focus = destination || dialog.querySelector<HTMLElement>('.wn-close')
+  focus?.focus({ preventScroll: true })
+  dialog.scrollTop = position.top
+  if (panel) panel.scrollTop = position.panel
+}
 
 // 外部候选只按本次来源修订在本机折叠，不入个人关系、备份、同步；不存标题与证据。
 const cacheKey = 'anime-log:network:muted-v1'
@@ -79,15 +101,21 @@ function Guidance({ lens, edges, current, issue }: { lens: Lens; edges: Edge[]; 
   return <div className="wn-guide"><h3>{label}</h3><p>{progress(current)} · 仅列已核实的正传，番外、重制与总集不插队。</p></div>
 }
 
-export default function WorkNetwork(props: GraphProps) {
+export default function WorkNetwork(props: WorkspaceProps) {
   return createPortal(<Workspace {...props} key={props.root}/>, document.body)
 }
 
-function Workspace({ root, nodes, edges, notice, onOpen, onClose, onSave, onDiscover, onLookup }: GraphProps) {
+function Workspace({ root, nodes, edges, notice, onOpen, onClose, onSave, onDiscover, onLookup }: WorkspaceProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const panel = useRef<HTMLElement>(null)
-  const [view, setView] = useState(() => initial(root))
-  const [history, stack] = useState<View[]>([])
+  const resume = useRef<Position | undefined>(undefined)
+  const backTo = useRef<Position | undefined>(undefined)
+  const opener = useRef<HTMLElement | null>(null)
+  const canvases = useRef(new Map<string, CanvasPosition>())
+  const lock = useRef(false)
+  const small = useSmallScreen()
+  const [view, setView] = useState(() => initial(root, small))
+  const [history, stack] = useState<HistoryEntry[]>([])
   const [protect, shield] = useState(true)
   const [seen, setSeen] = useState(new Set<NodeKey>())
   const [saving, busy] = useState(false)
@@ -97,11 +125,10 @@ function Workspace({ root, nodes, edges, notice, onOpen, onClose, onSave, onDisc
   function toggleCache(edge: Edge) {
     const key = cacheId(edge)
     const next = muted.includes(key) ? muted.filter(id => id !== key) : [...muted, key].slice(-250)
+    back()
     try { localStorage.setItem(cacheKey, JSON.stringify(next)) } catch { fail('本机缓存不可用，本次操作仅在当前关系网中有效。') }
     mute(next)
-    back()
   }
-  const small = useSmallScreen()
   const full = useMemo<Network>(() => {
     const ids = new Set(nodes.map(n => n.id))
     const keys = new Set(muted)
@@ -134,15 +161,26 @@ function Workspace({ root, nodes, edges, notice, onOpen, onClose, onSave, onDisc
   const index = paths[view.index ?? 0] ? view.index ?? 0 : 0
   const trace = paths[index] ?? empty
   const pairNet = useMemo(() => pair ? lensNetwork(confirmed, pair[0], 'all') : network, [confirmed, network, pair])
+  const canvasId = `${focus}/${lens}/${pair?.[0] ?? ''}`
   useLayoutEffect(() => {
     const el = dialog.current!
-    const before = document.activeElement as HTMLElement | null
+    if (!resume.current && document.activeElement instanceof HTMLElement) opener.current = document.activeElement
     el.showModal()
-    return () => { el.close(); if (before?.isConnected) before.focus({ preventScroll: true }) }
+    backTo.current = resume.current
+    return () => {
+      resume.current = readPosition(el, panel.current)
+      el.close()
+      if (opener.current?.isConnected) opener.current.focus({ preventScroll: true })
+    }
   }, [])
   useLayoutEffect(() => {
     const el = panel.current
     if (!el || !dialog.current) return
+    if (backTo.current) {
+      restorePosition(dialog.current, el, backTo.current)
+      backTo.current = undefined
+      return
+    }
     el.scrollTop = 0
     if (view.page !== 'detail') {
       el.focus({ preventScroll: true })
@@ -155,51 +193,57 @@ function Workspace({ root, nodes, edges, notice, onOpen, onClose, onSave, onDisc
   function go(next: View) {
     if (saving) return
     fail('')
-    stack(h => [...h.slice(-31), view]); setView(next)
+    const position = readPosition(dialog.current, panel.current)
+    stack(h => [...h.slice(-31), { view, position }]); setView(next)
   }
   function back() {
     if (saving) return
     fail('')
-    if (!history.length) return onClose()
-    setView(history.at(-1)!); stack(history.slice(0, -1))
+    const previous = history.at(-1)
+    if (!previous) return onClose()
+    backTo.current = previous.position
+    setView(previous.view); stack(history.slice(0, -1))
   }
-  function reset() { setView(initial(root)); stack([]); fail('') }
+  function reset() { canvases.current.clear(); setView(initial(root, small)); stack([]); fail('') }
   function reveal(id: NodeKey) { setSeen(old => new Set(old).add(id)) }
   function choose(id: NodeKey) {
     if (works.get(id)?.locked) return reveal(id)
-    if (page === 'detail' && id === focus && !view.list) return
-    go({ id, page: 'detail', lens })
+    if (page === 'detail' && id === focus) return
+    go({ id, page: 'detail', lens, list: view.list })
   }
-  function open(page: keyof typeof pages, edge?: Edge) { go({ id: focus, page, lens, edge: edge?.id }) }
+  function open(page: keyof typeof pages, edge?: Edge) { go({ id: focus, page, lens, edge: edge?.id, list: view.list }) }
   function compare() {
     const other = direct.find(e => !works.get(opposite(e, focus))?.locked) ?? direct[0]
     const b = other ? opposite(other, focus) : nodes.find(n => n.id !== focus)?.id ?? focus
-    go({ id: focus, page: 'compare', lens: 'all', pair: [focus, b] })
+    go({ id: focus, page: 'compare', lens: 'all', pair: [focus, b], list: view.list })
   }
   function update(pair: Pair) { setView({ ...view, pair, index: 0 }) }
   async function save(change: Edge, previous?: Edge, undo = false) {
-    if (saving || !local(works.get(change.from)) || !local(works.get(change.to))) return
+    if (lock.current || !local(works.get(change.from)) || !local(works.get(change.to))) return
     const latest = full.edges.find(e => e.id === change.id && e.source === 'user')
     if (undo && ((latest && latest.updatedAt !== receipt?.change.updatedAt) || (!latest && !receipt?.change.deletedAt))) {
       fail('关联发生了变化，请重新核对。'); saved(undefined); return
     }
-    busy(true); fail('')
+    lock.current = true; busy(true); fail('')
     try {
-      change = reviseEdge(change, undo ? receipt?.change : previous)
-      await onSave(change)
+      const expected = undo ? receipt?.change : previous
+      change = reviseEdge(change, expected)
+      await onSave(change, expected)
       saved(undo ? undefined : { change, previous })
       if (!undo) {
-        setView({ id: focus, page: 'detail', lens: 'all' })
-        stack(prev => prev.filter(v => v.page === 'detail'))
+        const previous = history.slice().reverse().find(entry => entry.view.page === 'detail')
+        backTo.current = previous?.position
+        setView(previous?.view ?? { id: focus, page: 'detail', lens, list: view.list })
+        stack(prev => previous ? prev.slice(0, prev.indexOf(previous)) : [])
       }
     } catch (e) {
       fail(e instanceof Error ? e.message : '未能保存关联，请核对两端后重试。')
-    } finally { busy(false) }
+    } finally { lock.current = false; busy(false) }
   }
   const issue = pending.some(e => e.status === 'conflict' && e.kind === 'sequel') || !!order.notice
   const categories = [...new Set(universe.nodes.map(n => works.get(n.id)!).filter(n => !n.locked).map(n => n.media).filter(Boolean))]
   const lensList = lens === 'timeline' || lens === 'trail'
-  const compact = small && page !== 'detail'
+  const compact = small && page !== 'detail' && !(page === 'compare' && view.list)
   const edit = page === 'edit'
   const pageName = edit && selected ? selected.source === 'user' ? '编辑关联' : '核对个人关联' : pages[page]
   const checked = pending.filter(e => e.status !== 'ignored').length
@@ -244,7 +288,7 @@ function Workspace({ root, nodes, edges, notice, onOpen, onClose, onSave, onDisc
         <div className="wn-wrap wn-body">
           <nav aria-label="关系视角" className="wn-nav">
             <div>{lenses.map(([key, title, Icon]) => <button key={key} aria-pressed={lens === key} disabled={saving}
-              onClick={() => go({ id: focus, lens: key, page: 'detail' })}><Icon size={17}/>{title}</button>)}</div>
+              onClick={() => { if (key !== lens || view.list || page !== 'detail') go({ id: focus, lens: key, page: 'detail' }) }}><Icon size={17}/>{title}</button>)}</div>
             <button className="wn-gold" disabled={saving} aria-pressed={page === 'compare'} onClick={page === 'compare' ? back : compare}><Link2 size={16}/>{page === 'compare' ? '结束比较' : '查两部的关系'}</button>
           </nav>
           {hint && <p className="wn-notice"><CircleAlert size={15}/>{hint}</p>}
@@ -254,17 +298,17 @@ function Workspace({ root, nodes, edges, notice, onOpen, onClose, onSave, onDisc
                 <div className="wn-key">{legend.map(band => <span key={band} data-band={band}><i/>{bands[band]}</span>)}</div>
                 <button aria-label="返回上一步" title="返回上一步" disabled={saving || !history.length} onClick={back}><ArrowLeft size={16}/></button>
                 <button onClick={reset} disabled={saving} title="回到当前作品"><Crosshair size={16}/>复位</button>
-                <button disabled={saving} onClick={() => go({ id: focus, page: 'detail', lens, list: !view.list })} aria-pressed={!!view.list}><List size={16}/>{view.list ? '返回视图' : '清单'}</button>
+                <button disabled={saving} onClick={() => go({ ...view, list: !view.list })} aria-pressed={!!view.list}><List size={16}/>{view.list ? small ? '返回视图' : '查看图谱' : '清单'}</button>
               </div>
               {!compact && <>
-                {view.list ? <Ledger edges={network.edges} title="关系清单"/> : lensList ? <Chronology net={network} trail={lens === 'trail'}/> : <>
+                {view.list ? <Ledger edges={pairNet.edges} title="关系清单"/> : lensList ? <Chronology net={network} trail={lens === 'trail'}/> : <>
                   <Guidance lens={lens} edges={direct} current={current} issue={issue}/>
                   {small ? <div className="wn-mobile" key={focus}>
                     <Hero n={current}/>
                     <Nearby edges={direct.filter(e => e.kind !== 'personal' && readingEnds(e)[1] === focus)} heading="来源与前作 · 指向当前作品"/>
                     <Nearby edges={direct.filter(e => e.kind !== 'personal' && readingEnds(e)[0] === focus)} heading="从这里出发 · 指向其他作品"/>
                     <Nearby edges={direct.filter(e => e.kind === 'personal')} heading="我的关联 · 双向"/>
-                  </div> : <WorkNetworkCanvas key={`${focus}/${lens}/${pair?.[0] ?? ''}`} net={pairNet} trace={trace} pair={pair} selected={selected}
+                  </div> : <WorkNetworkCanvas key={canvasId} positionKey={canvasId} positions={canvases.current} net={pairNet} trace={trace} pair={pair} selected={selected}
                     onNode={id => pair ? update([pair[0], id]) : choose(id)}/>}
                   {!pair && !direct.length && <div className="wn-empty">{lens === 'all' ? '还没有已确认的关系。可添加本地关联，或核对公开来源。' : '这个视角下还没有已确认的关系。'}</div>}
                 </>}

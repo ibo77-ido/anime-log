@@ -6,8 +6,10 @@ import { parseRecordRequest } from '@/lib/assistantTaskPlannerParse'
 import { undoLabel, undoTaskReceipt } from '@/lib/assistantTaskPlannerUndo'
 import { latestAssistantReceipt, readAssistantHistory, receiptRetention } from '@/lib/assistantReceipt'
 import { addToMonthPlan, currentPlanMonth, monthPlanTarget, readMonthPlan, removeFromMonthPlan } from '@/lib/monthPlan'
-import { applyProgress, completeProgress, setLogWatchDate, undoLog } from '@/lib/progress'
+import { applyProgress, completeProgress, setLogWatchDate, startNextSeason, undoLog } from '@/lib/progress'
+import { setManualContinuation } from '@/lib/seasonContinuation'
 import { executeProgressPlan, makeProgressPlan } from '@/lib/assistant'
+import { prepareWorkEdit } from '@/lib/assistantWork'
 import { saveAssistantCollection } from '@/lib/assistantImport'
 import { prepareWatchDate } from '@/lib/assistantTargetEdits'
 import { dateKeyOf, relativeDate, watchDateOf } from '@/lib/watchdate'
@@ -17,7 +19,14 @@ beforeEach(async () => {
   vi.setSystemTime(new Date(2026, 11, 23, 13))
   await Promise.all([db.works.clear(), db.seasons.clear(), db.logs.clear(), db.monthPlans.clear(), db.assistantReceipts.clear(), db.graves.clear()])
 })
-afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers() })
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.useRealTimers() })
+
+function enableManualContinuation() {
+  const store = new Map<string, string>()
+  vi.stubGlobal('localStorage', { getItem: (key: string) => store.get(key) ?? null,
+    setItem: (key: string, value: string) => store.set(key, value) })
+  expect(setManualContinuation(true)).toBe(true)
+}
 
 async function row(title: string, totalEps: number | null = 12): Promise<SeasonRow> {
   return { ...await createWork({ title, totalEps }), multi: false }
@@ -139,7 +148,7 @@ it('歧义独立选择，单行提交可取消剩余；关闭重开不重放，�
   expect((await db.logs.toArray()).map(l => l.seasonId).sort()).toEqual(rows.slice(1).map(r => r.season.id).sort())
 })
 
-it('联动下一季写入前后都核对，任一不符拒绝整批逆操作', async () => {
+it('下一季改为下篇时拒绝旧预览；刷新后只完成本季，不改写分篇', async () => {
   const { first, second } = await withNext()
   const preview = await task(await planRecordTask('昨天甲两集', [first]))
   expect(preview.lines[0].detail).toContain('第 2 季')
@@ -147,10 +156,31 @@ it('联动下一季写入前后都核对，任一不符拒绝整批逆操作', a
   await expect(commitTask(preview)).rejects.toThrow('下一季')
   expect(await db.logs.count()).toBe(0)
   const fresh = await editTask(await task(preview.id), { action: 'refresh' })
+  expect(fresh.lines[0].preview?.next).toBeUndefined()
+  expect(fresh.lines[0].detail).not.toContain('联动')
+  const saved = await commitTask(fresh)
+  expect(await db.seasons.get(first.season.id)).toMatchObject({ status: 'done', watchedEps: 2 })
+  expect(await db.seasons.get(second.id)).toEqual({ ...second, label: '下篇' })
+  await undoTaskReceipt(saved.id)
+  expect(await db.logs.count()).toBe(0)
+  expect(await db.seasons.get(second.id)).toEqual({ ...second, label: '下篇' })
+})
+
+it('下一季与番外乱序时只预览并联动明确的第二季，联动后有独立记录则整批拒绝撤销', async () => {
+  const { first, second } = await withNext()
+  const special = { ...second, id: 's_extra', order: 2, label: '番外 SP', kind: 'extra' as const }
+  await db.seasons.add(special)
+  await db.seasons.update(second.id, { order: 3 })
+  const fresh = await task(await planRecordTask('昨天甲两集', [first]))
+  expect(fresh.lines[0].preview?.next?.seasonId).toBe(second.id)
+  expect(fresh.lines[0].detail).toContain('第 2 季')
   const saved = await commitTask(fresh)
   expect((await db.seasons.get(second.id))?.status).toBe('watching')
+  expect(await db.seasons.get(special.id)).toEqual(special)
   await applyProgress({ seasonId: second.id, source: 'tap', delta: 1 })
+  const before = await undoSnapshot()
   await expect(undoTaskReceipt(saved.id)).rejects.toThrow('已变化')
+  expect(await undoSnapshot()).toEqual(before)
   expect((await db.seasons.get(first.season.id))?.status).toBe('done')
   expect(await db.logs.count()).toBe(2)
 })
@@ -183,6 +213,78 @@ async function undoSnapshot() {
     graves: await db.graves.toArray(), receipts: await db.assistantReceipts.toArray(),
   }
 }
+
+it('助手任务预览、回执和手动接续一致，明确开始后撤销前季不改下一季', async () => {
+  enableManualContinuation()
+  const { first, second } = await withNext()
+  const preview = await task(await planRecordTask('昨天甲两集', [first]))
+  expect(preview.lines[0].detail).toContain('由你决定是否开始「第 2 季」')
+  expect(preview.lines[0].detail).not.toContain('想看 → 在追')
+  const receipt = await commitTask(preview)
+  expect(receipt.result.records?.[0].linked).toBeUndefined()
+  expect(await db.seasons.get(second.id)).toEqual(second)
+  expect(await db.logs.count()).toBe(1)
+  expect(undoLabel(receipt)).not.toContain('联动')
+  db.close()
+  await db.open()
+  const completion = (await db.assistantReceipts.get(receipt.id))!.result.records![0].completion!
+  expect(await startNextSeason(completion)).toBe(true)
+  const started = await db.seasons.get(second.id)
+  expect(started).toMatchObject({ status: 'watching', watchedEps: 0 })
+  await undoTaskReceipt(receipt.id)
+  expect(await db.logs.count()).toBe(0)
+  expect(await db.seasons.get(second.id)).toEqual(started)
+})
+
+it('两个助手确认入口都拒绝模式变化，重做后按当前模式结算，不回退独立进度', async () => {
+  enableManualContinuation()
+  const { first, second } = await withNext()
+  const preview = await task(await planRecordTask('昨天甲两集', [first]))
+  const plan = makeProgressPlan({ title: '甲', season: 1, delta: 2 }, first)
+  setManualContinuation(false)
+  await expect(commitTask(preview)).rejects.toThrow('下一季')
+  await expect(executeProgressPlan(plan)).rejects.toThrow('接续')
+  expect(await db.logs.count()).toBe(0)
+  setManualContinuation(true)
+  const saved = await executeProgressPlan(makeProgressPlan({ title: '甲', season: 1, delta: 2 }, first))
+  vi.setSystemTime(Date.now() + 5000)
+  const completion = (await completeProgress(saved.result.progress!.logId, saved.id))!
+  expect(completion.next?.manual).toBeTruthy()
+  expect(await db.seasons.get(second.id)).toEqual(second)
+  await applyProgress({ seasonId: second.id, delta: 1, source: 'tap' })
+  const independent = await db.seasons.get(second.id)
+  expect(await startNextSeason(completion)).toBe(false)
+  await undoTaskReceipt(saved.id)
+  expect(await db.seasons.get(second.id)).toEqual(independent)
+})
+
+it('助手绝对进度不把追平当末集，末集预览明确接续对象并拒绝过期确认', async () => {
+  enableManualContinuation()
+  const { first, second } = await withNext()
+  const args = { title: '甲', season: 1, operation: 'absolute_progress' as const, value: 2,
+    date: null, status: null, text: null, seconds: null, pin: null }
+  for (const totalEps of [12, null]) {
+    const ongoing = prepareWorkEdit(args, { ...first, season: { ...first.season, totalEps, airedEps: 2 } })
+    if (ongoing.kind !== 'confirm') throw new Error('缺少进度预览')
+    expect(ongoing.confirmation.details.join('')).not.toContain('末集')
+  }
+  const rows = [first, { ...first, season: second }]
+  const manual = prepareWorkEdit(args, first, rows)
+  if (manual.kind !== 'confirm') throw new Error('缺少手动预览')
+  expect(manual.confirmation.details.join('')).toContain('由你决定是否开始下一季「第 2 季」')
+  setManualContinuation(false)
+  await expect(manual.confirmation.commit()).rejects.toThrow('接续')
+  const auto = prepareWorkEdit(args, first, rows)
+  if (auto.kind !== 'confirm') throw new Error('缺少自动预览')
+  expect(auto.confirmation.details.join('')).toContain('「第 2 季」将从想看转为在追')
+  const delta = makeProgressPlan({ title: '甲', season: 1, delta: 2 }, first, rows)
+  await db.seasons.update(second.id, { label: '第二季 下篇' })
+  await expect(auto.confirmation.commit()).rejects.toThrow('接续')
+  await expect(executeProgressPlan(delta)).rejects.toThrow('接续')
+  expect(await db.logs.count()).toBe(0)
+  expect(await db.assistantReceipts.count()).toBe(0)
+  expect(await db.seasons.get(first.season.id)).toEqual(first.season)
+})
 
 it.each(['保留期', '下一季', '观看日志'])('助手快捷撤销：%s冲突时与任务中心一样整笔拒绝', async conflict => {
   const { second, receipt, logId } = await savedEnding()

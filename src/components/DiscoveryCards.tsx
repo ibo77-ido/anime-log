@@ -8,6 +8,7 @@ import { hitLinks, type ShelfRecord } from '@/lib/mediaShelf'
 import type { LocalKey } from '@/lib/r7'
 import { mediaRef, type MediaHit } from '../../shared/media-discovery.mjs'
 import MediaLaunch from './MediaLaunch'
+import CatalogConfirm, { type Confirmation } from './CatalogConfirm'
 
 type Open = (id: LocalKey) => void
 export function Versions({ versions, onOpen }: { versions: Version[]; onOpen: Open }) {
@@ -23,8 +24,8 @@ function Thumb({ title, cover }: { title: string; cover?: string | null }) {
     {src && !broken ? <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)}/> : initialOf(title)}
   </span>
 }
-export function AnimeCandidate({ card, versions, onOpen, preview }: {
-  card: BgmCard; versions: Version[]; onOpen: Open; preview: () => void
+export function AnimeCandidate({ card, versions, onOpen, preview, collect }: {
+  card: BgmCard; versions: Version[]; onOpen: Open; preview: () => void; collect: () => void
 }) {
   return <article className="dc-card" data-bgm-id={card.id}>
     <div className="dc-info"><Thumb title={card.title} cover={card.cover}/>
@@ -35,13 +36,16 @@ export function AnimeCandidate({ card, versions, onOpen, preview }: {
     <div className="dc-actions">
       <MediaLaunch kind="anime" workKey={'bgm:' + card.id} title={card.title} edition={card.platform ?? '动画'}
         links={[{ label: 'Bangumi · 作品资料', level: 'info', url: 'https://bgm.tv/subject/' + card.id }]}/>
-      <button type="button" className={versions.length ? '' : 'dc-secondary'} onClick={preview}>{versions.length ? '查看条目' : '核对并收藏'}</button>
+      <button type="button" className="dc-preview" onClick={preview}>查看条目</button>
+      {!versions.length && <button type="button" className="dc-secondary" onClick={collect}>核对并收藏</button>}
     </div>
   </article>
 }
-export function MediaCandidate({ hit, shelf, onOpen, review }: {
+export function MediaCandidate({ hit, shelf, onOpen, review, confirmation }: {
+  confirmation?: Confirmation
   hit: MediaHit; shelf: ShelfRecord[]; onOpen: Open; review: (versions: Version[]) => void
 }) {
+  const [detail, setDetail] = useState(false)
   const { exact, versions } = hitVersions(hit, shelf)
   const links = hitLinks(hit)
   const desc = [hit.author, hit.year, hit.region, hit.edition, hit.platform].filter(Boolean).join(' · ')
@@ -53,8 +57,17 @@ export function MediaCandidate({ hit, shelf, onOpen, review }: {
     </div></div>
     {hit.reviewKind && <small className="dc-note">待核对书目 · 未确认体裁{hit.missingForm && '，出版年份不一定是首发年'}</small>}
     {!!versions.length && <><small>{exact ? '已在库' : '同来源记录 · 请核对版本'}</small><Versions versions={versions} onOpen={onOpen}/></>}
+    {detail && <div className="dc-source-detail">
+      <strong>{sourceNames[hit.source]} · #{hit.sourceId}</strong>
+      <span>{hit.originalTitle || hit.title}</span>
+      <span>{[hit.year || '年份待核对', hit.edition || '按原题名核对版本', hit.author].filter(Boolean).join(' · ')}</span>
+      {!!hit.aliases?.length && <span>别名 · {hit.aliases.join('、')}</span>}
+    </div>}
+    {confirmation && !exact && <CatalogConfirm key={JSON.stringify([confirmation.term, hit.catalogRevision, mediaRef(hit)])}
+      hit={hit} shelf={shelf} action={confirmation}/>}
     <div className="dc-actions">
       <MediaLaunch kind={hit.kind} workKey={mediaRef(hit)} title={hit.title} links={links} edition={desc}/>
+      <button className="dc-preview" type="button" aria-expanded={detail} onClick={() => setDetail(!detail)}>{detail ? '收起条目' : '查看条目'}</button>
       <button className={exact ? '' : 'dc-secondary'} type="button" onClick={() => review(versions)}>
         {versions.length ? '另存版本' : hit.reviewKind ? '核对为' + kindLabel[hit.kind] : '核对并收藏'}
       </button>

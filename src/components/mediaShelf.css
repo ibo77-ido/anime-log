@@ -215,6 +215,7 @@
 
 /* 进度是详情的主要操作，其余资料独立管理。 */
 .ms-editor { padding-top: 10px; }
+.ms-editor-nav { flex-wrap: wrap; }
 .ms-editor-nav .ms-quiet { margin-left: -6px; }
 .ms-title { padding: 9px 0 18px; }
 .ms-title h3 { font-size: 19px; line-height: 1.4; }
@@ -229,6 +230,12 @@
 .ms-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; margin-block: 12px 16px; }
 .ms-meta { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 .ms-title + .ms-meta { margin-top: 0; }
+.ms-meta:has(> .ms-step) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ms-meta:has(> .ms-step) > :is(label:first-child, .ms-step, label:last-child:nth-child(odd)) { grid-column: 1 / -1; }
+.ms-duplicates { margin-block: 12px; padding: 12px; border-radius: 12px; background: var(--ms-tint); }
+.ms-duplicate { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 10px; }
+.ms-duplicate > div { flex: 1 1 210px; min-width: 0; }
+.ms-duplicate button { min-height: 44px; background: var(--surface); color: var(--accent); }
 @media (min-width: 441px) {
   .ms-meta label:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
@@ -344,7 +351,7 @@
   .ms-meta { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .ms-meta label:first-child, .ms-meta label:nth-child(4):last-child { grid-column: 1 / -1; }
   .ms-progress label:has(input[type=date]), .ms-progress label:has(input[type=date]) + label { grid-column: 1 / -1; }
-  .ms-save button:not(.ms-primary) { width: 100%; }
+  .ms-save button:not(.ms-primary), .ms-duplicate button { width: 100%; }
   .ms-empty { flex-direction: column; text-align: center; }
   .ms-empty p { max-width: 22em; }
 }

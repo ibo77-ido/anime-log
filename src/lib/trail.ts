@@ -34,10 +34,11 @@ export function covers(range: ReviewRange, span: ReviewRange) {
 
 export type TrailTarget = { kind: 'anime'; row: SeasonRow } | { kind: 'shelf'; row: ShelfRecord }
 export type TrailRef = { kind: 'anime'; row: SeasonRow; log: ProgressLog } | { kind: 'shelf'; row: ShelfRecord; event: RecordEvent }
+export type TrailUnit = Position['unit'] | '日期' | '页' | '播放位置'
 export interface TrailEntry {
   id: string; target: LocalKey; category: Exclude<Category, 'all'>; title: string; edition: string
   date: WatchDate; recordedAt: number; span: ReviewRange; change: string; source: string
-  ref?: TrailRef; canUndo: boolean; log?: ProgressLog; unit?: Position['unit']; archived?: boolean
+  ref?: TrailRef; canUndo: boolean; log?: ProgressLog; units?: TrailUnit[]; archived?: boolean
 }
 export interface TrailData { logs: ProgressLog[]; trash: SeasonTrash[]; deleted: SeasonRow[]; events: RecordEvent[] }
 
@@ -70,9 +71,32 @@ export function canUndoProgress(ref: TrailRef) {
 const hasLocation = (p: Position) => p.done || hasProgress(p)
 const categoryFor = (unit: Position['unit']) => unit === '章' ? 'novel' : unit === '话' ? 'manga' : 'screen'
 
+function undatedImport(log: ProgressLog) {
+  // 导入中的默认日精度取录入时钟。明确的月/年或后续人工修正才提供日期依据。
+  return log.source === 'import' && (log.watchedAt == null ||
+    ((log.datePrecision ?? 'day') === 'day' && (log.updatedAt ?? log.at) <= log.at))
+}
+
+function positionUnits(before: Position, after: Position): TrailUnit[] {
+  const units: TrailUnit[] = []
+  const numbered = before.number !== after.number || before.part !== after.part
+  if ('page' in before && 'page' in after) {
+    const chapter = numbered || before.volume !== after.volume || before.chapter !== after.chapter
+    if (chapter) units.push(after.unit)
+    if (after.page && (chapter || before.page !== after.page)) units.push('页')
+  } else if ('seconds' in before && 'seconds' in after) {
+    const dated = before.date !== after.date
+    if (numbered || (after.unit === '部' && before.done !== after.done)) units.push(after.unit)
+    if (after.date && dated) units.push('日期')
+    if (after.seconds && (numbered || dated || before.seconds !== after.seconds)) units.push('播放位置')
+  }
+  return units
+}
+
 /** 先全局对消撤销，再筛发生日期。日志、事件和回收站快照都按原 ID 归属，不按标题猜。 */
 export function buildTrail(rows: SeasonRow[], shelf: ShelfRecord[], data: TrailData, mediaLab: boolean) {
   const entries: TrailEntry[] = []
+  let undated = 0
   const seasons = new Map([...rows, ...data.deleted].map(row => [row.season.id, row]))
   const trash = new Map(data.trash.filter(t => !seasons.has(t.id)).map(t => [t.id, t]))
   const byId = new Map(data.logs.map(l => [l.id, l]))
@@ -80,6 +104,7 @@ export function buildTrail(rows: SeasonRow[], shelf: ShelfRecord[], data: TrailD
     if (l.seasonId === t.id && !byId.has(l.id)) byId.set(l.id, l)
   }
   for (const { log, from, to } of reviewSource([...byId.values()], [], []).records) {
+    if (undatedImport(log)) { undated++; continue }
     const row = seasons.get(log.seasonId), snapshot = trash.get(log.seasonId)
     const ref: TrailRef | undefined = row && !row.work.deletedAt ? { kind: 'anime', row, log } : undefined
     entries.push({ id: `log:${log.id}`, target: `season:${log.seasonId}`, category: 'anime', log, ref,
@@ -106,7 +131,7 @@ export function buildTrail(rows: SeasonRow[], shelf: ShelfRecord[], data: TrailD
       entries.push({ id: `event:${event.id}`, target: `record:${recordId}`, category: row ? categoryOf(row.kind) : categoryFor(after.unit),
         title: row?.title ?? '原版本已移除', edition: row ? editionLabel(row) : '', ref, date, recordedAt, span: trailSpan(date),
         source: event.id.startsWith('trail_') ? '补记' : '位置记录', change: `${positionLabel(before)} → ${positionLabel(after)}`,
-        unit: after.unit, canUndo: !!ref && canUndoProgress(ref) })
+        units: positionUnits(before, after), canUndo: !!ref && canUndoProgress(ref) })
     }
     for (const row of shelf) {
       const earliest = first.get(row.id)
@@ -116,7 +141,7 @@ export function buildTrail(rows: SeasonRow[], shelf: ShelfRecord[], data: TrailD
   // 区间起点相同时，精确到日的记录排在月、年之前，不把粗日期混进月初。
   entries.sort((a, b) => b.span.from.localeCompare(a.span.from) || a.span.to.localeCompare(b.span.to) ||
     b.date.ts - a.date.ts || b.recordedAt - a.recordedAt || b.id.localeCompare(a.id))
-  return { entries, gaps }
+  return { entries, gaps, undated }
 }
 
 export function filterTrail(trail: ReturnType<typeof buildTrail>, range: ReviewRange, category: Category) {
@@ -128,19 +153,19 @@ export function filterTrail(trail: ReturnType<typeof buildTrail>, range: ReviewR
     partial++
     return false
   })
-  return { entries, partial, gaps: trail.gaps.filter(r => matches(categoryOf(r.kind))) }
+  return { entries, partial, undated: matches('anime') ? trail.undated : 0, gaps: trail.gaps.filter(r => matches(categoryOf(r.kind))) }
 }
 
-/** 动画复用净推进口径。版本只统计有记录的位置变动次数，页码、秒数和章节编号都不是增量。 */
+/** 动画复用净推进口径；书架按记录的各类位置分别计次。 */
 export function reviewTrail(entries: TrailEntry[]) {
   const logs: ProgressLog[] = []
-  const units = new Map<Position['unit'], number>()
+  const units = new Map<TrailUnit, number>()
   const targets = new Map<LocalKey, { latest: TrailEntry; count: number }>()
   let archived = 0, coarse = 0
   for (const entry of entries) {
     if (entry.archived) { archived++; continue }
     if (entry.log) logs.push(entry.log)
-    if (entry.unit) units.set(entry.unit, (units.get(entry.unit) ?? 0) + 1)
+    for (const unit of entry.units ?? []) units.set(unit, (units.get(unit) ?? 0) + 1)
     if (entry.date.precision !== 'day') coarse++
     const group = targets.get(entry.target)
     if (group) group.count++

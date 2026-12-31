@@ -1,5 +1,5 @@
 import { liveQuery } from 'dexie'
-import { buildSnapshot, mergedEmpty, mergeSnapshot, type MergeResult, type Snapshot } from '@/lib/backup'
+import { buildSnapshot, mergeSnapshot, type MergeResult, type Snapshot } from '@/lib/backup'
 import { hashString } from '@/lib/text'
 
 const KEY_STORE = 'anime-log-sync-key'
@@ -75,8 +75,8 @@ function checkKey(key: string, generation: number): void {
 
 export function readLastSync(): number | null {
   try {
-    const raw = localStorage.getItem(LAST_STORE)
-    return raw ? Number(raw) || null : null
+    const at = Number(localStorage.getItem(LAST_STORE))
+    return Number.isSafeInteger(at) && at > 0 && at <= 8640000000000000 ? at : null
   } catch {
     return null
   }
@@ -196,7 +196,7 @@ async function doPull(key: string, opts: PullOptions, generation: number): Promi
       const merge = await mergeSnapshot(json.data)
       checkKey(key, generation)
       lastRev = rev
-      if (!mergedEmpty(merge) && json.at) writeLastSync(json.at)
+      // json.at 是远端快照的时间。后续推送仍可能冲突，不能据此标记双向成功。
       return { pulled: true, merge, at: json.at ?? null, rev, snapshotVersion: json.snapshotVersion }
     } finally {
       applying = false
@@ -265,7 +265,7 @@ async function doPush(key: string, full: boolean, generation: number) {
       const sig = signatureOf(snapshot)
       checkKey(key, generation)
       if (!full && baseRev && sig === readPushedSig()) {
-        return { merge: pulled.merge, at: pulled.at ?? readLastSync() ?? Date.now() }
+        return { merge: pulled.merge, at: readLastSync() ?? 0 }
       }
       try {
         if (snapshot.journal && pulled.snapshotVersion !== 2) throw new Error('请先升级本地同步服务，以免新版个人记录丢失')

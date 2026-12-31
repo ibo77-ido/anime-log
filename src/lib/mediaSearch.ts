@@ -1,8 +1,8 @@
 import { bookSearchBase, mediaRef, mediaTerms, rankMedia, requestMedia, type MediaHit, type MediaKind, type MediaResponse, type MediaSource } from '../../shared/media-discovery.mjs'
-import { mediaQuery } from './mediaQuery'
+import { filterCandidate, mediaQuery, publicQueryIssue } from './mediaQuery'
 import { lookupTvmaze } from './mediaTvmaze'
 import { lookupLibrary } from './mediaOpenLibrary'
-export type SourceUpdate = MediaResponse & { source: MediaSource; partial: boolean; aliases: string[]; firstState?: MediaResponse['state']; bookBase?: string }
+export type SourceUpdate = MediaResponse & { rejected?: string[]; excludedRefs?: string[]; source: MediaSource; partial: boolean; aliases: string[]; firstState?: MediaResponse['state']; bookBase?: string }
 export const staticMedia = import.meta.env.MODE === 'mobile-pwa'
 export function availableSources(kind: MediaKind): MediaSource[] {
   const base: MediaSource[] = ['bgm', 'wikidata', 'wikipedia']
@@ -68,8 +68,9 @@ async function load(kind: MediaKind, query: string, source: MediaSource, signal:
 // 各站共享一次首屏期限，但不互相等待。只有有效空响应才会在同一预算内尝试公开别名。
 export async function searchMedia(kind: MediaKind, query: string, selected: MediaSource[], cancel: AbortSignal,
   publish: (update: SourceUpdate) => void, lookup = load, mirror = false, bili = false) {
-  if (!query.trim() || query.length > 100 || /[:：]\/\/|[\x00-\x1f]/.test(query) || cancel.aborted) return
-  const { title:q, matches, year, author } = mediaQuery(kind, query)
+  if (cancel.aborted || publicQueryIssue(kind, query)) return
+  const criteria = mediaQuery(kind, query)
+  const { title: q, year, author } = criteria
   const checkDetails = kind === 'novel' || kind === 'manga' ? !!author : !!year
   const controller = new AbortController()
   let deadlineResolve!: (response: MediaResponse) => void
@@ -79,7 +80,7 @@ export async function searchMedia(kind: MediaKind, query: string, selected: Medi
   cancel.addEventListener('abort', stop, { once: true })
   try {
     await Promise.all(availableSources(kind).filter(source => selected.includes(source)).map(async source => {
-      const lookupSource = async (): Promise<{ response: MediaResponse; aliases: string[] }> => {
+      const lookupSource = async (): Promise<{ response: MediaResponse & Pick<SourceUpdate, 'rejected' | 'excludedRefs'>; aliases: string[] }> => {
         let response = await lookup(kind, q, source, controller.signal, mirror, bili, checkDetails)
         const aliases: string[] = []
         if (source !== 'tvmaze' && source !== 'openlibrary' && source !== 'weread' && source !== 'wereadNovel' && response.state === 'empty' && !controller.signal.aborted) {
@@ -89,9 +90,11 @@ export async function searchMedia(kind: MediaKind, query: string, selected: Medi
             if (response.state !== 'empty' || controller.signal.aborted) break
           }
         }
-        const items = response.items.filter(matches)
+        const rejected = new Set<string>()
+        const items = response.items.filter(filterCandidate(criteria, rejected))
+        const excludedRefs = response.items.filter(row => !items.includes(row)).map(mediaRef)
         if (items.length !== response.items.length) response = { ...response, items, state: !items.length && response.state === 'ok' ? 'empty' : response.state }
-        return { response, aliases }
+        return { response: excludedRefs.length ? { ...response, rejected: [...rejected], excludedRefs } : response, aliases }
       }
       const result = await Promise.race([lookupSource(), deadline.then(response => ({ response, aliases: [] }))])
       if (!cancel.aborted) publish({ ...result.response, source, aliases: result.aliases, partial: (!!author && !!result.response.supplementFailed) || (result.response.state !== 'ok' && result.response.state !== 'empty') })
@@ -105,7 +108,7 @@ export function canRetrySource({ state }: SourceUpdate) {
 }
 
 export function availableBookBase(kind: MediaKind, query: string, previous?: SourceUpdate) {
-  if (previous?.source !== 'bgm' || previous.state !== 'empty' || previous.items.length || previous.bookBase) return ''
+  if (publicQueryIssue(kind, query) || previous?.source !== 'bgm' || previous.state !== 'empty' || previous.items.length || previous.bookBase) return ''
   return bookSearchBase(kind, mediaQuery(kind, query).title)
 }
 
@@ -126,7 +129,7 @@ export async function retryMediaSource(kind: MediaKind, query: string, previous:
   // 沿用原 Bangumi 线路；单源操作不附带 B 站补查，不读取或修改常用来源。
   await searchMedia(kind, query, [previous.source], cancel, update => {
     // 例如 TVmaze 核对别名中途失败时，已经核实的候选仍然有效。
-    const fresh = new Set(update.items.map(mediaRef))
+    const fresh = new Set([...update.items.map(mediaRef), ...(update.excludedRefs ?? [])])
     const kept = previous.items.filter(hit => !fresh.has(mediaRef(hit)))
     publish({ ...update, firstState: previous.firstState ?? previous.state,
       items: [...update.items, ...kept],
@@ -136,7 +139,10 @@ export async function retryMediaSource(kind: MediaKind, query: string, previous:
 export function combinedResults(kind: MediaKind, query: string, updates: SourceUpdate[], offline: MediaHit[] = []) {
   // 同一身份只占一位；离线命中可先展示，但前缀匹配不能压过稍后到达的精确题名。
   const {title:q, matches} = mediaQuery(kind, query)
-  const pool: MediaHit[] = offline.filter(matches)
+  // 本次已明确排除的同源编号也要从离线候选移除。清空本轮查询后仍可单独查看目录。
+  const excluded = new Set(updates.flatMap(update => update.excludedRefs ?? []))
+  const pool: MediaHit[] = offline.filter(hit => hit.kind === kind && !excluded.has(mediaRef(hit)) && matches(hit))
+  if (!q) return pool.slice(0, 10)
   // 交错放入相同名次，不能因网络快慢改变终排，别名命中保留原词。
   const ordered = availableSources(kind).map(s => updates.find(u => u.source === s)).filter(x => x !== undefined)
   const count = Math.max(0, ...ordered.map(r => r.items.length))

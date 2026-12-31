@@ -1,12 +1,28 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import 'fake-indexeddb/auto'
 import { buildSnapshot, mergeSnapshot, type Snapshot } from '@/lib/backup'
-import { PeerSession, peerFingerprint, type PeerProgress } from '@/lib/peer'
+import { PeerSession, peerFingerprint, peerHistoryLabel, readPeerHistory, recordPeerAttempt, type PeerProgress } from '@/lib/peer'
 import type { Season, Work } from '@/types'
 
 vi.mock('@/lib/backup', () => ({ buildSnapshot: vi.fn(), mergeSnapshot: vi.fn() }))
 
 const snap: Snapshot = { app: 'anime-log', version: 1, exportedAt: 0, works: [], seasons: [], logs: [] }
+
+it('没有成功时间时不借用打开时间，失败与未核对一致也不更新最近成功', () => {
+  let stored: string | null = null
+  vi.stubGlobal('localStorage', { getItem: () => stored, setItem: (_: string, value: string) => { stored = value } })
+  expect(readPeerHistory()).toBeNull()
+  expect(peerHistoryLabel(null)).toContain('最近成功 暂无记录')
+  recordPeerAttempt(10, 'failed')
+  expect(readPeerHistory()).toEqual({ attemptedAt: 10, succeededAt: null, outcome: 'failed' })
+  vi.useFakeTimers().setSystemTime(30)
+  recordPeerAttempt(20, 'verified')
+  expect(readPeerHistory()).toEqual({ attemptedAt: 20, succeededAt: 30, outcome: 'verified' })
+  recordPeerAttempt(40, 'different')
+  expect(readPeerHistory()).toEqual({ attemptedAt: 40, succeededAt: 30, outcome: 'different' })
+  recordPeerAttempt(50, 'failed')
+  expect(JSON.parse(stored!)).toEqual({ attemptedAt: 50, succeededAt: 30, outcome: 'failed' })
+})
 
 afterEach(() => {
   vi.useRealTimers()

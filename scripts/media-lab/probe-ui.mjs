@@ -68,6 +68,25 @@ function checkTasks(tasks) {
   }
   return tasks
 }
+// 与模拟自检共用实际入口与勾选路径。此处不替换来源响应，也不读写采集答案。
+export async function openProbePanel(page) {
+  await click(page.getByRole('navigation', { name: '主导航' }), '发现')
+  await click(page.getByRole('group', { name: '作品分类' }), '小说')
+  await click(page, '小说分类查找')
+  return page.locator('.ms-dialog')
+}
+export async function selectProbeSources(shelf, kind, selected, mirror) {
+  await click(shelf, kind)
+  const enabled = []
+  for (const [source, label] of Object.entries(labels)) {
+    const box = shelf.getByLabel(label, { exact: true })
+    if (!await box.count()) continue
+    await box.setChecked(selected.includes(source))
+    if (selected.includes(source)) enabled.push(source)
+  }
+  if (enabled.includes('bgm')) await shelf.getByLabel('改用 Bangumi 镜像', { exact: true }).setChecked(mirror)
+  return enabled
+}
 async function exercise(origin,mobile,selected,tasks,report) {
   const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright')
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined})
@@ -90,20 +109,12 @@ async function exercise(origin,mobile,selected,tasks,report) {
     await click(page,'设置')
     await page.getByRole('tab',{name:'数据',exact:true}).click()
     await page.getByLabel('试用影视书架',{exact:true}).check()
-    await click(page,'关闭设置'); await click(page,'影视书架')
-    const shelf = page.locator('.ms-dialog')
+    await click(page,'关闭设置')
+    const shelf = await openProbePanel(page)
     const streaks = new Map()
     for (const {kind,id,query} of tasks.jobs) {
-      await click(shelf,kind)
-      const enabled=[]
-      for(const [source,label] of Object.entries(labels)) {
-        const box=shelf.getByLabel(label,{exact:true})
-        if (!await box.count()) continue
-        await box.setChecked(selected.includes(source))
-        if(selected.includes(source)) enabled.push(source)
-      }
-      if(!enabled.length) continue
-      if (enabled.includes('bgm')) await shelf.getByLabel('改用 Bangumi 镜像',{exact:true}).setChecked(report.bgmMirror)
+      const enabled = await selectProbeSources(shelf, kind, selected, report.bgmMirror)
+      if (!enabled.length) continue
       if(report.platforms && !mobile && kind !== '漫画') await shelf.getByLabel('同时核对哔哩哔哩作品页',{exact:true}).check()
       if(report.rows.length) await delay(1600)
       await shelf.getByLabel('作品标题',{exact:true}).fill(query)
@@ -155,7 +166,7 @@ async function main() {
     })
     else {
       const { preview } = await import('vite')
-      const pwa=await preview({mode:'mobile-pwa',build:{outDir:'logs/media-lab/pwa'},preview:{host:'127.0.0.1',port:0,open:false}})
+      const pwa=await preview({configFile:false,envFile:false,base:'/anime-log/',mode:'mobile-pwa',build:{outDir:'logs/media-lab/pwa'},preview:{host:'127.0.0.1',port:0,open:false}})
       try {await exercise(`http://127.0.0.1:${pwa.httpServer.address().port}/anime-log/`,true,selected,tasks,report)}
       finally {await pwa.close()}
     }

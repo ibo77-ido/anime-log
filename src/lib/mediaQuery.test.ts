@@ -10,6 +10,7 @@ describe('同名作品限定', () => {
     }
     expect(mediaQuery('movie','《夏天 1999》')).toMatchObject({title:'夏天 1999',year:''})
     expect(mediaQuery('novel','《夏天 1999》 2004 作者：海')).toMatchObject({title:'夏天 1999',year:'2004',author:'海'})
+    expect(mediaQuery('novel','《夏天 １９９９》 ２０２４ 作者：海')).toMatchObject({title:'夏天 １９９９',year:'2024',author:'海'})
     expect(mediaQuery('novel','《故事 作者：佚名》')).toMatchObject({title:'故事 作者：佚名',year:'',author:''})
     expect(mediaQuery('movie','晴空 作者：笔名').title).toBe('晴空 作者：笔名')
     expect(mediaQuery('novel','晴空（２０２１） 作者：笔名')).toMatchObject({title:'晴空',year:'2021',author:'笔名'})

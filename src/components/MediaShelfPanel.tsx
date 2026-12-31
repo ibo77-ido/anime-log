@@ -9,6 +9,7 @@ import {
 import { userWorkLink, workSites } from '../../shared/media-shelf.mjs'
 import { jinjiangBook } from '@/lib/jinjiang'
 import { db } from '@/db'
+import { verifyCatalogSelection } from '@/lib/mediaIdentity'
 import { mediaKinds, mediaRef, type MediaKind, type MediaHit, type MediaSource } from '../../shared/media-discovery.mjs'
 import { mediaLabels, hitLinks, positionLabel, removed, type ShelfRecord, type Position } from '@/lib/mediaShelf'
 import { defaultShelfView } from '@/lib/mediaShelfFilter'
@@ -17,8 +18,12 @@ import { formatResumeTime } from '@/lib/resume'
 import { changeRecord, draftRecord, saveRecord, type Change } from '@/lib/mediaStore'
 import { biliSelected, setBiliCheck, availableSources, availableBookBase, searchBookBase, canRetrySource, combinedResults, mirrorSelected, setMirror, retryMediaSource, searchMedia, selectedSources, saveSources, staticMedia, type SourceUpdate } from '@/lib/mediaSearch'
 import { previouslyReviewed } from '@/lib/mediaOpenLibrary'
-import { mediaQuery } from '@/lib/mediaQuery'
-import { localMatches } from '@/lib/mediaCatalog'
+import { useSearchComposition } from '@/lib/useSearchComposition'
+import { matchesLocalShelf, mediaQuery, publicQueryIssue, queryIssue } from '@/lib/mediaQuery'
+import CandidateExclusions from './CandidateExclusions'
+import { useCatalogSearch } from '@/lib/useCatalogSearch'
+import { withCatalogLock } from '@/lib/mediaCatalog'
+import { matchesShelfDraft } from '@/lib/shelfDraft'
 import MediaLaunch from './MediaLaunch'
 import './mediaShelf.css'
 import MediaShelfTools from './MediaShelfTools'
@@ -55,9 +60,24 @@ const ShelfCard = memo(function ShelfCard({ row, trash, select }: { row: ShelfRe
   </div>
 })
 
+function manualDraft(kind: MediaKind, { title, year, author }: ReturnType<typeof mediaQuery>): ShelfRecord {
+  return { ...draftRecord(kind, title), year, author }
+}
+
+// 在同一写事务内查重、新建。带初始进度时 saveRecord 还要写入首条足迹。
+export function saveShelfDraft(draft: ShelfRecord): Promise<{ saved: ShelfRecord } | { duplicates: ShelfRecord[] }> {
+  return db.transaction('rw', db.mediaShelf, db.recordEvents, async () => {
+    const duplicates = await db.mediaShelf.where('kind').equals(draft.kind)
+      .filter(existing => matchesShelfDraft(draft, existing)).toArray()
+    if (duplicates.length) return { duplicates }
+    return { saved: await saveRecord(draft) }
+  })
+}
+
+type Leave = 'exit' | 'back' | ShelfRecord
 type Tools = (row: ShelfRecord) => import('react').ReactNode
-export default function MediaShelfPanel({ close, initial = null, initialKind, initialQuery = '', tools }: {
-  initialQuery?: string; tools?: Tools
+export default function MediaShelfPanel({ close, initial = null, initialKind, initialQuery = '', manual = false, tools }: {
+  initialQuery?: string; manual?: boolean; tools?: Tools
   close: () => void; initial?: ShelfRecord | null; initialKind?: MediaKind
 }) {
   const [kind, setKind] = useState<MediaKind>(initial?.kind ?? initialKind ?? 'movie')
@@ -68,35 +88,58 @@ export default function MediaShelfPanel({ close, initial = null, initialKind, in
     libraryQuery.current?.focus({ preventScroll: true })
     libraryQuery.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
   }
-  const [current, setCurrent] = useState<ShelfRecord | null>(initial)
+  const [current, setCurrent] = useState<ShelfRecord | null>(() => initial ??
+    (manual && initialKind ? manualDraft(initialKind, mediaQuery(initialKind, initialQuery)) : null))
+  // 直达时不挂载搜索页；第一次返回后保留搜索条件、结果和滚动位置。
+  const [finderMounted, setFinderMounted] = useState(!current)
+  const dialog = useRef<HTMLDialogElement>(null)
+  useLayoutEffect(() => {
+    const node = dialog.current
+    if (!node) return
+    const opener = document.activeElement
+    node.showModal()
+    return () => {
+      node.close()
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true })
+    }
+  }, [])
   const body = useRef<HTMLDivElement>(null)
   const restore = useRef<{ top: number; focus: HTMLElement | null }>(null)
-  const select = useCallback((row: ShelfRecord) => {
+  const [candidate, setCandidate] = useState<MediaHit>()
+  const select = useCallback((row: ShelfRecord, hit?: MediaHit) => {
+    setCandidate(hit)
     restore.current = { top: body.current?.scrollTop ?? 0, focus: document.activeElement as HTMLElement | null }
     setCurrent(row)
   }, [])
   useLayoutEffect(() => {
     const node = body.current
-    if (!node || !restore.current) return
-    node.scrollTop = current ? 0 : restore.current.top
-    if (current) node.querySelector('button')?.focus({ preventScroll: true })
-    else {
+    if (!node) return
+    if (current) {
+      node.scrollTop = 0
+      const target = current.updatedAt ? node.querySelector('button') : node.querySelector<HTMLInputElement>('.ms-meta input')
+      target?.focus({ preventScroll: true })
+    } else if (restore.current) {
+      node.scrollTop = restore.current.top
       const saved = restore.current.focus
       if (saved?.isConnected) saved.focus({ preventScroll: true })
-      else node.querySelector('input')?.focus({ preventScroll: true })
+      else node.querySelector<HTMLInputElement>('.ms-find form input')?.focus({ preventScroll: true })
       restore.current = null
     }
   }, [current])
   const editor = useRef({ dirty: false, busy: false })
-  const [discard, confirmDiscard] = useState<'exit' | 'back'>()
-  function leave(how: 'exit' | 'back', force = false) {
+  const [discard, confirmDiscard] = useState<Leave>()
+  function leave(how: Leave, force = false) {
     if (!force && current) {
       if (editor.current.busy) return
       if (editor.current.dirty) { confirmDiscard(how); return }
     }
     confirmDiscard(undefined)
-    if (how === 'back' && !initial) setCurrent(null)
-    else close()
+    if (typeof how === 'object') setCurrent(how)
+    else if (how === 'back' && current && !initial) {
+      restore.current ??= { top: 0, focus: null }
+      setFinderMounted(true)
+      setCurrent(null)
+    } else close()
   }
   const back = () => leave('back')
   const [error, setError] = useState('')
@@ -106,12 +149,12 @@ export default function MediaShelfPanel({ close, initial = null, initialKind, in
   }, [])
   // 本机筛选时保留查找区，不随每次输入重新匹配来源结果和本机候选。
   const finder = useMemo(() => <Finder key={kind} kind={kind} records={records} select={select} initialQuery={initialKind === kind ? initialQuery : ''}/>, [kind, records, initialKind, initialQuery, select])
-  return createPortal(<dialog className="ms-dialog" aria-label="影视书架" ref={node => { if (node && !node.open) node.showModal() }}
+  return createPortal(<dialog className="ms-dialog" aria-label="影视书架" ref={dialog}
     onKeyDown={e => e.stopPropagation()} onCancel={e => { e.preventDefault(); discard ? confirmDiscard(undefined) : back() }} onClick={e => { e.stopPropagation(); if (e.target === e.currentTarget) leave('exit') }}>
     <div className="ms-shell">
       <header className="ms-head ms-mast">
         <LibraryBig aria-hidden="true" size={25}/>
-        <h2>影视书架</h2><small>番账　/　实验室</small>
+        <h2>{current ? mediaLabels[current.kind] : '作品书架'}</h2><small>番账　/　{current ? '作品库' : '分类查找'}</small>
         {!current && <button type="button" className="ms-jump" onClick={findInShelf}>
           <Search size={15} aria-hidden="true" />{library.trash ? '搜已移除' : '搜收藏'}
         </button>}
@@ -120,13 +163,13 @@ export default function MediaShelfPanel({ close, initial = null, initialKind, in
       <div className="ms-body" ref={body}>
         {error && <p role="alert">{error}</p>}
         {discard && <div role="alert" className="ms-discard">
-          <strong>有未保存的更改，确定放弃吗？</strong>
+          <strong>{typeof discard === 'object' ? '放弃草稿并打开已有记录？草稿进度不会写入。' : '有未保存的更改，确定放弃吗？'}</strong>
           <button type="button" autoFocus onClick={() => confirmDiscard(undefined)}>继续编辑</button>
           <button type="button" className="ms-remove" onClick={() => leave(discard, true)}>放弃更改</button>
         </div>}
-        {current && <div inert={!!discard}><Editor key={current.id} initial={current} back={back} tools={tools} direct={!!initial}
-          editor={editor} afterRemove={() => leave('back', true)} /></div>}
-        {!initial && <div hidden={!!current}>
+        {current && <div inert={!!discard}><Editor key={current.id} initial={current} candidate={candidate} back={back} tools={tools} direct={!!initial}
+          editor={editor} openExisting={leave} afterRemove={() => leave('back', true)} /></div>}
+        {finderMounted && <div hidden={!!current}>
           <section className="ms-find">
             <h3>查找作品</h3>
             <div className="ms-tabs choice-track" role="group" aria-label="查找分类"
@@ -149,7 +192,8 @@ export default function MediaShelfPanel({ close, initial = null, initialKind, in
   </dialog>, document.body)
 }
 
-function Finder({ kind, records, select, initialQuery }: { initialQuery: string; kind: MediaKind; records: ShelfRecord[]; select: (row: ShelfRecord) => void }) {
+function Finder({ kind, records, select, initialQuery }: { initialQuery: string; kind: MediaKind; records: ShelfRecord[]; select: (row: ShelfRecord, hit?: MediaHit) => void }) {
+  const ime = useSearchComposition()
   const [q, setQ] = useState(initialQuery), [submitted, setSubmitted] = useState('')
   const [bili, setBili] = useState(() => biliSelected(kind))
   const [mirror, setMirrorChoice] = useState(() => mirrorSelected(kind))
@@ -159,17 +203,9 @@ function Finder({ kind, records, select, initialQuery }: { initialQuery: string;
   const [updates, setUpdates] = useState<SourceUpdate[]>([])
   const [retrying, setRetrying] = useState<MediaSource | null>(null)
   const [error, setError] = useState('')
-  const [offline, setOffline] = useState<MediaHit[]>([])
-  const [catalogError, setCatalogError] = useState(false)
-  useEffect(() => {
-    setOffline([]); setCatalogError(false)
-    if (!q.trim()) return
-    let live = true
-    const timer = setTimeout(() => {
-      void localMatches(kind, q.trim()).then(items => { if (live) setOffline(items) }).catch(() => { if (live) setCatalogError(true) })
-    }, 150)
-    return () => { live = false; clearTimeout(timer) }
-  }, [kind, q])
+  const kinds = useMemo(() => [kind], [kind])
+  const { catalog } = useCatalogSearch(kinds, q.trim())
+  const offline = catalog?.items ?? []
   const request = useRef<AbortController | null>(null)
   useEffect(() => () => request.current?.abort(), [])
   function stopRequest() {
@@ -186,6 +222,8 @@ function Finder({ kind, records, select, initialQuery }: { initialQuery: string;
   }
   function run(once?: MediaSource, byBook = false) {
     const query = q.trim()
+    const warning = publicQueryIssue(kind, query)
+    if (warning) { setError(warning); return }
     const previous = updates.find(u => u.source === once)
     if (once) {
       if (!finished || request.current || submitted !== query) return
@@ -197,7 +235,7 @@ function Finder({ kind, records, select, initialQuery }: { initialQuery: string;
         setExtra(old => [...old, once])
       }
     } else clear()
-    if (!query || /[:：]\/\/|[\x00-\x1f]/.test(query) || !active.length) { setError('请输入作品标题并选择来源，请勿发送网址。'); return }
+    if (!active.length) { setError('请选择来源。'); return }
     setSubmitted(query)
     const ctrl = new AbortController()
     request.current = ctrl
@@ -232,15 +270,14 @@ function Finder({ kind, records, select, initialQuery }: { initialQuery: string;
   const alternatives = availableSources(kind).filter(s => !queried.includes(s) &&
     ['wikidata','wikipedia','tvmaze','openlibrary'].includes(s))
   function draft(h?: MediaHit) {
-    const row = draftRecord(kind, h?.title || criteria.title)
-    if (!h) Object.assign(row, {year:criteria.year, author:criteria.author})
-    if (h) Object.assign(row, { sourceRef: mediaRef(h), links: hitLinks(h), year: h.year || '', author: h.author || '', region: h.region || '', edition: h.edition || '' })
-    select(row)
+    if (!h) return select(manualDraft(kind, queryIssue(q) ? mediaQuery(kind, '') : criteria))
+    select({ ...draftRecord(kind, h.title || criteria.title), sourceRef: mediaRef(h), links: hitLinks(h),
+      year: h.year || '', author: h.author || '', region: h.region || '', edition: h.edition || '' }, h)
   }
   return <>
     <button className="ms-quiet ms-manual" onClick={() => draft()}><BookmarkPlus size={16}/>手动添加</button>
-    <form onSubmit={e => { e.preventDefault(); run() }}>
-      <input aria-label="作品标题" enterKeyHint="search" autoComplete="off" maxLength={100} placeholder={`搜索${mediaLabels[kind]}标题`} value={q} onChange={e => { clear(); setQ(e.target.value) }}/>
+    <form onSubmit={e => { e.preventDefault(); if (!ime.active()) run() }}>
+      <input aria-label="作品标题" {...ime.events} onKeyDown={ime.guard} enterKeyHint="search" autoComplete="off" maxLength={100} placeholder={`搜索${mediaLabels[kind]}标题`} value={q} onChange={e => { clear(); setQ(e.target.value) }}/>
       <button className="ms-primary" disabled={!active.length || !!retrying} type="submit"><Search size={16}/>搜索</button>
     </form>
     {(submitted || results.length > 0) && <div className="ms-feedback">
@@ -284,7 +321,7 @@ function Finder({ kind, records, select, initialQuery }: { initialQuery: string;
       {queried.includes('wikipedia') && <small>中文维基百科按标题与分类消歧页查导语，仅返回资料，不代表平台上架。</small>}
       {queried.includes('wikidata') && <small>维基数据按简介识别分类，阅读和限定年份的作品另核条目。{criteria.author ? '另按公开编号核对署名，不发送填写的作者名。' : '请确认作者和版本。'}</small>}
     </div>
-    {q.trim() && records.filter(r => !removed(r) && r.kind === kind && criteria.matches(r) && [r.title, r.author, r.edition].some(s => s.normalize('NFKC').toLowerCase().includes(criteria.title.normalize('NFKC').toLowerCase()))).map(r => <button className="ms-local" key={r.id} onClick={() => select(r)}><BookmarkCheck size={15}/>本机 · {r.title}　{describe(r)}</button>)}
+    {q.trim() && records.filter(r => !removed(r) && r.kind === kind && matchesLocalShelf(criteria, r)).map(r => <button className="ms-local" key={r.id} onClick={() => select(r)}><BookmarkCheck size={15}/>本机 · {r.title}　{describe(r)}</button>)}
     {error && <p role="alert">{error}</p>}
     {submitted && <div className="ms-states" ref={sourceStates} tabIndex={-1} role="status">{queried.map(s => {
       const u = updates.find(r => r.source === s)
@@ -315,11 +352,12 @@ function Finder({ kind, records, select, initialQuery }: { initialQuery: string;
       <small>只向点选的来源发送本次标题和公开别名，保留已有结果，不更改默认来源。</small>
       <div className="ms-line">{alternatives.map(s => <button type="button" key={s} onClick={() => run(s)}>补查 · {sourceLabels[s]}</button>)}</div>
     </div>}
-    {q.trim() && !/[:：]\/\//.test(q) && <div className="ms-query">
+    {!publicQueryIssue(kind, q) && <div className="ms-query">
       <small>仅按标题在平台内查找</small>
-      <MediaLaunch kind={kind} workKey={`query:${q.trim()}`} title={criteria.title} edition="仅按标题查找，不绑定到收藏" />
+      <MediaLaunch kind={kind} workKey={`query:${criteria.title}`} title={criteria.title} edition="仅按标题查找，不绑定到收藏" />
     </div>}
-    {catalogError && <p role="alert">本机离线目录暂不可用。</p>}
+    {catalog?.failed && <p role="alert">本机离线目录暂不可用。</p>}
+    <CandidateExclusions key={q.trim()} local={catalog?.rejected} updates={updates}/>
     {!!matches.length && <h4 ref={resultHeading} tabIndex={-1}>查找结果 <span>· {matches.length}</span></h4>}
     {matches.map(h => {
       const saved = records.filter(r => r.kind === kind && r.sourceRef === mediaRef(h) && !removed(r))
@@ -360,7 +398,8 @@ function Finder({ kind, records, select, initialQuery }: { initialQuery: string;
   </>
 }
 
-function PositionStep({ label, unit, value, onChange }: {
+function PositionStep({ label, unit, value, onChange, hint }: {
+  hint?: string
   label: string; unit: string; value: number; onChange: (next: number) => void
 }) {
   const id = useId()
@@ -369,6 +408,7 @@ function PositionStep({ label, unit, value, onChange }: {
   return <div className="ms-step">
     <div className="ms-head">
       <label htmlFor={id}>{label}</label>
+      {hint && <small>{hint}</small>}
       {step === 60 && Number.isSafeInteger(value) && value >= 0 && value <= max && <small>{formatResumeTime(value)}</small>}
     </div>
     <div>
@@ -404,7 +444,9 @@ function WorkTitle({ title }: { title: string }) {
   </>
 }
 
-function Editor({ initial, back, tools, direct, editor, afterRemove }: {
+function Editor({ initial, candidate, back, tools, direct, editor, openExisting, afterRemove }: {
+  candidate?: MediaHit
+  openExisting: (record: ShelfRecord) => void
   tools?: Tools; direct: boolean; initial: ShelfRecord; back: () => void; afterRemove: () => void
   editor: { current: { dirty: boolean; busy: boolean } }
 }) {
@@ -413,6 +455,13 @@ function Editor({ initial, back, tools, direct, editor, afterRemove }: {
   const [busy, setBusy] = useState(false)
   type Action = Change['action'] | 'create'
   const [notice, notify] = useState<{ action: Action; text: string; error?: boolean }>()
+  const [duplicates, setDuplicates] = useState<ShelfRecord[]>([])
+  const conflict = useRef<HTMLParagraphElement>(null)
+  useLayoutEffect(() => {
+    if (!duplicates.length) return
+    conflict.current?.focus({ preventScroll: true })
+    conflict.current?.scrollIntoView({ block: 'start' })
+  }, [duplicates])
   const titleInput = useRef<HTMLInputElement>(null)
   const backButton = useRef<HTMLButtonElement>(null)
   const noticeRef = useRef<HTMLParagraphElement>(null)
@@ -427,9 +476,9 @@ function Editor({ initial, back, tools, direct, editor, afterRemove }: {
   const page = userWorkLink(row.kind, pageInput)
   const [bookInput, setBookInput] = useState('')
   const fresh = !row.updatedAt
-  const manualNovel = fresh && row.kind === 'novel' && !row.sourceRef
+  const manualNovel = fresh && row.kind === 'novel' && !info.sourceRef
   const progressChanged = JSON.stringify(row.position) !== JSON.stringify(position)
-  const dirty = !!pageInput.trim() || (manualNovel && !!bookInput.trim()) || progressChanged ||
+  const dirty = (initial.sourceRef !== info.sourceRef && fresh) || !!pageInput.trim() || (manualNovel && !!bookInput.trim()) || progressChanged ||
     (['title', 'year', 'author', 'edition', 'region'] as const).some(k => row[k] !== info[k])
   useLayoutEffect(() => { editor.current = { dirty, busy } }, [editor, dirty, busy])
   const book = manualNovel && bookInput.trim() ? jinjiangBook(bookInput) : null
@@ -443,7 +492,7 @@ function Editor({ initial, back, tools, direct, editor, afterRemove }: {
     <input ref={key === 'title' ? titleInput : undefined} required={key === 'title'} maxLength={key === 'year' ? 12 : 180}
       aria-invalid={key === 'title' && missingTitle || undefined} aria-describedby={key === 'title' && missingTitle ? noticeId : undefined}
       placeholder={key === 'title' ? '请输入作品名' : undefined} value={info[key]}
-      onChange={e => { notify(undefined); setInfo({ ...info, [key]: e.target.value }) }} />
+      onChange={e => { notify(undefined); setDuplicates([]); setInfo({ ...info, [key]: e.target.value }) }} />
   </label>
   async function apply(change?: Change, isUndo = false) {
     if (busy || editor.current.busy) return
@@ -457,7 +506,12 @@ function Editor({ initial, back, tools, direct, editor, afterRemove }: {
     setBusy(true); notify(undefined)
     try {
       if (manualNovel && bookInput.trim() && !book) throw new Error('请填写晋江数字书号或不含章节、跟踪参数的作品页。')
-      const next = change ? await changeRecord(row, change) : await saveRecord({ ...info, ...book, position })
+      const save = () => saveShelfDraft({ ...info, ...book, position })
+      const result = change ? { saved: await changeRecord(row, change) } : candidate?.catalogRevision && info.sourceRef
+        ? await withCatalogLock('shared', async () => { await verifyCatalogSelection(candidate); return save() })
+        : await save()
+      if ('duplicates' in result) return setDuplicates(result.duplicates)
+      const next = result.saved
       if (!change || change.action === 'progress') {
         setUndo(!change || isUndo ? null : next.progressAt !== row.progressAt ? row.position : undo)
         setPosition(next.position)
@@ -473,29 +527,45 @@ function Editor({ initial, back, tools, direct, editor, afterRemove }: {
     notify(undefined)
     setPosition(next)
   }
+  const primaryPosition = position.unit !== '部' && <PositionStep label={`当前${position.unit}数`} unit={position.unit}
+    hint={fresh ? '选填 · 填写后记入足迹' : undefined} value={position.number} onChange={number => editPosition({ ...position, number })}/>
   const meta = <div className="ms-grid ms-meta">
-    {field('title', '作品名')}{field('year', '年份')}
+    {field('title', '作品名')}
+    {fresh && primaryPosition}
+    {field('year', '年份')}
     {field('edition', '版本 / 季度')}{field('region', '地区')}
     {'volume' in position && field('author', '作者 / 笔名')}
   </div>
   const save = <div className="ms-line ms-save">
     <label><input type="checkbox" checked={position.done} onChange={e => editPosition({ ...position, done: e.target.checked })}/>已完成这部作品</label>
-    <button className="ms-primary" disabled={busy} onClick={() => void apply(fresh ? undefined : { action: 'progress', position })}>
+    <button className="ms-primary" disabled={busy} aria-keyshortcuts={fresh ? 'Control+Enter Meta+Enter' : undefined}
+      onClick={() => void apply(fresh ? undefined : { action: 'progress', position })}>
       <Check size={16}/>{fresh ? '确认收藏' : '保存进度'}
     </button>
     {undo && <button disabled={busy || progressChanged} onClick={() => void apply({ action: 'progress', position: undo, undo: true }, true)}><Undo2 size={15}/>撤销上次进度</button>}
     {fresh && feedback('create')}
+    {fresh && notice?.error && candidate?.catalogRevision && info.sourceRef && <button type="button" disabled={busy} onClick={() => {
+      setInfo({ ...info, sourceRef: '', links: [] })
+      notify({ action: 'create', text: '已保留草稿并解除目录关联。核对后可手动收藏。' })
+    }}>保留草稿改手录</button>}
   </div>
-  return <section className="ms-editor" data-fresh={fresh}>
+  return <section className="ms-editor" data-fresh={fresh} inert={fresh && busy} onKeyDown={e => {
+    if (fresh && e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.nativeEvent.isComposing && !e.repeat && e.target instanceof HTMLInputElement) {
+      e.preventDefault()
+      void apply()
+    }
+  }}>
     <div className="ms-head ms-editor-nav">
       <button ref={backButton} className="ms-quiet" onClick={back}><ArrowLeft size={15}/>{direct ? '返回上一页' : '返回书架'}</button>
+      {!initial.updatedAt && !fresh && !removed(row) && <button type="button" disabled={busy || dirty}
+        onClick={() => openExisting(draftRecord(row.kind, ''))}><Plus size={15}/>再录一部</button>}
       {!fresh && !removed(row) && <MediaLaunch kind={row.kind} title={row.title} edition={describe(row)} workKey={row.id} links={row.links}/>}
     </div>
     <div className="ms-card ms-title">
       <Spine kind={row.kind} title={row.title}/>
       <div className="ms-copy">
         {fresh ? <h3>核对收藏</h3> : <WorkTitle key={row.title} title={row.title}/>}
-        <small>{describe(row)} {row.sourceRef}</small>
+        {(!fresh || row.sourceRef) && <small>{describe(row)} {row.sourceRef}</small>}
         {fresh && <small>只需填写作品名，其他信息可稍后补充。</small>}
         {!fresh && <span className="ms-position"><Bookmark size={14}/>{positionLabel(row.position)}</span>}
       </div>
@@ -503,19 +573,30 @@ function Editor({ initial, back, tools, direct, editor, afterRemove }: {
     {feedback('restore')}
     {removed(row) ? <button className="ms-primary" disabled={busy} onClick={() => void apply({ action: 'restore' })}><RotateCcw size={15}/>恢复收藏</button> : <>
       {fresh && meta}
+      {fresh && duplicates.length > 0 && <div className="ms-duplicates">
+        <p ref={conflict} tabIndex={-1} role="alert">此版本已在书架中。可打开已有记录，或填写不同的版本 / 季度再收藏。</p>
+        {duplicates.map((existing, index) => <div key={existing.id} className="ms-duplicate">
+          <div id={`${noticeId}-${index}`}>
+            <strong>{existing.title}</strong>
+            <small>{describe(existing)} · {existing.sourceRef || '手动添加'}</small>
+            <small>{positionLabel(existing.position)}</small>
+          </div>
+          <button aria-describedby={`${noticeId}-${index}`} disabled={busy} onClick={() => openExisting(existing)}>打开已有记录</button>
+        </div>)}
+      </div>}
       {manualNovel && <details>
         <summary><Link2 size={16}/>关联晋江作品（可选）<ChevronDown size={15}/></summary>
-        <label>晋江书号或作品页<input autoComplete="off" maxLength={160} placeholder="填写数字书号或粘贴公开作品页" value={bookInput} onChange={e => { notify(undefined); setBookInput(e.target.value) }} /></label>
+        <label>晋江书号或作品页<input autoComplete="off" maxLength={160} placeholder="填写数字书号或粘贴公开作品页" value={bookInput} onChange={e => { notify(undefined); setDuplicates([]); setBookInput(e.target.value) }} /></label>
         <small>请自行核对书名和作者。书号与规范作品页会随收藏备份和同步；私人链接请在收藏后去「去哪读」添加。</small>
         {book && <small>将关联：{book.links[0].url}</small>}
       </details>}
       <div className="ms-progress">
         <div className="ms-head">
           <h4>{'volume' in position ? '阅读位置' : '观看位置'}</h4>
-          {fresh ? <small>选填</small> : progressChanged ? <small>进度未保存</small> : feedback('create', 'progress')}
+          {fresh ? <small>{primaryPosition ? '更多选填项' : '选填 · 填写后记入足迹'}</small> : progressChanged ? <small>进度未保存</small> : feedback('create', 'progress')}
         </div>
         <div className="ms-grid">
-          {position.unit !== '部' && <PositionStep label={`当前${position.unit}数`} unit={position.unit} value={position.number} onChange={number => editPosition({ ...position, number })}/>}
+          {!fresh && primaryPosition}
           {'volume' in position ? <>
             <label>卷 / 册<input maxLength={50} value={position.volume} onChange={e => editPosition({ ...position, volume: e.target.value })}/></label>
             <label>页码<input type="number" inputMode="numeric" min={0} max={9999999} value={position.page || ''} onChange={e => editPosition({ ...position, page: Number(e.target.value) })}/></label>

@@ -81,8 +81,55 @@ describe('发生日期与回顾', () => {
     try {
       expect((await readTrailData(false)).events).toEqual([])
       expect(query).not.toHaveBeenCalled()
-      expect(buildTrail([], await db.mediaShelf.toArray(), data, false)).toEqual({ entries: [], gaps: [] })
+      expect(buildTrail([], await db.mediaShelf.toArray(), data, false)).toEqual({ entries: [], gaps: [], undated: 0 })
     } finally { query.mockRestore() }
+  })
+
+  it('只导入了动画集数时保留当前位置，不把导入当天记成观看日', async () => {
+    const row = await anime()
+    await applyProgress({ seasonId: row.season.id, source: 'import', toEp: 4 })
+    const imported = (await db.seasons.get(row.season.id))!
+    expect(imported.watchedEps).toBe(4)
+    const data = await readTrailData(false)
+    expect(data.logs).toHaveLength(1)
+    const [log] = data.logs
+    expect(log).toMatchObject({ source: 'import', datePrecision: 'day', toEp: 4 })
+    const trail = buildTrail([{ ...row, season: imported }], [], data, false)
+    expect(trail.entries).toEqual([])
+    expect(filterTrail(trail, allTime, 'anime')).toMatchObject({ undated: 1 })
+    const dated = buildTrail([row], [], { ...data, logs: [
+      { ...log, watchedAt: ts('2024-02-02'), updatedAt: log.at + 1 },
+      { ...log, id: 'confirmed-month', watchedAt: ts('2024-02'), datePrecision: 'month', fromEp: 4, toEp: 6 },
+    ] }, false)
+    expect(dated.entries.map(e => dateKeyOf(e.date))).toEqual(['2024-02-02', '2024-02'])
+  })
+
+  it('只计真正写入的集、期、播出日、章、话、页码和播放位置，各类分列', async () => {
+    const animeRow = await anime()
+    await backfillTrail({ kind: 'anime', row: animeRow }, '2024-03-01', 4)
+    const series = await saveRecord(draftRecord('series', '雾中电台'))
+    const variety = await saveRecord(draftRecord('variety', '夜间茶会'))
+    const dateOnly = await saveRecord(draftRecord('variety', '窗外有声'))
+    const a = await novel(), b = await novel('乙版')
+    const comic = await saveRecord(draftRecord('manga', '雾中电台'))
+    if (!('seconds' in series.position) || !('date' in dateOnly.position) || !('page' in a.position)) throw new Error('夹具位置类型不符')
+    await backfillTrail({ kind: 'shelf', row: series }, '2024-03-01', { ...series.position, number: 7, seconds: 145 })
+    await backfillTrail({ kind: 'shelf', row: variety }, '2024-03-01', { ...variety.position, number: 2 })
+    await backfillTrail({ kind: 'shelf', row: dateOnly }, '2024-03-01', { ...dateOnly.position, date: '2024-02-21' })
+    const aFirst = await backfillTrail({ kind: 'shelf', row: a }, '2024-03-01', { ...a.position, number: 6, page: 50 })
+    if (aFirst.ref.kind !== 'shelf' || !('page' in aFirst.ref.row.position)) throw new Error('需要阅读位置')
+    await backfillTrail({ kind: 'shelf', row: aFirst.ref.row }, '2024-03-02', { ...aFirst.ref.row.position, page: 53 })
+    await backfillTrail({ kind: 'shelf', row: b }, '2024-03-01', { ...b.position, number: 2 })
+    await backfillTrail({ kind: 'shelf', row: comic }, '2024-03-01', { ...comic.position, number: 9 })
+
+    const trail = buildTrail([animeRow], await db.mediaShelf.toArray(), await readTrailData(true), true)
+    const review = reviewTrail(trail.entries)
+    expect(review.anime.episodes).toBe(4)
+    expect(review.units).toEqual(new Map([
+      ['集', 1], ['期', 1], ['日期', 1], ['章', 2], ['话', 1], ['页', 2], ['播放位置', 1],
+    ]))
+    expect(review.count).toBe(8)
+    expect(review.targets).toHaveLength(7)
   })
 })
 
@@ -156,7 +203,7 @@ describe('版本事件与并发保护', () => {
     const events = await db.recordEvents.orderBy('updatedAt').toArray()
     expect(events[1].undoOf).toBe(events[0].id)
     expect(activeEvents(events)).toHaveLength(0)
-    expect(buildTrail([], await db.mediaShelf.toArray(), await readTrailData(true), true)).toEqual({ entries: [], gaps: [] })
+    expect(buildTrail([], await db.mediaShelf.toArray(), await readTrailData(true), true)).toEqual({ entries: [], gaps: [], undated: 0 })
     await expect(undoTrailProgress(first.ref)).rejects.toThrow('变化')
   })
 

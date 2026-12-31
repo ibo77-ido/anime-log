@@ -7,7 +7,8 @@ import { newAssistantCommand, saveAssistantCommand } from '@/lib/assistantReceip
 import { assistantModelSelection, readAssistantResponse, readModelSettings, type ModelProgress } from '@/lib/assistantModels'
 import { arrangementFromText } from '@/lib/arrangementRequest'
 import { searchableNames } from '@/lib/libraryIdentity'
-import { applyProgress } from '@/lib/progress'
+import { applyProgress, continuationFor, continuationLabel, type ApplyResult } from '@/lib/progress'
+import { manualContinuation } from '@/lib/seasonContinuation'
 import { epCeiling, seasonProgressType } from '@/lib/runstate'
 import { setAiringWeekday } from '@/lib/seasonSchedule'
 import { displayLabel, seasonNoOf } from '@/lib/series'
@@ -149,7 +150,27 @@ export function makeSchedulePlan(args: ScheduleSettingArgs, row: SeasonRow) {
     version: season.airingWeekdayAt ?? 0 }
 }
 
-export function makeProgressPlan(args: ProgressArgs, row: SeasonRow) {
+export function previewContinuation(row: SeasonRow, rows?: SeasonRow[]) {
+  const manual = manualContinuation()
+  const target = rows && continuationFor(row.work, row.season, rows.map(r => r.season))
+  let detail = '到达末集后，等待 3 秒转为看完。'
+  if (target?.next?.status === 'wish') {
+    const label = continuationLabel(target.next)
+    detail += manual ? `由你决定是否开始下一季「${label}」。` : `下一季「${label}」将从想看转为在追。`
+  }
+  return { manual, identity: target?.identity, detail }
+}
+
+/** 在助手写入事务内核对预览和实际目标。抛错会同时回滚刚写入的日志及进度。 */
+export function checkContinuation(result: ApplyResult, expected?: ReturnType<typeof previewContinuation>) {
+  if (!result.atEnd && !expected) return
+  if (!expected || !result.continuation || result.continuation.manual !== expected.manual ||
+      (expected.identity != null && expected.identity !== result.continuation.identity)) {
+    throw new Error('接续设置或目标已变化，请重新预览')
+  }
+}
+
+export function makeProgressPlan(args: ProgressArgs, row: SeasonRow, rows?: SeasonRow[]) {
   const { season, work } = row
   const movie = seasonProgressType(work.type, season) === 'movie'
   const limit = movie ? 1 : epCeiling(season)
@@ -157,8 +178,9 @@ export function makeProgressPlan(args: ProgressArgs, row: SeasonRow) {
   if (to < 0 || (limit != null && to > limit)) {
     throw new Error(`当前已看 ${season.watchedEps} 集，可填写 ${limit === null ? '0 集以上' : `0–${limit} 集`}。请重新输入。`)
   }
+  const ending = season.status !== 'done' && to === (movie ? 1 : season.totalEps)
   return { ...targetOf(row), type: 'progress' as const, from: season.watchedEps, to, version: season.progressAt ?? season.updatedAt,
-    limit, status: season.status, movie, ending: season.status !== 'done' && to === (movie ? 1 : season.totalEps) }
+    limit, status: season.status, movie, ending, continuation: ending ? previewContinuation(row, rows) : undefined }
 }
 
 async function readPlanTarget(plan: ReturnType<typeof targetOf>) {
@@ -187,6 +209,7 @@ export async function executeProgressPlan(plan: ReturnType<typeof makeProgressPl
         limit !== plan.limit || movie !== plan.movie || ending !== plan.ending) throw new Error('进度或可观看集数已改变，请获取新的预览')
     const progress = await applyProgress({ seasonId: season.id, toEp: plan.to, source: 'input' })
     if (!progress || progress.to !== plan.to) throw new Error('本次进度没有保存，请核对后重试')
+    checkContinuation(progress, plan.continuation)
     return { message: `${plan.title} · 已看 ${progress.to} 集`, progress }
   })
 }

@@ -5,10 +5,10 @@ import { mediaKinds, mediaRef, type MediaHit } from '../../shared/media-discover
 import { backfillRegion } from './backfillRegion'
 import { backfillSourceId } from './backfillSourceId'
 import { draftRecord } from './mediaStore'
-import { bangumiIndex, discoveryKinds, hitVersions, localVersions, queryIssue, reviewDraft, saveReview } from './discovery'
+import { bangumiIndex, discoveryKinds, hitVersions, localVersions, queryIssue, relatedVersions, reviewDraft, saveReview } from './discovery'
 
 beforeEach(async () => {
-  await Promise.all([db.works.clear(), db.seasons.clear(), db.mediaShelf.clear()])
+  await Promise.all([db.works.clear(), db.seasons.clear(), db.mediaShelf.clear(), db.logs.clear(), db.recordEvents.clear()])
 })
 const hit: MediaHit = { kind: 'novel', source: 'bgm', sourceType: 'subject', sourceId: '17', title: '晴空', year: '2024', author: '小林' }
 
@@ -96,5 +96,43 @@ describe('核对写入', () => {
     await expect(saveReview({ ...draft, kind: 'movie' })).rejects.toThrow(/分类/)
     await expect(saveReview({ ...draft, hit: undefined })).rejects.toThrow(/已有/)
     expect(await db.mediaShelf.count()).toBe(2)
+  })
+})
+
+describe('收藏时可选记进度', () => {
+  it('七类显式进度只产生一条足迹，重复提交不增加也不覆盖，手动动画不补全', async () => {
+    for (const kind of discoveryKinds('all', true)) {
+      const progress = kind === 'movie' ? 1 : 6
+      const draft = { ...reviewDraft(kind, '初雪'), progress }
+      const saved = await saveReview(draft)
+      await expect(saveReview({ ...draft, progress: 0 })).rejects.toThrow(/已有|同名/)
+      const id = saved.id.slice(7)
+      if (kind === 'anime') {
+        expect(await db.seasons.get(id)).toMatchObject({ watchedEps: 6, status: 'watching' })
+        expect(await db.logs.toArray()).toMatchObject([{ seasonId: id, fromEp: 0, toEp: 6 }])
+      } else {
+        expect((await db.mediaShelf.get(id))?.position).toMatchObject({ number: progress, done: kind === 'movie' })
+        expect(await db.recordEvents.where('recordId').equals(id).toArray()).toMatchObject([{ before: { number: 0 }, after: { number: progress } }])
+      }
+    }
+    expect(await db.recordEvents.count()).toBe(6)
+    expect(await db.works.toArray()).toMatchObject([{ skipAutoLookup: true }])
+  })
+  it('电影必须明确标完，非法进度不能产生作品、日志或事件', async () => {
+    for (const kind of ['anime', 'movie', 'novel'] as const) {
+      for (const progress of [-1, 1.1, NaN, 10000000, ...(kind === 'novel' ? [] : [2])]) {
+        await expect(saveReview({ ...reviewDraft(kind, '长夜'), type: 'movie', progress })).rejects.toThrow(/进度/)
+      }
+    }
+    expect(await Promise.all([db.works.count(), db.seasons.count(), db.mediaShelf.count(), db.logs.count(), db.recordEvents.count()])).toEqual([0, 0, 0, 0, 0])
+    await saveReview({ ...reviewDraft('anime', '长夜'), type: 'movie', progress: 1 })
+    expect(await db.seasons.toArray()).toMatchObject([{ watchedEps: 1, status: 'done' }])
+  })
+  it('同名不同版提示不合并、不越界，同来源条目只出现一次', () => {
+    const book = draftRecord('novel', '晴空')
+    const source = { id: `record:${book.id}` as const, title: '晴空', detail: '译本' }
+    const second = { ...book, id: 'two', edition: '再版' }
+    const matches = relatedVersions('novel', ' 晴 空 ', [], [book, second, { ...book, id: 'removed', deletedAt: 1 }, draftRecord('manga', '晴空')], [source])
+    expect(matches.map(v => v.id)).toEqual([source.id, 'record:two'])
   })
 })

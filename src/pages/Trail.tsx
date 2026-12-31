@@ -1,11 +1,12 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { ArrowLeft, CalendarDays, ChartNoAxesColumn, Check, ChevronRight, Ellipsis, Footprints, History, List, Pencil, Plus, Sparkles, Undo2, X } from 'lucide-react'
 import DateInput from '@/components/DateInput'
-import { positionLabel, removed, type Position, type ShelfRecord } from '@/lib/mediaShelf'
+import { positionLabel, type Position, type ShelfRecord } from '@/lib/mediaShelf'
 import { categories, categoryOf, type Category, type LocalKey } from '@/lib/r7'
 import { clockOf } from '@/lib/timeline'
-import { buildTrail, covers, editionLabel, filterTrail, ranges, reviewTrail, seasonLabel, trailRange, trailSpan,
-  type TrailEntry, type TrailFilter, type TrailRange, type TrailRef, type TrailTarget } from '@/lib/trail'
+import { buildTrail, covers, editionLabel, filterTrail, ranges, reviewTrail, samePosition, trailRange, trailSpan,
+  type TrailEntry, type TrailFilter, type TrailRange, type TrailRef, type TrailTarget, type TrailUnit } from '@/lib/trail'
+import { trailKey, trailMatches, trailName, trailPicker, trailPosition } from '@/lib/trailPicker'
 import { captureTrail, loadTrail, restoreTrail, saveTrail, trailPage, type TrailAnchor } from '@/lib/trailSession'
 import { backfillTrail, correctTrailDate, readTrailData, undoTrailChange, undoTrailProgress, type TrailChange } from '@/lib/trailStore'
 import { useLive, useLiveError } from '@/lib/useLive'
@@ -18,14 +19,15 @@ interface Props {
   onEditor?: (editor?: { back: () => void }) => void
   onOpen: (id: LocalKey) => void; onHistory: (seasonId?: string) => void; onAsk: (id: LocalKey) => void
 }
-type Editor = { kind: 'add'; target?: TrailTarget } | { kind: 'date' | 'undo'; target: TrailRef }
+type TrailDraft = { target: TrailTarget; date: string; ep: string; position?: Position }
+type TrailDrafts = Map<LocalKey, TrailDraft>
+type Editor = { kind: 'add'; target?: TrailTarget; drafts?: TrailDrafts } | { kind: 'date' | 'undo'; target: TrailRef }
 type Notice = { text: string; undo?: TrailChange; error?: boolean }
+const inCategory = ({ target }: TrailDraft, category: Category) =>
+  category === 'all' || category === categoryOf(target.kind === 'anime' ? 'anime' : target.row.kind)
 function errorText(error: unknown) {
   return error instanceof Error ? error.message : '未能保存，请重新核对。'
 }
-const keyOf = (target: TrailTarget): LocalKey => target.kind === 'anime' ? `season:${target.row.season.id}` : `record:${target.row.id}`
-const nameOf = (target: TrailTarget) => target.kind === 'anime'
-  ? `${target.row.work.title} · ${seasonLabel(target.row)}` : `${target.row.title} · ${editionLabel(target.row)}`
 
 // 切换试用范围时不能沿用 useLive 的上一帧数据、编辑器草稿或撤销回执。
 export default function Trail(props: Props) {
@@ -38,6 +40,7 @@ function TrailPage({ rows, shelf, mediaLab, onOpen, onAsk, onHistory, onEditor }
   const [limit, setLimit] = useState(initial.limit)
   const [today, setToday] = useState(() => todayText())
   const [editor, setEditor] = useState<Editor>()
+  const [drafts, setDrafts] = useState<TrailDrafts>(() => new Map())
   const [expanded, setExpanded] = useState(() => initial.filter.mode === 'log' && initial.anchor &&
     ['ask', 'season', 'fill', 'undo'].includes(initial.anchor.action) ? initial.anchor.id : '')
   const [notice, setNotice] = useState<Notice>()
@@ -113,11 +116,15 @@ function TrailPage({ rows, shelf, mediaLab, onOpen, onAsk, onHistory, onEditor }
   function start(edit: Editor) {
     pending.current = remember()
     setNotice(undefined)
-    setEditor(edit)
+    setEditor(edit.kind === 'add' ? { ...edit, drafts } : edit)
     if (root.current) root.current.scrollTop = 0
   }
-  function saved(change?: TrailChange) {
+  function closeEditor(remaining?: TrailDrafts) {
+    if (remaining) setDrafts(remaining)
     setEditor(undefined)
+  }
+  function saved(change?: TrailChange, remaining?: TrailDrafts) {
+    closeEditor(remaining)
     if (!change) {
       setNotice({ text: '这次进度已撤销。' })
       return
@@ -140,7 +147,7 @@ function TrailPage({ rows, shelf, mediaLab, onOpen, onAsk, onHistory, onEditor }
 
   return <div className="trail-page" ref={root} role="region" aria-label="足迹">
     {editor ? <TrailEditor onEditor={onEditor} edit={editor} rows={rows} shelf={mediaLab ? shelf : []} category={filter.category}
-      onCancel={() => setEditor(undefined)} onSaved={saved} onHistory={onHistory} /> :
+      entries={group?.entries ?? []} onCancel={closeEditor} onKeep={closeEditor} onSaved={saved} onHistory={onHistory} /> :
       <div className="trail-wrap">
         <header className="trail-bar">
           <div className="trail-line">
@@ -152,7 +159,9 @@ function TrailPage({ rows, shelf, mediaLab, onOpen, onAsk, onHistory, onEditor }
             <button className="trail-history" data-trail-action="history" title="动画历史与批量补记" aria-label="动画历史与批量补记" onClick={() => history()}>
               <History size={18} /><span>动画历史</span>
             </button>
-            <button className="trail-primary" disabled={!data || busy} data-trail-action="add" onClick={() => start({ kind: 'add' })}><Plus size={17} />补记</button>
+            <button className="trail-primary" disabled={!data || busy} data-trail-action="add" onClick={() => start({ kind: 'add' })}>
+              <Plus size={17} />{[...drafts.values()].some(draft => inCategory(draft, filter.category)) ? '继续补记' : '补记'}
+            </button>
           </div>
           <div className="trail-scope">
             <label><CalendarDays size={16} /><select aria-label="时间范围" value={filter.range} onChange={e => update({ range: e.target.value as TrailRange })}>
@@ -177,6 +186,7 @@ function TrailPage({ rows, shelf, mediaLab, onOpen, onAsk, onHistory, onEditor }
         {!range && <p className="trail-error" role="alert">请选好起止日期，结束日不能早于开始日。</p>}
         {group && <>
           {group.partial > 0 && <p className="trail-hint">另有 {group.partial} 条只记到月或年，当前范围未完整覆盖，未计入。</p>}
+          {group.undated > 0 && <p className="trail-hint">{group.undated} 条动画导入进度缺少观看日期。</p>}
           {group.gaps.length > 0 && <details className="trail-gaps">
             <summary>历史从启用记录后开始 · {group.gaps.length} 个版本</summary>
             <p>启用前只有位置，没有发生日期。不推算之前看了几集、读了几章。</p>
@@ -238,6 +248,11 @@ function TrailItem({ entry: e, heading, expanded, onToggle, onOpen, onAsk, onHis
   </>
 }
 
+const reviewUnitLabels: Record<TrailUnit, string> = {
+  集: '影视集数位置', 期: '综艺期数位置', 日期: '综艺播出日期', 部: '电影条目变动', 章: '小说章节位置',
+  话: '漫画话数位置', 页: '阅读页码位置', 播放位置: '播放位置更新',
+}
+
 function Review({ result, limit, onOpen, onAsk }: Pick<Props, 'onOpen' | 'onAsk'> & { result: ReturnType<typeof reviewTrail>; limit: number }) {
   const { anime, units, targets, archived, coarse, count } = result
   return <section className="trail-review" aria-label="本范围回顾">
@@ -248,9 +263,10 @@ function Review({ result, limit, onOpen, onAsk }: Pick<Props, 'onOpen' | 'onAsk'
           <div><span>动画净推进</span><b>{anime.episodes}</b> 集</div>
           <div><span>动画活跃日</span><b>{anime.activeDays}</b> 天</div>
         </>}
-        {Array.from(units, ([unit, n]) => <div key={unit}><span>{unit === '章' ? '小说' : unit === '话' ? '漫画' : '影视'} · 按{unit}记位置</span><b>{n}</b> 次</div>)}
+        {(Object.keys(reviewUnitLabels) as TrailUnit[]).filter(unit => units.has(unit)).map(unit =>
+          <div key={unit}><span>{reviewUnitLabels[unit]}</span><b>{units.get(unit)}</b> 次</div>)}
       </div>
-      {units.size > 0 && <p className="trail-hint">书架按位置变动次数分列，不推算看完的集数、读过的章节或时长。</p>}
+      {units.size > 0 && <p className="trail-hint">书架按填写的位置分列。一条记录可以包含多种位置，次数无法换算成观看时长或阅读量。</p>}
       {coarse > 0 && <p className="trail-hint">{coarse} 条只记到月或年，不计入活跃日。</p>}
     </>}
     {archived > 0 && <p className="trail-hint">回收站中的 {archived} 条单季快照只在记录中展示，不计入回顾。</p>}
@@ -268,25 +284,49 @@ function Review({ result, limit, onOpen, onAsk }: Pick<Props, 'onOpen' | 'onAsk'
   </section>
 }
 
-function TrailEditor({ edit, rows, shelf, category, onCancel, onSaved, onHistory, onEditor }: Pick<Props, 'rows' | 'shelf' | 'onHistory' | 'onEditor'> & {
-  edit: Editor; category: Category; onCancel: () => void; onSaved: (change?: TrailChange) => void
+export function TrailEditor({ edit, rows, shelf, category, entries, onCancel, onKeep, onSaved, onHistory, onEditor }: Pick<Props, 'rows' | 'shelf' | 'onHistory' | 'onEditor'> & {
+  edit: Editor; category: Category; entries: TrailEntry[]; onCancel: (remaining?: TrailDrafts) => void
+  onKeep?: (drafts: TrailDrafts) => void; onSaved: (change?: TrailChange, remaining?: TrailDrafts) => void
 }) {
-  const [target, setTarget] = useState<TrailTarget | undefined>(edit.target)
-  const [position, setPosition] = useState(edit.target?.kind === 'shelf' ? edit.target.row.position : undefined)
-  const [ep, setEp] = useState('')
+  const [initial] = useState(() => edit.kind !== 'add' || !edit.drafts ? undefined : edit.target
+    ? edit.drafts.get(trailKey(edit.target)) : [...edit.drafts.values()].find(draft => inCategory(draft, category)))
+  const [target, setTarget] = useState<TrailTarget | undefined>(initial?.target ?? edit.target)
+  const [position, setPosition] = useState(initial?.position ?? (target?.kind === 'shelf' ? target.row.position : undefined))
+  const [ep, setEp] = useState(initial?.ep ?? '')
   const [query, setQuery] = useState('')
-  const [date, setDate] = useState(() => edit.kind === 'add' ? todayText() : toInputValue(edit.target.kind === 'anime'
+  const [browsing, setBrowsing] = useState(false)
+  const search = useRef<HTMLInputElement>(null)
+  const preview = useRef<HTMLDivElement>(null)
+  const [initialDate] = useState(() => edit.kind === 'add' ? todayText() : toInputValue(edit.target.kind === 'anime'
     ? watchDateOf(edit.target.log) : { ts: edit.target.event.occurredAt, precision: 'day' }))
+  const [date, setDate] = useState(initial?.date ?? initialDate)
+  const [drafts, setDrafts] = useState(() => {
+    const others = new Map(edit.kind === 'add' ? edit.drafts : undefined)
+    if (target) others.delete(trailKey(target))
+    return others
+  })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const heading = useRef<HTMLHeadingElement>(null)
-  const [initialDate] = useState(date)
-  const [leaving, setLeaving] = useState(false)
+  const [leaving, setLeaving] = useState<'back' | { next?: TrailTarget }>()
+  const selected = target ? trailKey(target) : ''
+  const otherInScope = [...drafts.values()].filter(draft => inCategory(draft, category)).length
+  const dirty = date !== initialDate || !!ep || (target?.kind === 'shelf' && !!position && !samePosition(position, target.row.position))
+  function keepCurrent() {
+    const next = new Map<LocalKey, TrailDraft>()
+    if (target && dirty) next.set(trailKey(target), { target, date, ep, position })
+    for (const [key, draft] of drafts) next.set(key, draft)
+    return next
+  }
+  function discard() {
+    if (edit.kind !== 'add') onCancel()
+    else onCancel(edit.target ? drafts : new Map([...drafts].filter(([, draft]) => !inCategory(draft, category))))
+  }
   function back() {
     if (busy) return
-    if (leaving) { setLeaving(false); return }
-    if (ep || date !== initialDate || (position && target?.kind === 'shelf' && position !== target.row.position)) setLeaving(true)
-    else onCancel()
+    if (leaving) { setLeaving(undefined); return }
+    if (dirty || (!edit.target && otherInScope)) setLeaving('back')
+    else discard()
   }
   const backRef = useRef(back)
   useLayoutEffect(() => { backRef.current = back })
@@ -294,24 +334,58 @@ function TrailEditor({ edit, rows, shelf, category, onCancel, onSaved, onHistory
     onEditor?.({ back: () => backRef.current() })
     return () => onEditor?.()
   }, [onEditor])
-  const choices = useMemo(() => {
-    if (edit.target) return []
-    const options: TrailTarget[] = []
-    if (category === 'all' || category === 'anime') {
-      for (const row of rows) if (!row.work.deletedAt) options.push({ kind: 'anime', row })
-    }
-    for (const row of shelf) if (!removed(row) && (category === 'all' || categoryOf(row.kind) === category)) options.push({ kind: 'shelf', row })
-    return options.map(option => ({ option, key: keyOf(option), name: nameOf(option) })).sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'))
-  }, [edit, category, rows, shelf])
-  const filtered = choices.filter(c => c.name.toLowerCase().includes(query.trim().toLowerCase()))
+  const picker = useMemo(() => edit.target ? undefined : trailPicker(rows, shelf, category, entries), [edit, rows, shelf, category, entries])
+  const results = useMemo(() => picker && trailMatches(picker, query), [picker, query])
+  function labelOf(item: TrailTarget) {
+    const name = trailName(item)
+    const code = picker?.byKey.get(trailKey(item))?.code
+    return code && picker?.ambiguous.has(name) ? `${name} · ${code}` : name
+  }
   useLayoutEffect(() => { heading.current?.focus({ preventScroll: true }) }, [])
-  function pick(key: string) {
-    const next = choices.find(c => c.key === key)?.option
-    setTarget(next)
-    setEp('')
-    setPosition(next?.kind === 'shelf' ? next.row.position : undefined)
+  useLayoutEffect(() => {
+    if (picker && target && !browsing && document.activeElement?.tagName !== 'SELECT') preview.current?.focus()
+  }, [target, browsing, !!picker])
+  function pick(next?: TrailTarget, keep = true) {
+    const key = next ? trailKey(next) : undefined
+    if (key === selected) { setBrowsing(false); return }
+    if (dirty && !leaving) { setLeaving({ next }); return }
+    setLeaving(undefined)
+    const parked = keep ? keepCurrent() : new Map(drafts)
+    // 草稿保留起初核对的记录版本，返回后仍由写入入口拒绝覆盖别处已更新的进度。
+    const previous = key ? parked.get(key) : undefined
+    if (key) parked.delete(key)
+    setDrafts(parked)
+    setBrowsing(false)
+    setTarget(previous?.target ?? next)
+    setEp(previous?.ep ?? '')
+    setPosition(previous?.position ?? (next?.kind === 'shelf' ? next.row.position : undefined))
     setError('')
-    if (next?.kind === 'shelf' && date.length !== 10) setDate(todayText())
+    setDate(previous?.date ?? initialDate)
+  }
+  function searchKey(e: KeyboardEvent<HTMLDivElement>) {
+    if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229 || !results || e.altKey || e.ctrlKey || e.metaKey) return
+    if (e.key === 'Escape' && (query || (target && browsing))) {
+      e.preventDefault()
+      e.stopPropagation()
+      search.current?.focus()
+      setQuery('')
+      setBrowsing(false)
+      return
+    }
+    // 多项匹配必须先明确选中一项；按钮本身支持 Enter / 空格，搜索框永不提交进度。
+    if (e.key === 'Enter' && e.target === search.current) {
+      e.preventDefault()
+      if (!e.repeat && query.trim() && results.matches.length === 1) pick(results.matches[0].target)
+      return
+    }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+    const buttons = Array.from(e.currentTarget.querySelectorAll('button'))
+    if (!buttons.length) return
+    e.preventDefault()
+    const index = buttons.findIndex(button => button === e.target)
+    const next = e.key === 'ArrowDown' ? index + 1 : index < 0 ? buttons.length - 1 : index - 1
+    const control = buttons[next] ?? search.current
+    control?.focus()
   }
   async function save() {
     if (busy || !target) return
@@ -322,32 +396,55 @@ function TrailEditor({ edit, rows, shelf, category, onCancel, onSaved, onHistory
         await undoTrailProgress(edit.target)
         onSaved()
       } else if (edit.kind === 'date') onSaved(await correctTrailDate(edit.target, date))
-      else onSaved(await backfillTrail(target, date, target.kind === 'anime' ? Number(ep) : position!))
+      else onSaved(await backfillTrail(target, date, target.kind === 'anime' ? Number(ep) : position!), drafts)
     } catch (e) { setError(errorText(e)) } finally { setBusy(false) }
   }
   const title = edit.kind === 'add' ? '补记足迹' : edit.kind === 'date' ? '修改发生日期' : '撤销这次进度'
   return <section className="trail-editor" onKeyDown={e => {
-    if (e.key === 'Escape' && !busy && !e.nativeEvent.isComposing) { e.stopPropagation(); back() }
+    if (e.key === 'Escape' && !busy && !e.nativeEvent.isComposing && e.nativeEvent.keyCode !== 229) { e.stopPropagation(); back() }
   }}>
     <button disabled={busy} onClick={back}><ArrowLeft size={17}/>返回足迹</button>
     <h2 tabIndex={-1} ref={heading}>{title}</h2>
     {leaving && <div className="trail-save" role="group" aria-label="未保存的足迹">
-      <span>放弃未保存的修改？</span>
-      <button autoFocus onClick={() => setLeaving(false)}>继续编辑</button>
-      <button onClick={onCancel}>放弃更改</button>
+      <span>{leaving === 'back' ? '还有未保存的修改。' : leaving.next ? '是否保留当前草稿并改选「' + labelOf(leaving.next) + '」？' : '是否保留当前草稿并清空选择？'}</span>
+      <button autoFocus onClick={() => setLeaving(undefined)}>继续编辑</button>
+      {leaving === 'back' ? <>
+        {edit.kind === 'add' && onKeep && <button onClick={() => onKeep(keepCurrent())}>保留草稿并返回</button>}
+        <button onClick={discard}>放弃更改</button>
+      </> : <>
+        <button onClick={() => pick(leaving.next)}>{leaving.next ? '保留草稿并改选' : '保留草稿并清空'}</button>
+        <button onClick={() => pick(leaving.next, false)}>{leaving.next ? '放弃并改选' : '放弃并清空'}</button>
+      </>}
     </div>}
-    <fieldset disabled={busy || leaving} aria-label={title}>
-      {!edit.target && <>
-        {choices.length > 8 && <label>查找收藏<input type="search" value={query} placeholder="输入作品名、季名或版本" onChange={e => { setQuery(e.target.value); pick('') }}/></label>}
-        <label>原季或版本 · {categories[category]}<select value={target ? keyOf(target) : ''} onChange={e => pick(e.target.value)}>
-          <option value="">{filtered.length ? '选择一项' : '没有匹配的收藏'}</option>
-          {filtered.map(c => <option key={c.key} value={c.key}>{c.name} · {c.key.slice(-6)}</option>)}
+    <fieldset disabled={busy || !!leaving} aria-label={title}>
+      {picker && results && <>
+        {picker.choices.length > 0 ? <div className="trail-search" onKeyDown={searchKey}>
+          <label>查找收藏<input type="search" ref={search} value={query} placeholder="输入作品名、季名或版本"
+            onFocus={() => setBrowsing(true)} onChange={e => { setQuery(e.target.value); setBrowsing(true) }}/></label>
+          {(!target || browsing) && <>
+            <small role="status">{results.quick.length ? results.label : '没有匹配的收藏'}
+              {!!results.quick.length && <span className="trail-keys">↑↓ 定位 · 回车选中</span>}
+            </small>
+            {results.quick.length > 0 && <div role="group" aria-label={results.label}>
+              {results.quick.map(c => <button key={c.key} type="button" className="trail-choice" aria-pressed={c.key === selected} onClick={() => pick(c.target)}>
+                <b>{labelOf(c.target)}</b>
+                <span>{trailPosition(c.target)}</span>
+              </button>)}
+            </div>}
+          </>}
+        </div> : <p role="status">当前分类暂无可补记的收藏。</p>}
+        <label>原季或版本 · {categories[category]}<select value={selected} disabled={!picker.choices.length}
+          onChange={e => pick(picker.byKey.get(e.target.value as LocalKey)?.target)}>
+          <option value="">{results.matches.length ? '选择一项' : '没有匹配的收藏'}</option>
+          {target && !results.matches.some(c => c.key === selected) && <option value={selected}>已选 · {labelOf(target)}</option>}
+          {results.matches.map(c => <option key={c.key} value={c.key}>{c.name} · {c.code}</option>)}
         </select></label>
       </>}
+      {picker && otherInScope > 0 && <p className="trail-hint" role="status">另有 {otherInScope} 个目标的草稿，选回原季或版本可继续。</p>}
       {target && <>
-        <div className="trail-preview">
-          <b>{nameOf(target)}</b>
-          {edit.kind === 'add' ? <span>当前位置：{target.kind === 'anime' ? `已看 ${target.row.season.watchedEps} 集` : positionLabel(target.row.position)}</span>
+        <div className="trail-preview" ref={preview} tabIndex={-1}>
+          <b>{labelOf(target)}</b>
+          {edit.kind === 'add' ? <span>当前位置：{trailPosition(target)}</span>
             : <span>{edit.target.kind === 'anime' ? `${edit.target.log.fromEp} → ${edit.target.log.toEp} 集`
               : `${positionLabel(edit.target.event.before)} → ${positionLabel(edit.target.event.after)}`}</span>}
         </div>

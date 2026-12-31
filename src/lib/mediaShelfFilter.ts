@@ -1,4 +1,5 @@
 import type { MediaKind } from '../../shared/media-discovery.mjs'
+import { localMediaQuery } from './mediaQuery'
 import { hasProgress } from './mediaResume'
 import { removed, shelfTime, type ShelfRecord } from './mediaShelf'
 
@@ -38,10 +39,10 @@ export function orderedShelf(records: readonly ShelfRecord[], trash: boolean, so
 }
 
 export function filterShelf(entries: ReturnType<typeof orderedShelf>, query: string, kind: ShelfView['kind'], status: ShelfView['status']) {
-  const terms = normalize(query).split(/\s+/).filter(Boolean)
-  if (!terms.length && kind === 'all' && status === 'all') return entries
+  if (!query.trim() && kind === 'all' && status === 'all') return entries
+  const search = localMediaQuery(query)
   return entries.filter(entry => (kind === 'all' || entry.row.kind === kind) &&
-    (status === 'all' || entry.status === status) && terms.every(term => entry.text.includes(term)))
+    (status === 'all' || entry.status === status) && search(entry.text, entry.row.year, entry.row.author))
 }
 
 const pageSize = 24

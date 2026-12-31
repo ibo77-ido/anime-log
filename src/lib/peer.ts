@@ -39,6 +39,38 @@ export type PeerMode = 'library' | 'files'
 export interface PeerFile { name: string; bytes: number; base64: string }
 export const MAX_PEER_FILE_BYTES = 8 * 1024 * 1024
 
+const PEER_HISTORY = 'anime-log-peer-history'
+type PeerOutcome = 'verified' | 'different' | 'failed'
+export interface PeerHistory {
+  attemptedAt: number
+  succeededAt: number | null
+  outcome: PeerOutcome
+}
+
+export function readPeerHistory(): PeerHistory | null {
+  try {
+    const data = JSON.parse(localStorage.getItem(PEER_HISTORY) ?? 'null')
+    const stamp = (n: number) => Number.isSafeInteger(n) && n > 0 && n <= 8640000000000000
+    if (!data || !stamp(data.attemptedAt) || !['verified', 'different', 'failed'].includes(data.outcome)) return null
+    return { attemptedAt: data.attemptedAt, succeededAt: stamp(data.succeededAt) ? data.succeededAt : null, outcome: data.outcome }
+  } catch { return null }
+}
+
+// 只留库同步的时间与结果。文件互传、配对码、设备地址和错误正文不进入历史。
+export function recordPeerAttempt(attemptedAt: number, outcome: PeerOutcome): PeerHistory {
+  const previous = readPeerHistory()
+  const succeededAt = outcome === 'verified' ? Date.now() : previous?.succeededAt ?? null
+  const history = { attemptedAt, outcome, succeededAt }
+  try { localStorage.setItem(PEER_HISTORY, JSON.stringify(history)) } catch { /* 受限环境只显示本次会话 */ }
+  return history
+}
+
+export function peerHistoryLabel(history: PeerHistory | null) {
+  const time = (at?: number | null) => at ? new Date(at).toLocaleString('zh-CN') : '暂无记录'
+  const outcome = { verified: '已核对一致', different: '仍有差异', failed: '失败' }
+  return `设备同步 · 最近成功 ${time(history?.succeededAt)} · 最近尝试 ${time(history?.attemptedAt)}${history ? '（' + outcome[history.outcome] + '）' : ''}`
+}
+
 export interface PeerProgress {
   phase: PeerPhase
   /** 给用户看的一句话，别用内部术语 */

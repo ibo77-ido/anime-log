@@ -1,0 +1,33 @@
+.season-continuation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  gap: 4px 8px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.season-continuation small { flex-basis: 100%; }
+.season-continuation button {
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  padding-inline: 10px;
+  border-radius: 10px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.assistant-host .toast:has(.season-continuation) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  padding-block: 8px;
+  border-radius: 16px;
+  max-height: min(50dvh, 320px);
+  overflow-y: auto;
+  pointer-events: auto;
+}
+.toast:has(.season-continuation) > [role=status] { grid-column: 1 / -1; }
+.toast:has(.season-continuation) .toast-target { display: inline; margin-right: 8px; white-space: normal; }

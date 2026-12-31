@@ -5,6 +5,7 @@ import { cp, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { preview } from 'vite'
 import { withMediaServer } from './media-lab/service.mjs'
+import { captureSearch, openProbePanel, selectProbeSources } from './media-lab/probe-ui.mjs'
 import { parseBangumiMedia, requestMedia } from '../shared/media-discovery.mjs'
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright')
@@ -148,6 +149,10 @@ async function openShelf(page, kind) {
   await click(categories, '全部')
   await click(page.locator('.cl-toolbar'), '手动添加')
   await click(page.locator('[aria-label="选择手动添加的类型"]'), kind)
+  const shelf = page.locator('.ms-dialog')
+  await shelf.getByLabel('作品名', { exact: true }).waitFor()
+  assert.equal(await shelf.locator('.ms-title .ms-spine').getAttribute('data-kind'), cases.find(c => c[1] === kind)[0])
+  await click(shelf, '返回书架')
   const tabs = page.getByRole('group', { name: '查找分类' })
   assert.equal(await button(tabs, kind).getAttribute('aria-pressed'), 'true')
 }
@@ -157,7 +162,27 @@ async function dataSettings(page) {
   await settings.getByRole('tab', { name: '数据', exact: true }).click()
   return settings
 }
+async function checkProbe(browser, base, mobile) {
+  const { ctx, page, requests } = await setup(browser, base, mobile)
+  try {
+    const shelf = await openProbePanel(page)
+    for (const [i, [, label,, query]] of cases.entries()) {
+      assert.deepEqual(await selectProbeSources(shelf, label, ['bgm'], false), ['bgm'])
+      await fill(shelf, '作品标题', query)
+      const result = await shelf.evaluate(captureSearch)
+      const ref = 'bgm:subject:' + (3100 + i)
+      assert.deepEqual(result.states, { bgm: 'ok' })
+      assert.deepEqual(result.results, [ref])
+      assert.deepEqual(result.resultSources, { [ref]: 'bgm' })
+      assert(result.firstCandidateMs !== null && result.firstCandidateMs <= result.ms)
+    }
+    assert.deepEqual(requests, [...cases.map(c => ['bgm', c[3]]), ['bgm', '航海王']])
+    assert.deepEqual(await idb(page), [])
+    console.log('通过：模拟六类采集入口、首候选、逐卡 ID 与来源，无实网或真实计分', mobile ? 'PWA' : '桌面')
+  } finally { await ctx.close() }
+}
 async function exercise(browser, base, mobile) {
+  await checkProbe(browser, base, mobile)
   const { ctx, page, requests, delayNextBgm } = await setup(browser, base, mobile)
   const shelf = page.locator('.ms-dialog'), launch = page.locator('.ml-dialog')
   const jump = async (label, target) => {

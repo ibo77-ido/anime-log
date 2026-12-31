@@ -1,9 +1,11 @@
 import { db } from '@/db'
 import { hasJournal, journalKeys } from '../../shared/journal.mjs'
 import { snapshotTables, applyJournal } from './r7Journal'
+import { mediaLabels, positionLabel, removed } from './mediaShelf'
+import type { Journal } from './r7'
+import { buildSnapshot, findIdentityConflicts, mergeSnapshot, projectSnapshot, type Snapshot } from '@/lib/backup'
 
 export const journalLabels = { relations: '个人关系', personalPlans: '日程计划', recordStates: '意愿与发行', recordEvents: '进度事件' }
-import { buildSnapshot, findIdentityConflicts, mergeSnapshot, projectSnapshot, type Snapshot } from '@/lib/backup'
 
 export const LIBRARY_ROWS = [
   { key: 'works', label: '作品', unit: '部' },
@@ -25,7 +27,8 @@ function activeLibrary(snapshot: Snapshot) {
   const workIds = new Set(works.map(work => work.id))
   const seasons = snapshot.seasons.filter(season => workIds.has(season.workId))
   const seasonIds = new Set(seasons.map(season => season.id))
-  return { works, seasons, logs: snapshot.logs.filter(log => seasonIds.has(log.seasonId)), mediaShelf: snapshot.mediaShelf ?? [] }
+  const mediaShelf = (snapshot.mediaShelf ?? []).filter(row => !removed(row))
+  return { works, seasons, logs: snapshot.logs.filter(log => seasonIds.has(log.seasonId)), mediaShelf }
 }
 
 export function backupCounts(snapshot: Snapshot) {
@@ -68,8 +71,46 @@ function indexLabels(snapshot: Snapshot) {
   const works = new Map(snapshot.works.map(work => [work.id, work.title]))
   const seasons = new Map(snapshot.seasons.map(season => [season.id, `${works.get(season.workId) ?? season.workId} · ${season.label}`]))
   const logs = new Map(snapshot.logs.map(log => [log.id, `${seasons.get(log.seasonId) ?? log.seasonId} · 第 ${log.fromEp}${log.toEp === log.fromEp ? '' : `–${log.toEp}`} 集`]))
-  const mediaShelf = new Map((snapshot.mediaShelf ?? []).map(row => [row.id, `${row.title} · ${row.kind}`]))
+  const mediaShelf = new Map((snapshot.mediaShelf ?? []).map(row => [row.id,
+    [row.title, mediaLabels[row.kind], row.author, row.year, row.edition].filter(Boolean).join(' · ')]))
   return { works, seasons, logs, mediaShelf, graves: new Map<string, string>() }
+}
+
+type JournalRow = Journal[keyof Journal][number]
+
+function journalName(row: JournalRow, labels: ReturnType<typeof indexLabels>) {
+  const name = (key: string) => {
+    const id = key.slice(key.indexOf(':') + 1)
+    if (key.startsWith('record:')) return labels.mediaShelf.get(id) ?? '已移除的书架版本'
+    if (key.startsWith('season:')) return labels.seasons.get(id) ?? '已移除的季度'
+    return labels.works.get(id) ?? '已移除的作品'
+  }
+  if ('from' in row) return `${name(row.from)} → ${name(row.to)}`
+  if ('target' in row) return `${name(row.target)} · ${row.day}`
+  if ('recordId' in row) return `${name('record:' + row.recordId)} · ${positionLabel(row.after)}`
+  return name('record:' + row.id)
+}
+
+function journalSummary(before: Snapshot, incoming: Snapshot, expected: Snapshot) {
+  const labels = indexLabels(expected)
+  const active = (rows: JournalRow[] = []) => rows.filter(row => !('deletedAt' in row && row.deletedAt))
+  return journalKeys.map(key => {
+    const prior = active(before.journal?.[key])
+    const source = active(incoming.journal?.[key])
+    const target = active(expected.journal?.[key])
+    const local = new Map(prior.map(row => [row.id, row]))
+    const remote = new Map(source.map(row => [row.id, row]))
+    const label = journalLabels[key]
+    const describe = (row: JournalRow) => `${label} · ${journalName(row, labels)}`
+    const updates = target.flatMap(row => {
+      const old = local.get(row.id), other = remote.get(row.id)
+      if (!old) return ['新增' + describe(row)]
+      if (!other || sameRecord(old, other)) return []
+      return [(sameRecord(old, row) ? '保留本机' : '采用备份') + describe(row)]
+    })
+    return { key, label, before: prior.length, source: source.length, target: target.length,
+      removed: absent(prior, target).map(describe), updates }
+  })
 }
 
 function absent<T extends { id: string }>(rows: T[], inRows: { id: string }[]): T[] {
@@ -78,6 +119,7 @@ function absent<T extends { id: string }>(rows: T[], inRows: { id: string }[]): 
 }
 
 export async function planMigration(incoming: Snapshot, local?: Snapshot) {
+  const sourceAtPreview = JSON.stringify(incoming)
   const before = local ?? await buildSnapshot()
   const empty = !before.works.length && !before.seasons.length && !before.logs.length && !before.graves?.length && !before.mediaShelf?.length && !hasJournal(before.journal)
   const { expected, conflicts, identities } = empty
@@ -88,8 +130,28 @@ export async function planMigration(incoming: Snapshot, local?: Snapshot) {
   const target = activeLibrary(expected)
   const beforeLabels = indexLabels(before)
   const incomingLabels = indexLabels(incoming)
+  const journal = journalSummary(before, incoming, expected)
+  const localShelf = new Map(prior.mediaShelf.map(row => [row.id, row]))
+  const sourceShelf = new Map(source.mediaShelf.map(row => [row.id, row]))
+  const shelfChanges = target.mediaShelf.flatMap(row => {
+    const old = localShelf.get(row.id), other = sourceShelf.get(row.id)
+    if (!other || (old && sameRecord(old, other))) return []
+    const name = incomingLabels.mediaShelf.get(row.id)
+    if (!old) return [`新增 ${name} · ${positionLabel(row.position)}`]
+    const localName = beforeLabels.mediaShelf.get(row.id)
+    const keepLocal = row.edition === old.edition && row.title === old.title && row.author === old.author && row.year === old.year
+    const identity = localName === name ? name : `本机 ${localName} · 备份 ${name} · ${keepLocal ? '保留本机版本' : '采用备份版本'}`
+    const action = sameRecord(old.position, row.position) ? '保留本机进度' : '采用备份进度'
+    return [`${identity} · 本机 ${positionLabel(old.position)} · 备份 ${positionLabel(other.position)} · ${action}`]
+  })
   const targetSeasons = new Map(target.seasons.map(season => [season.id, season]))
   const localSeasons = new Map(prior.seasons.map(season => [season.id, season]))
+  const incomingProgress = source.seasons.flatMap(season => {
+    const existing = localSeasons.get(season.id)
+    const final = targetSeasons.get(season.id)
+    if (!existing || !final || existing.watchedEps === final.watchedEps) return []
+    return [`${beforeLabels.seasons.get(season.id)} · 本机已看 ${existing.watchedEps} 集，合并后已看 ${final.watchedEps} 集`]
+  })
   const keptProgress = source.seasons.flatMap(season => {
     const existing = localSeasons.get(season.id)
     const final = targetSeasons.get(season.id)
@@ -97,24 +159,30 @@ export async function planMigration(incoming: Snapshot, local?: Snapshot) {
       (season.watchedEps === final.watchedEps && season.status === final.status)) return []
     return [{ name: beforeLabels.seasons.get(season.id) ?? season.label, incoming: season, final }]
   })
+  const retained = conflicts.length ? {
+    works: new Set(target.works.map(row => row.id)), seasons: targetSeasons, logs: new Set(target.logs.map(row => row.id)),
+  } : null
   return {
-    incoming, before, expected, empty,
+    incoming, before, expected, empty, journal, shelfChanges,
+    matchesSource: (source: Snapshot) => JSON.stringify(source) === sourceAtPreview,
     sourceCounts: countRows(source), beforeCounts: countRows(prior), targetCounts: countRows(target),
     added: countRows({ works: absent(target.works, prior.works), seasons: absent(target.seasons, prior.seasons), logs: absent(target.logs, prior.logs),
-      mediaShelf: absent(expected.mediaShelf ?? [], before.mediaShelf ?? []) }),
+      mediaShelf: absent(target.mediaShelf, prior.mediaShelf) }),
     removed: {
       works: absent(prior.works, target.works).map(({ id }) => beforeLabels.works.get(id) ?? id),
       seasons: absent(before.seasons, expected.seasons).map(({ id }) => beforeLabels.seasons.get(id) ?? id),
       logs: absent(before.logs, expected.logs).map(({ id }) => beforeLabels.logs.get(id) ?? id),
-      mediaShelf: absent(before.mediaShelf ?? [], expected.mediaShelf ?? []).map(({ id }) => beforeLabels.mediaShelf.get(id) ?? id),
+      mediaShelf: absent(prior.mediaShelf, target.mediaShelf).map(({ id }) => beforeLabels.mediaShelf.get(id) ?? id),
+      journal: journal.flatMap(row => row.removed),
     },
     excluded: LIBRARY_ROWS.flatMap(({ key, label }) => absent<{ id: string }>(source[key], target[key]).map(({ id }) => ({
       label, name: incomingLabels[key].get(id) ?? id, issue: '合并后未进入在库清单，请核对删除状态',
     }))),
-    keptProgress,
+    keptProgress, incomingProgress,
     conflicts: conflicts.map(({ kind, id }) => {
       const key = kind === 'work' ? 'works' : kind === 'season' ? 'seasons' : 'logs'
-      return { name: beforeLabels[key].get(id) ?? incomingLabels[key].get(id) ?? id, issue: '删除和后续修改存在冲突' }
+      const issue = retained?.[key].has(id) ? '删除后又有修改，保留在库记录' : '删除后又有修改，维持删除状态'
+      return { name: beforeLabels[key].get(id) ?? incomingLabels[key].get(id) ?? id, issue }
     }),
     identities,
   }
@@ -126,9 +194,16 @@ export class MigrationChangedError extends Error {
   constructor() { super('本机番库在预览后有变动。请重新核对预览，再确认一次') }
 }
 
-export async function applyMigration(plan: MigrationPlan): Promise<void> {
+export class MigrationSourceChangedError extends Error {
+  constructor() { super('来源备份已变化或无法读取。请重新选择文件并核对预览') }
+}
+
+export async function applyMigration(plan: MigrationPlan, source = plan.incoming): Promise<void> {
   return db.transaction('rw', snapshotTables(), async () => {
     const current = await buildSnapshot()
+    if (!plan.matchesSource(source) || (source !== plan.incoming && !plan.matchesSource(plan.incoming))) {
+      throw new MigrationSourceChangedError()
+    }
     if (!sameRecord(plan.before.journal, current.journal) || ALL_ROWS.some(({ key }) => changedIds(plan.before[key] ?? [], current[key] ?? []).length > 0)) {
       throw new MigrationChangedError()
     }

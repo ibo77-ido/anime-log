@@ -4,10 +4,11 @@ import { createWork, db, softDeleteWork } from '@/db'
 import { buildSnapshot, mergeSnapshot, type Snapshot } from '@/lib/backup'
 import { inspectBackup, serializeBackup } from '@/lib/backupFile'
 import { draftRecord } from '@/lib/mediaStore'
+import { snapshotTables } from '@/lib/r7Journal'
 import { applyMigration, auditMigration, backupCounts, MigrationChangedError, planMigration } from '@/lib/migration'
 
 async function clearLibrary() {
-  await Promise.all([db.works.clear(), db.seasons.clear(), db.logs.clear(), db.graves.clear(), db.mediaShelf.clear()])
+  await Promise.all(snapshotTables().map(table => table.clear()))
 }
 
 beforeEach(clearLibrary)
@@ -47,6 +48,46 @@ describe('备份文件完整性', () => {
 })
 
 describe('搬家预览和对账', () => {
+  it('确认前核对来源内容，预览后同一份来源有变化就拒绝写入', async () => {
+    const { snapshot } = await createLibrary()
+    await clearLibrary()
+    const plan = await planMigration(snapshot)
+    snapshot.seasons[0].watchedEps++
+    await expect(applyMigration(plan)).rejects.toThrow('来源')
+    expect(await db.works.count()).toBe(0)
+    const fresh = await planMigration(snapshot)
+    await applyMigration(fresh)
+    expect((await auditMigration(fresh)).differences).toEqual([])
+  })
+
+  it('移除小说、关系、计划和事件要列出受影响版本，重复合并旧备份不会复活', async () => {
+    const { season, at } = await createLibrary()
+    const row = { ...draftRecord('novel', '辨认版本'), edition: '旧译本', updatedAt: at, progressAt: at }
+    const target = `record:${row.id}` as const
+    await db.mediaShelf.add(row)
+    await db.personalPlans.add({ id: 'plan', target, day: '2027-01-02', updatedAt: at })
+    await db.relations.add({ id: 'edge', from: target, to: `season:${season.id}`, kind: 'adaptation', source: 'user', status: 'confirmed', evidence: '', updatedAt: at })
+    await db.recordEvents.add({ id: 'event', recordId: row.id, before: row.position, after: { ...row.position, number: 2 }, occurredAt: at, recordedAt: at, updatedAt: at })
+    const older = await buildSnapshot()
+    const source = read(older)
+    source.mediaShelf![0].deletedAt = at + 100
+    for (const rows of [source.journal!.relations, source.journal!.personalPlans, source.journal!.recordEvents]) {
+      rows[0].updatedAt = rows[0].deletedAt = at + 100
+    }
+    const plan = await planMigration(source)
+    expect(plan.targetCounts.mediaShelf).toBe(0)
+    expect(plan.removed.mediaShelf).toEqual([expect.stringContaining('旧译本')])
+    expect(plan.removed.journal).toHaveLength(3)
+    expect(plan.removed.journal.every(name => name.includes('旧译本'))).toBe(true)
+    expect(backupCounts(source).trash.mediaShelf).toBe(1)
+    await applyMigration(plan)
+    expect((await auditMigration(plan)).differences).toEqual([])
+    const replay = await planMigration(older)
+    await applyMigration(replay)
+    expect((await auditMigration(plan)).differences).toEqual([])
+    expect(replay.added.mediaShelf).toBe(0)
+  })
+
   it('迁移影视与阅读进度和已核实入口，校验回读且只合并较新的位置', async () => {
     const row = draftRecord('novel', '测试小说')
     row.author = '作者'

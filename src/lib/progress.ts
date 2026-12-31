@@ -1,8 +1,11 @@
 import { db, uid } from '@/db'
 import { progressUndoConflict, receiptInUndoWindow } from '@/lib/assistantReceipt'
 import { epCeiling, finishTarget, seasonProgressType } from '@/lib/runstate'
+import { manualContinuation } from '@/lib/seasonContinuation'
 import { clearCompletedResume, validResumePoint } from '@/lib/resume'
-import type { DatePrecision, LogSource, ProgressLog, ResumePoint, Season, Status } from '@/types'
+import { searchScope, specialRequest, withoutSearchScope } from '@/lib/searchScope'
+import { isStandaloneItem } from '@/lib/standalone'
+import type { DatePrecision, LogSource, MediaType, ProgressLog, ResumePoint, Season, Status, Work } from '@/types'
 
 export interface ApplyResult {
   seasonId: string
@@ -11,6 +14,8 @@ export interface ApplyResult {
   to: number
   /** 进度已在最后一集，但状态还不是「看完」——交给 UI 延时转状态 */
   atEnd: boolean
+  /** 延时结算只能使用记末集时已经核对过的相邻季。 */
+  continuation?: { manual: boolean; identity: string }
 }
 
 /** 离开「看完」时该恢复成什么。老数据没有 prevStatus 时退回「在追」。 */
@@ -141,12 +146,15 @@ export async function applyProgress(params: {
     await db.seasons.update(seasonId, patch)
     await db.works.update(season.workId, { updatedAt: now })
 
+    const atEnd = reachedEnd && season.status !== 'done'
+    const continuation = atEnd && work ? await continuationTarget(work, season) : undefined
     return {
       seasonId,
       logId,
       from,
       to: target,
-      atEnd: reachedEnd && season.status !== 'done',
+      atEnd,
+      ...(continuation && { continuation: { manual: manualContinuation(), identity: continuation.identity } }),
     }
   })
 }
@@ -156,14 +164,72 @@ export interface ProgressCompletion {
   version: number
   workId: string
   label: string
-  next?: { id: string; label: string; startedVersion: number | null }
+  next?: { id: string; label: string; startedVersion: number | null; manual?: string }
+  continuationChanged?: boolean
 }
 
 const progressVersion = (season: Season) => season.progressAt ?? season.updatedAt
 const nextProgressVersion = (season: Season) => Math.max(Date.now(), progressVersion(season) + 1)
 
+/** order 只表示展示顺序。接续要求本季和后一季都有唯一、明确的正季编号。 */
+export function adjacentMainSeason(currentId: string, siblings: Season[], workType: MediaType) {
+  const byNumber = new Map<number, Season | null>()
+  const workId = siblings.find(season => season.id === currentId)?.workId
+  if (!workId) return
+  let currentNo: number | undefined
+  for (const season of siblings) {
+    if (season.workId !== workId || season.kind === 'extra') continue
+    const type = seasonProgressType(season.mediaType ?? workType, season)
+    const titles = [season.label, season.sourceTitle, season.entryTitle]
+      .filter((t): t is string => !!t).map(t => t.normalize('NFKC').trim())
+    if (titles.some(title => specialRequest(title) ||
+        isStandaloneItem({ title, type, sourceTypeLabel: season.sourceTypeLabel }))) continue
+
+    const numbers = new Set<number>()
+    let ambiguous = false
+    for (const title of titles) {
+      const scope = searchScope(title)
+      // 搜索可兼容期、部和编号篇章；这些字样本身不足以授权自动修改另一季。
+      if (scope.part || /[上下中]篇|第\s*[一二三四五六七八九十\d]+\s*(?:期|部|篇章)/u.test(title)) ambiguous = true
+      if (scope.season == null) continue
+      numbers.add(scope.season)
+      // 搜索只取首个季号，不能把「S2 / S3」这样的合集当作 S2。
+      const other = scope.base ? searchScope(withoutSearchScope(title)).season : null
+      if (other != null) numbers.add(other)
+    }
+    for (const no of numbers) {
+      if (!Number.isSafeInteger(no) || no < 1) continue
+      if (season.id === currentId) currentNo = no
+      // 同号、分篇或标题互相矛盾时保留歧义，不能靠先后顺序或「想看」状态挑一条。
+      byNumber.set(no, numbers.size === 1 && !ambiguous && !byNumber.has(no) ? season : null)
+    }
+  }
+  if (!currentNo || !byNumber.get(currentNo)) return
+  return byNumber.get(currentNo + 1) ?? undefined
+}
+
+async function continuationTarget(work: Work, season: Season) {
+  const siblings = await db.seasons.where('workId').equals(work.id).toArray()
+  return continuationFor(work, season, siblings)
+}
+
+export function continuationFor(work: Work, season: Season, siblings: Season[]) {
+  const next = adjacentMainSeason(season.id, siblings, work.type)
+  // 两次核对之间本季会正常推进自身版本。只固定其身份，下一季还必须保持原有状态与版本。
+  const identity = (item: Season) => [item.id, item.label, item.kind, item.source, item.sourceId,
+    item.sourceTitle, item.entryTitle, item.sourceLinkAt, item.restoredAt, item.mediaType]
+  return { next, identity: JSON.stringify([work.id, work.createdAt, work.restoredAt, work.title, work.type,
+    identity(season), next && identity(next), next?.updatedAt, next?.progressAt, next?.resumeAt, next?.status, next?.watchedEps]) }
+}
+
+export function continuationLabel(season: Season) {
+  if (season.label.trim()) return season.label
+  const number = searchScope(season.sourceTitle || '').season ?? searchScope(season.entryTitle || '').season
+  return number ? `第 ${number} 季` : '下一季'
+}
+
 /** 只完成仍由指定日志代表的末集变更。下一季状态在同一事务里处理。 */
-export async function completeProgress(logId: string, commandId?: string): Promise<ProgressCompletion | null> {
+export async function completeProgress(logId: string, commandId?: string, pending?: ApplyResult['continuation']): Promise<ProgressCompletion | null> {
   const tables = [db.seasons, db.works, db.logs, ...(commandId ? [db.assistantReceipts] : [])]
   return db.transaction('rw', tables, async () => {
     if (commandId) {
@@ -171,6 +237,7 @@ export async function completeProgress(logId: string, commandId?: string): Promi
       if (!receipt || receipt.result.progress?.logId !== logId || receipt.undoneAt) return null
       if (receipt.pendingAt == null) return receipt.completion ?? null
       if (receipt.pendingAt > Date.now()) return null
+      pending = receipt.result.progress.continuation
       await db.assistantReceipts.update(commandId, { pendingAt: null })
     }
     const log = await db.logs.get(logId)
@@ -186,18 +253,40 @@ export async function completeProgress(logId: string, commandId?: string): Promi
       ...clearCompletedResume(season, season.watchedEps, 'done', version), updatedAt: version, progressAt: version,
     })
     await db.works.update(work.id, { updatedAt: version })
-    const next = (await db.seasons.where('workId').equals(work.id).toArray())
-      .filter(candidate => candidate.order > season.order)
-      .sort((a, b) => a.order - b.order)[0]
-    const startedVersion = next?.status === 'wish' ? nextProgressVersion(next) : null
+    const candidate = await continuationTarget(work, season)
+    const manual = manualContinuation()
+    const changed = pending && (pending.manual !== manual || pending.identity !== candidate.identity)
+    const next = changed ? undefined : candidate.next
+    const startedVersion = next?.status === 'wish' && !manual ? nextProgressVersion(next) : null
     if (next && startedVersion !== null) {
       await db.seasons.update(next.id, { status: 'watching', finishedAt: null, prevStatus: null,
         updatedAt: startedVersion, progressAt: startedVersion })
     }
     const completion = { logId, version, workId: work.id, label: season.label,
-      next: next && { id: next.id, label: next.label, startedVersion } }
+      ...(changed && { continuationChanged: true }),
+      next: next && { id: next.id, label: continuationLabel(next), startedVersion,
+        ...(manual && next.status === 'wish' && { manual: candidate.identity }) } }
     if (commandId) await db.assistantReceipts.update(commandId, { completion })
     return completion
+  })
+}
+
+/** 用户另行确认的接续独立于前季记录，不记第一集，也不随撤销前季一起回退。 */
+export function startNextSeason(completion: ProgressCompletion): Promise<boolean> {
+  return db.transaction('rw', db.works, db.logs, db.seasons, async () => {
+    const { next, logId, workId, version } = completion
+    if (!next?.manual || next.startedVersion !== null) return false
+    const log = await db.logs.get(logId)
+    const season = log && await db.seasons.get(log.seasonId)
+    const work = await db.works.get(workId)
+    if (!log || !season || !work || work.deletedAt || season.workId !== work.id ||
+        season.status !== 'done' || season.watchedEps !== log.toEp || progressVersion(season) !== version) return false
+    const candidate = await continuationTarget(work, season)
+    const target = candidate.next
+    if (!manualContinuation() || candidate.identity !== next.manual || target?.id !== next.id || target.status !== 'wish') return false
+    const started = nextProgressVersion(target)
+    await db.seasons.update(target.id, { status: 'watching', updatedAt: started, progressAt: started })
+    return true
   })
 }
 

@@ -6,13 +6,15 @@ import { changeRecord, draftRecord, saveRecord } from './mediaStore'
 import { calendarScope, dayAgenda, readWeekPlans, validPlanDay, weekTargets } from './r7Week'
 import { beijingDate, dateInWeek, type ScheduleEntry } from './updateCalendar'
 import { setPlan } from './workConnections'
+import { applyProgress, undoLog } from './progress'
+import { calendarProgress } from './weeklyCalendar'
 
 const monday = '2026-12-28'
 const day = '2026-12-30'
 const sunday = '2027-01-03'
 
 beforeEach(async () => {
-  await Promise.all([db.personalPlans.clear(), db.mediaShelf.clear(), db.seasons.clear(), db.works.clear()])
+  await Promise.all([db.personalPlans.clear(), db.mediaShelf.clear(), db.seasons.clear(), db.works.clear(), db.logs.clear(), db.graves.clear()])
 })
 
 async function seasonRow() {
@@ -116,4 +118,36 @@ it('实时查询随计划新增、取消、重新安排刷新，不读写虚拟�
       await expect.poll(() => counts.at(-1)).toBe(cancel ? 0 : 1)
     }
   } finally { sub.unsubscribe() }
+})
+
+it('周三同季一条计划和重复更新合成一条日程，连按撤销也只回到 7，保留计划和原日志', async () => {
+  const row = await seasonRow()
+  const seasonId = row.season.id
+  await db.seasons.update(seasonId, { totalEps: 12, airedEps: 8 })
+  await applyProgress({ seasonId, source: 'input', toEp: 7 })
+  const original = await db.logs.toArray()
+  const target = `season:${seasonId}` as const
+  await setPlan(target, day)
+  const plans = await db.personalPlans.toArray()
+  async function check(watched: number, pending: number) {
+    const current = { ...row, season: (await db.seasons.get(seasonId))! }
+    const targets = weekTargets([current])
+    const entries = ['a', 'b'].map(key => ({ key, row: current, title: row.work.title, local: 'confirmed' as const }))
+    for (const view of ['mine', 'plans'] as const) {
+      const items = dayAgenda(day, entries, plans, targets, view)
+      expect(items).toHaveLength(1)
+      expect(items[0]).toMatchObject({ target, planned: true })
+      expect(items[0].row!.season.watchedEps).toBe(watched)
+      expect(calendarProgress(items[0].row!).pending).toBe(pending)
+    }
+    expect(await db.personalPlans.toArray()).toEqual(plans)
+  }
+  await check(7, 1)
+  const added = await applyProgress({ seasonId, source: 'tap', delta: 1 })
+  await check(8, 0)
+  expect(await db.logs.count()).toBe(2)
+  expect(await Promise.all([undoLog(added!.logId), undoLog(added!.logId)])).toEqual([true, false])
+  await check(7, 1)
+  expect(await db.logs.toArray()).toEqual(original)
+  expect(await db.graves.toArray()).toMatchObject([{ id: added!.logId, kind: 'log' }])
 })

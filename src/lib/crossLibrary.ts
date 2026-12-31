@@ -1,5 +1,6 @@
 import { REGION_LABEL, STATUS_LABEL, TYPE_LABEL, type SeasonRow } from '@/types'
 import { categoryOf, type Category, type LocalKey, type RecordState } from './r7'
+import { localMediaQuery } from './mediaQuery'
 import { animePosition, hasProgress } from './mediaResume'
 import { mediaLabels, positionLabel, removed, shelfTime, type Position, type ShelfRecord } from './mediaShelf'
 import { formatResumeTime, validResumePoint } from './resume'
@@ -13,11 +14,11 @@ export type Release = keyof typeof releases
 export interface LibraryView {
   localFilters?: { kind: string; region: string }
   query: string; everywhere: boolean; kind: string; region: string; intent: Intent | ''; release: Release | ''
-  progress: keyof typeof progressLabels | ''; sort: keyof typeof sorts; wall: boolean; folded: boolean; trash: boolean
+  progress: keyof typeof progressLabels | ''; sort: keyof typeof sorts; wall: boolean; split: boolean; folded: boolean; trash: boolean
 }
 export const defaultView: LibraryView = {
   query: '', everywhere: false, kind: '', region: '', intent: '', progress: '', release: '',
-  sort: 'progress', wall: false, folded: false, trash: false,
+  sort: 'progress', wall: false, split: false, folded: false, trash: false,
 }
 export function intentText(value: Intent, reading: boolean) {
   return value === 'wish' ? reading ? '想读' : '想看' : intents[value]
@@ -88,10 +89,10 @@ export function scopedEntries(entries: Entry[], category: Category, view: Librar
 }
 
 export function matchesLibrary(scope: Entry[], view: LibraryView) {
-  const terms = normalize(view.query).split(/\s+/).filter(Boolean)
+  const search = localMediaQuery(view.query)
   const matches = scope.filter(e => (!view.kind || view.kind === e.kind) && (!view.region || view.region === e.region) &&
     (!view.intent || view.intent === e.intent) && (!view.release || view.release === e.release) &&
-    (!view.progress || view.progress === e.progress) && terms.every(t => e.search.includes(t)))
+    (!view.progress || view.progress === e.progress) && search(e.search, e.year, e.record?.author))
   return matches.sort((a, b) => {
     const order = view.sort === 'title' ? byName(a.title, b.title) || byName(a.edition, b.edition)
       : view.sort === 'year' ? yearOf(b.year) - yearOf(a.year) : view.sort === 'progress' ? b.at - a.at : 0
@@ -114,6 +115,15 @@ export function targetOf(group: Entry[], selected?: LocalKey) {
   const explicit = group.find(e => e.key === selected)
   const watching = group.filter(e => e.intent === 'doing')
   return explicit ?? (watching.length === 1 ? watching[0] : undefined)
+}
+// 右栏只跟随明确选中的季或版本。过滤、同步移除后，不借同一作品的其他季填补。
+export function libraryDetail(groups: Entry[][], seasons: Partial<Record<LocalKey, LocalKey>>, key?: LocalKey) {
+  if (!key) return
+  const group = groups.find(items => items.some(item => item.key === key))
+  if (group) {
+    const entry = targetOf(group, seasons[group[0].group])
+    if (entry?.key === key && !entry.trash) return entry
+  }
 }
 export function resumeEntry(matches: Entry[], view: LibraryView) {
   if (view.trash || view.query.trim() || (view.intent && view.intent !== 'doing') || view.progress === 'complete') return

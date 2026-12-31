@@ -1316,7 +1316,7 @@ const server = http.createServer(async (req, res) => {
       const result = personal
         ? await (await import('./media-weread.mjs')).requestWeread(kind, q, signal, process.env, fetch, source)
         : await requestMedia(kind, q, source, signal, fetch,
-          'ibo77-ido/anime-log/0.4.0-rc.1 (https://github.com/ibo77-ido/anime-log)')
+          'ibo77-ido/anime-log/0.4.0-rc.2 (https://github.com/ibo77-ido/anime-log)')
       if (!res.destroyed) {
         res.setHeader('Cache-Control', 'no-store')
         send(res, 200, result)

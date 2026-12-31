@@ -1,7 +1,8 @@
 import { db } from '@/db'
-import { applyProgress, completeProgress, setSeasonStatus, undoLog } from '@/lib/progress'
+import { adjacentMainSeason, applyProgress, completeProgress, continuationLabel, setSeasonStatus, undoLog } from '@/lib/progress'
 import { finishTarget, seasonProgressType } from '@/lib/runstate'
 import { clearCompletedResume } from '@/lib/resume'
+import { manualContinuation } from '@/lib/seasonContinuation'
 import { dateKeyOf, parseWatchDate, todayText, watchDateOf } from '@/lib/watchdate'
 import { checkTarget, readTarget, taskTarget, type ProgressBefore, type RecordEffect, type RecordIntent,
   type TaskLine, type TaskRef, type TaskTarget } from '@/lib/assistantTaskPlannerSnapshot'
@@ -14,7 +15,7 @@ function beforeOf(s: Season): ProgressBefore {
 
 async function following(row: SeasonRow) {
   const siblings = await db.seasons.where('workId').equals(row.work.id).toArray()
-  return siblings.filter(season => season.order > row.season.order).sort((a, b) => a.order - b.order)[0]
+  return adjacentMainSeason(row.season.id, siblings, row.work.type)
 }
 
 async function evidenceFor(seasonId: string, date: string) {
@@ -47,7 +48,13 @@ export async function previewRecord(line: TaskLine, row: SeasonRow, intent: Reco
   const after = mode === 'finish' || complete ? 'done' : season.status === 'wish' ? 'watching' : season.status
   line.detail = `${action} · ${from} → ${to} 集 · ${STATUS_LABEL[season.status]}${after !== season.status ? ` → ${STATUS_LABEL[after]}` : ''}`
   if (clearCompletedResume(season, to, after, 0).resume === null) line.detail += `；清除第 ${season.resume!.episode} 集的续看点`
-  if (complete) line.detail += `；自动看完${next?.status === 'wish' ? `，联动「${next.label}」想看 → 在追` : ''}`
+  if (complete) {
+    line.detail += '，自动看完'
+    if (next?.status === 'wish') {
+      const label = continuationLabel(next)
+      line.detail += manualContinuation() ? `，由你决定是否开始「${label}」，本次不改下一季` : `，联动「${label}」想看 → 在追`
+    }
+  }
   if (!wd || dateKeyOf(wd) !== date) line.blocked = '请填写有效的本地观看日期。'
   else if (date > todayText()) line.blocked = '不能记录未来的观看日期。'
   else if (statusOnly && wd.precision !== 'day') line.blocked = '只改状态时无法保留月或年精度，请指定具体日期。'
@@ -89,15 +96,16 @@ export async function writeRecords(lines: TaskLine[]): Promise<RecordEffect[]> {
   for (const line of lines) {
     const row = await checkTarget(line.target!)
     const fresh = { ...line }
+    const manual = manualContinuation()
     await previewRecord(fresh, row, line.intent!)
-    if (fresh.blocked || fresh.detail !== line.detail || JSON.stringify(fresh.preview) !== JSON.stringify(line.preview)) {
+    if (fresh.blocked || manual !== manualContinuation() || fresh.detail !== line.detail || JSON.stringify(fresh.preview) !== JSON.stringify(line.preview)) {
       throw new Error(`「${line.target!.title}」日期、日志或下一季已变化，请重新核对。`)
     }
     const next = line.preview!.next && await checkTarget(line.preview!.next)
-    checked.push({ line, row, next })
+    checked.push({ line, row, next, manual })
   }
   const effects: RecordEffect[] = []
-  for (const { line, row, next } of checked) {
+  for (const { line, row, next, manual } of checked) {
     const { from, to, at, complete } = line.preview!
     const { date } = line.intent!
     const backfill = line.intent!.backfill || date !== todayText()
@@ -118,9 +126,10 @@ export async function writeRecords(lines: TaskLine[]): Promise<RecordEffect[]> {
       if (!effect.log || dateKeyOf(watchDateOf(effect.log)) !== date) throw new Error('观看日期已变化，请重新核对。')
       // 批量确认的联动不能跨越事务，否则下一季可能在延时窗口中被替换。
       if (complete) {
-        const completion = await completeProgress(result.logId)
+        const completion = await completeProgress(result.logId, undefined, result.continuation)
         if (!completion || completion.next?.id !== next?.season.id ||
-          (completion.next?.startedVersion != null) !== (next?.season.status === 'wish')) throw new Error('自动完结联动与预览不符。')
+          (completion.next?.startedVersion != null) !== (!manual && next?.season.status === 'wish') ||
+          !!completion.next?.manual !== (manual && next?.season.status === 'wish')) throw new Error('自动完结接续与预览不符。')
         effect.completion = completion
         if (next && completion.next?.startedVersion != null) effect.linked = { target: taskTarget(next), before: beforeOf(next.season) }
       }
@@ -129,6 +138,7 @@ export async function writeRecords(lines: TaskLine[]): Promise<RecordEffect[]> {
     if (!actual || actual.watchedEps !== to || ((complete || from === to) && actual.status !== 'done')) throw new Error('进度回读与预览不符。')
     effect.message = `${target.title} · ${date} · ${from === to ? '仅修改状态' : `${from} → ${to} 集`} · ${STATUS_LABEL[actual.status]}`
     if (effect.linked) effect.message += `；联动「${effect.completion!.next!.label}」转为在追`
+    if (effect.completion?.next?.manual) effect.message += '，未改下一季'
     effects.push(effect)
   }
   for (const effect of effects) {

@@ -1,7 +1,8 @@
 import 'fake-indexeddb/auto'
-import { beforeEach, describe, expect, it } from 'vitest'
-import { createWork, db } from '@/db'
-import { applyProgress, completeProgress, setLogWatchDate, setResumePoint, setSeasonStatus, setTotalEps, undoLog } from '@/lib/progress'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createWork, db, moveSeasonTo } from '@/db'
+import { adjacentMainSeason, applyProgress, completeProgress, setLogWatchDate, setResumePoint, setSeasonStatus, setTotalEps, startNextSeason, undoLog } from '@/lib/progress'
+import { manualContinuation, setManualContinuation } from '@/lib/seasonContinuation'
 import type { Season } from '@/types'
 
 async function setup(totalEps: number | null = 12): Promise<Season> {
@@ -210,6 +211,192 @@ describe('进度与状态的联动', () => {
     const r = await applyProgress({ seasonId: s.id, toEp: 99, source: 'input' })
     expect(r?.atEnd).toBe(false)
     expect((await read(s.id)).status).toBe('watching')
+  })
+})
+
+describe('末集接续', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  function manualMode() {
+    const store = new Map<string, string>()
+    vi.stubGlobal('localStorage', { getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, value) })
+    expect(manualContinuation()).toBe(false)
+    expect(setManualContinuation(true)).toBe(true)
+  }
+
+  async function series(current: Partial<Season>, others: Partial<Season>[]) {
+    const first = await setup(2)
+    const siblings = others.map((other, i): Season => ({
+      ...first, id: first.id + '-' + i, order: i + 2, ...other,
+    }))
+    await db.seasons.bulkAdd(siblings)
+    await db.seasons.update(first.id, { status: 'watching', ...current })
+    return [await read(first.id), ...siblings]
+  }
+
+  async function finish(season: Season) {
+    const change = await applyProgress({ seasonId: season.id, toEp: 2, source: 'tap' })
+    expect(change?.atEnd).toBe(true)
+    const completion = await completeProgress(change!.logId)
+    expect(completion).toMatchObject({ logId: change!.logId, label: season.label, workId: season.workId })
+    expect(await read(season.id)).toMatchObject({ status: 'done', watchedEps: 2, progressAt: completion!.version })
+    return completion!
+  }
+
+  it('S1、SP、S2：跳过番外，只启动 S2，撤销时只还原本次联动', async () => {
+    const [first, sp, second] = await series({}, [{ label: '番外 SP', kind: 'extra' }, { label: 'S2' }])
+    const completion = await finish(first)
+    const started = await read(second.id)
+    expect(started).toMatchObject({ status: 'watching', watchedEps: 0, progressAt: expect.any(Number) })
+    expect(completion.next).toEqual({ id: second.id, label: 'S2', startedVersion: started.progressAt })
+    expect(await read(sp.id)).toEqual(sp)
+    expect(await undoLog(completion.logId, completion)).toBe(true)
+    expect(await read(first.id)).toMatchObject({ status: 'watching', watchedEps: 0 })
+    expect(await read(second.id)).toMatchObject({ status: 'wish', watchedEps: 0 })
+    expect(await read(sp.id)).toEqual(sp)
+  })
+
+  it('手动接续只提供同作唯一正季，忽略不改下一季，明确开始只改该季状态且保留原日志', async () => {
+    manualMode()
+    const [first, sp, second] = await series({ label: 'S1' }, [{ label: 'SP', kind: 'extra' }, { label: '第二季' }])
+    const completed = await finish(first)
+    expect(completed.next).toMatchObject({ id: second.id, label: '第二季', startedVersion: null, manual: expect.any(String) })
+    expect(await read(second.id)).toEqual(second)
+    const before = [await db.logs.toArray(), await db.works.toArray(), await read(first.id), await read(sp.id)]
+    expect(await Promise.all([startNextSeason(completed), startNextSeason(completed)])).toEqual([true, false])
+    expect(await read(second.id)).toMatchObject({ status: 'watching', watchedEps: 0, startedAt: null, lastWatchedAt: null })
+    expect([await db.logs.toArray(), await db.works.toArray(), await read(first.id), await read(sp.id)]).toEqual(before)
+    const started = await read(second.id)
+    expect(await undoLog(completed.logId, completed)).toBe(true)
+    expect(await read(second.id)).toEqual(started)
+    expect(await startNextSeason(completed)).toBe(false)
+    expect(await db.logs.count()).toBe(0)
+  })
+
+  it.each(['目标版本更新', '已开始', '新增同号', '改成下篇', '同名替换', '撤销前季', '关闭开关', '移除作品'])(
+    '手动接续后置核对：%s 不让旧入口改动任何一张表', async change => {
+      manualMode()
+      const [first, second] = await series({}, [{ label: '第二季' }])
+      const completed = await finish(first)
+      expect(completed.next?.manual).toBeTruthy()
+      if (change === '目标版本更新') await db.seasons.update(second.id, { updatedAt: second.updatedAt + 1 })
+      if (change === '已开始') await applyProgress({ seasonId: second.id, source: 'tap', delta: 1 })
+      if (change === '新增同号') await db.seasons.add({ ...second, id: 's_branch' })
+      if (change === '改成下篇') await db.seasons.update(second.id, { label: '第二季 下篇' })
+      if (change === '同名替换') {
+        await db.seasons.delete(second.id)
+        await db.seasons.add({ ...second, id: 's_new' })
+      }
+      if (change === '撤销前季') expect(await undoLog(completed.logId, completed)).toBe(true)
+      if (change === '关闭开关') expect(setManualContinuation(false)).toBe(true)
+      if (change === '移除作品') await db.works.update(first.workId, { deletedAt: Date.now() })
+      const snapshot = () => Promise.all([db.works.toArray(), db.seasons.toArray(), db.logs.toArray(), db.graves.toArray()])
+      const before = await snapshot()
+      expect(await startNextSeason(completed)).toBe(false)
+      expect(await snapshot()).toEqual(before)
+    })
+
+  it.each(['由手动切为自动', '由自动切为手动', '同名新季替换'])('延时结算前%s，仍只完成本季', async change => {
+    manualMode()
+    const [first, second] = await series({}, [{ label: '第二季' }])
+    if (change !== '由手动切为自动') setManualContinuation(false)
+    const result = await applyProgress({ seasonId: first.id, delta: 2, source: 'tap' })
+    if (change === '同名新季替换') {
+      await db.seasons.delete(second.id)
+      await db.seasons.add({ ...second, id: 's_new' })
+    } else setManualContinuation(!manualContinuation())
+    const completion = await completeProgress(result!.logId, undefined, result!.continuation)
+    expect(completion?.continuationChanged).toBe(true)
+    expect(completion?.next).toBeUndefined()
+    expect((await read(first.id)).status).toBe('done')
+    expect((await read(change === '同名新季替换' ? 's_new' : second.id)).status).toBe('wish')
+  })
+
+  it('手动接续不提供已在追、同名其他作品的第二季，也不跨过缺季', async () => {
+    manualMode()
+    const [first, third] = await series({}, [{ label: 'S3' }])
+    const unrelated = { ...await setup(), label: '第二季' }
+    await db.seasons.put(unrelated)
+    expect(adjacentMainSeason(first.id, [unrelated, first, third], 'tv')).toBeUndefined()
+    expect((await finish(first)).next).toBeUndefined()
+    const [s1, s2] = await series({}, [{ label: '第二季', status: 'watching' }])
+    expect((await finish(s1)).next?.manual).toBeUndefined()
+    expect(await read(s2.id)).toEqual(s2)
+  })
+
+  it('手动把第二季移到第一季前，仍接第二季；独立记录后撤销第一季不回退第二季', async () => {
+    const [first, second, third] = await series({ label: 'S1' }, [{ label: '第二季' }, { label: 'S3' }])
+    expect(await moveSeasonTo(second.id, 0)).toBe(true)
+    const completion = await finish(first)
+    expect(completion.next).toMatchObject({ id: second.id, startedVersion: expect.any(Number) })
+    const added = await applyProgress({ seasonId: second.id, delta: 1, source: 'tap' })
+    const independent = await read(second.id)
+    expect(independent).toMatchObject({ status: 'watching', watchedEps: 1 })
+    expect(await undoLog(completion.logId, completion)).toBe(true)
+    expect(await read(second.id)).toEqual(independent)
+    expect(await read(third.id)).toEqual(third)
+    expect(await db.logs.toCollection().primaryKeys()).toEqual([added!.logId])
+  })
+
+  it('唯一紧邻正季已有进度时仍返回 next，不重复启动或改写它', async () => {
+    const [second, third] = await series({ label: '第 2 季' }, [{ label: 'S3', status: 'watching', watchedEps: 1 }])
+    const completion = await finish(second)
+    expect(completion.next).toEqual({ id: third.id, label: third.label, startedVersion: null })
+    expect(await read(third.id)).toEqual(third)
+    expect(await undoLog(completion.logId, completion)).toBe(true)
+    expect(await read(third.id)).toEqual(third)
+  })
+
+  it('季名为空但来源明确标出相邻季号时可以接续', async () => {
+    const [first, second] = await series({ label: '', sourceTitle: '测试番 S1' }, [
+      { label: '', sourceTitle: '测试番 Season 2' },
+    ])
+    const completion = await finish(first)
+    expect(completion.next).toMatchObject({ id: second.id, startedVersion: expect.any(Number) })
+    expect(await read(second.id)).toMatchObject({ status: 'watching', watchedEps: 0 })
+  })
+
+  it.each<[string, Partial<Season>, Partial<Season>[]]>([
+    ['S1 缺 S2 只有 S3', {}, [{ label: 'S3', order: 3 }]],
+    ['带季号的番外', {}, [{ label: 'S2', kind: 'extra' }]],
+    ['旧记录未标番外', {}, [{ label: '第二季 SP', kind: undefined }]],
+    ['完成番外', { kind: 'extra', label: 'S1' }, [{ label: 'S2' }]],
+    ['本季无编号', { label: '序章' }, [{ label: 'S2' }]],
+    ['后继无编号', {}, [{ label: '下篇' }]],
+    ['后继空名', {}, [{ label: '' }]],
+    ['相同季号的后继分支，即使只有一条想看', {}, [{ label: 'S2' }, { label: '第二季', status: 'watching' }]],
+    ['本季也有同号分支', {}, [{ label: 'S1' }, { label: 'S2' }]],
+    ['季号与来源冲突', {}, [{ label: 'S2', sourceTitle: '测试番 第三季' }]],
+    ['单条标题包含两季', {}, [{ label: 'S2 / S3' }]],
+    ['季号超出安全整数范围', { label: '第 9007199254740992 季' }, [{ label: 'S2' }]],
+    ['下一季的分篇', {}, [{ label: 'S2 Part 2' }]],
+    ['中文编号分篇', {}, [{ label: '第二季 下篇' }]],
+    ['期号不是明确季号', {}, [{ label: '第2期' }]],
+    ['编号篇章不是明确季号', {}, [{ label: '第二篇章' }]],
+  ])('%s：只完成本季，不返回 next，不改动其他季', async (_, current, others) => {
+    const [season, ...siblings] = await series(current, others)
+    const completion = await finish(season)
+    expect(completion.next).toBeUndefined()
+    expect(await db.seasons.bulkGet(siblings.map(s => s.id))).toEqual(siblings)
+  })
+
+  it('助手回执不记录隔季联动，重试和撤销都不影响 S3 的独立进度', async () => {
+    const [first, third] = await series({}, [{ label: 'S3' }])
+    const change = await applyProgress({ seasonId: first.id, toEp: 2, source: 'input' })
+    const { logId } = change!
+    const id = 'receipt-' + logId
+    await db.assistantReceipts.add({ id, savedAt: Date.now(), pendingAt: Date.now(), result: { message: '已记录', progress: change! } })
+    const completion = await completeProgress(logId, id)
+    expect(completion?.logId).toBe(logId)
+    expect(completion?.next).toBeUndefined()
+    expect(await db.assistantReceipts.get(id)).toMatchObject({ pendingAt: null, completion })
+    expect(await read(third.id)).toEqual(third)
+    await applyProgress({ seasonId: third.id, delta: 1, source: 'tap' })
+    const independent = await read(third.id)
+    expect(await completeProgress(logId, id)).toEqual(completion)
+    expect(await undoLog(logId, undefined, id)).toBe(true)
+    expect(await read(third.id)).toEqual(independent)
   })
 })
 

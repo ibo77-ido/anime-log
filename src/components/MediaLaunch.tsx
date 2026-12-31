@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowUp, ArrowUpRight, BookOpen, Check, ChevronDown, Clapperboard, Copy, ExternalLink,
   FileText, LockKeyhole, Plus, Search, SlidersHorizontal, Star, X } from 'lucide-react'
@@ -97,6 +97,13 @@ export function PlatformRows({ prefs, include, notify }: {
 }
 
 function Panel({ kind, title, edition, links = [], storage, close }: Props & { storage: string; close: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  useLayoutEffect(() => {
+    const node = dialog.current!
+    node.showModal()
+    // 卸载前正常关闭，浏览器才能把焦点还给原季或原版本的入口。
+    return () => node.close()
+  }, [])
   const [prefs, setPrefs] = useState(loadPlatforms)
   const [work, setWork] = useState(() => loadWorkLinks(storage))
   const [message, setMessage] = useState<ReactNode>('')
@@ -204,7 +211,7 @@ function Panel({ kind, title, edition, links = [], storage, close }: Props & { s
       {privateLink && <button type="button" className="ml-unlink" onClick={() => update(() => unlinkPrivateLink(storage, { name: text, url: href }))}>解绑</button>}
     </div>
   }
-  return <dialog className="ml-dialog" ref={d => { if (d && !d.open) d.showModal() }} aria-label={heading}
+  return <dialog className="ml-dialog" ref={dialog} aria-label={heading}
     onCancel={e => { e.preventDefault(); e.stopPropagation(); close() }} onKeyDown={e => e.stopPropagation()}
     onClick={e => { e.stopPropagation(); if (e.target === e.currentTarget) close() }}>
     <div className="ml-panel">

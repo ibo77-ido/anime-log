@@ -49,6 +49,7 @@ import { scheduleStatus } from '@/lib/updateCalendar'
 import { scheduleLabel } from '@/lib/assistantSchedule'
 import { undoTaskReceipt } from '@/lib/assistantTaskPlannerUndo'
 import type { ApplyResult, ProgressCompletion } from '@/lib/progress'
+import { ContinuationAction } from './SeasonContinuation'
 import type { SeasonRow } from '@/types'
 import './assistantPanel.css'
 
@@ -943,8 +944,10 @@ export default function AssistantPanel({ switches,rows:library, open, entry, lay
           </div>
         </>}
         {reply.kind === 'saved' && (reply.receipt.result.progress || reply.receipt.result.collection) && !reply.receipt.undoneAt && <div className="assistant-actions">
-          {reply.receipt.completion && <p>{reply.receipt.completion.next?.startedVersion != null
+          {reply.receipt.completion && <p>{reply.receipt.completion.continuationChanged
+            ? '已转为看完，接续条件已变化，请到详情核对' : reply.receipt.completion.next?.startedVersion != null
             ? `已转为看完 · 「${reply.receipt.completion.next.label}」已转到在追` : '已转为看完'}</p>}
+          <ContinuationAction key={reply.receipt.id} completion={reply.receipt.completion} disabled={writing || !switches.writes} />
           <button type="button" className="data-btn" disabled={writing} onClick={() => void undo(reply.receipt)}>{reply.receipt.result.collection ? '撤销收录' : '撤销记集'}</button>
         </div>}
         {reply.kind === 'schedule' && <>

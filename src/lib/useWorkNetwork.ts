@@ -39,7 +39,7 @@ export function useWorkNetwork(rows: SeasonRow[], shelf: ShelfRecord[], enabled:
   }, [enabled, graph])
   return {
     ...graph,
-    onSave: (change: Edge) => saveRelation(change, raw.find(e => e.id === change.id)),
+    onSave: (change: Edge, previous?: Edge) => saveRelation(change, previous),
     onLookup: async (id: number, signal: AbortSignal) => {
       const confirmed = graph.nodes.find(n => n.bgmId === id)?.bgmId
       if (!confirmed) throw new Error('该条目已离开当前范围，请重新核对')

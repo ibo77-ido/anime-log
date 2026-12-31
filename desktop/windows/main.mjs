@@ -14,13 +14,16 @@ const LOCAL_ORIGIN = `http://127.0.0.1:${PORT}`
 const PACKAGED = app.isPackaged
 const RESOURCES = PACKAGED ? path.join(process.resourcesPath, 'app') : path.dirname(fileURLToPath(import.meta.url))
 // 工程启动器直接加载本轮构建和服务，绝不复用可能仍是旧版的打包暂存目录。
-const local = !PACKAGED && process.argv.includes('--r7-local')
+const r8 = !PACKAGED && process.argv.includes('--r8-local')
+const local = r8 || (!PACKAGED && process.argv.includes('--r7-local'))
+const localName = r8 ? 'R8' : 'R7'
 const STAGE = local ? path.resolve(RESOURCES, '../..') : path.join(RESOURCES, '.stage')
-if (local && (!process.env.ANIME_LOG_DESKTOP_TEST_PROFILE || process.env.ANIME_LOG_PUBLIC_SYNC !== '0' || PORT !== 15380)) {
-  throw Error('请使用番账 R7 启动器打开独立窗口。')
+if (local && (!process.env.ANIME_LOG_DESKTOP_TEST_PROFILE || process.env.ANIME_LOG_PUBLIC_SYNC !== '0' || PORT !== (r8 ? 15382 : 15380) ||
+  (r8 && process.env.ANIME_LOG_DESKTOP_TEST_PROFILE !== path.join(process.env.LOCALAPPDATA || '', 'Fanzhang-R8-Dev')))) {
+  throw Error('请使用番账 ' + localName + ' 启动器打开独立窗口。')
 }
 
-app.setAppUserModelId(candidate ? 'cn.fanzhang.desktop.rc' : 'cn.fanzhang.desktop')
+app.setAppUserModelId(r8 ? 'cn.fanzhang.desktop.r8dev' : candidate ? 'cn.fanzhang.desktop.rc' : 'cn.fanzhang.desktop')
 app.name = candidate ? '番账 RC' : '番账'
 if (process.env.ANIME_LOG_DESKTOP_TEST_PROFILE) app.setPath('userData', path.resolve(process.env.ANIME_LOG_DESKTOP_TEST_PROFILE))
 
@@ -32,7 +35,7 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 
 function statusPage(message, detail = '') {
   const escape = text => String(text).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c])
-  return `<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>番账</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f5f1;color:#24352e;font:15px/1.8 system-ui,"Microsoft Yahei",sans-serif}.card{width:min(540px,calc(100% - 36px));padding:36px;border:1px solid #e6e4dc;border-radius:22px;background:white;box-shadow:0 18px 60px #26392b12}.brand{display:flex;align-items:center;gap:15px;margin-bottom:20px}.icon{display:grid;place-items:center;width:54px;height:54px;background:#216958;color:white;border-radius:16px;font:bold 28px system-ui}.title{font-size:24px;font-weight:700}.sub{color:#778179;font-size:13px}.status{padding:15px 17px;border-radius:14px;background:#f4f6f3}.hint{color:#778179;font-size:12px}</style><main class="card"><header class="brand"><span class="icon">番</span><div><div class="title">番账</div><div class="sub">把每一集看过，记得清清楚楚</div></div></header><div class="status">${escape(message)}</div>${detail ? `<p class="hint">${escape(detail)}</p>` : ''}<p class="hint">本机地址：127.0.0.1:${PORT} · ${local ? 'R7 独立窗口' : PACKAGED ? '独立 Windows 桌面版' : `开发版 ${VERSION}`}</p></main></html>`
+  return `<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>番账</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f5f1;color:#24352e;font:15px/1.8 system-ui,"Microsoft Yahei",sans-serif}.card{width:min(540px,calc(100% - 36px));padding:36px;border:1px solid #e6e4dc;border-radius:22px;background:white;box-shadow:0 18px 60px #26392b12}.brand{display:flex;align-items:center;gap:15px;margin-bottom:20px}.icon{display:grid;place-items:center;width:54px;height:54px;background:#216958;color:white;border-radius:16px;font:bold 28px system-ui}.title{font-size:24px;font-weight:700}.sub{color:#778179;font-size:13px}.status{padding:15px 17px;border-radius:14px;background:#f4f6f3}.hint{color:#778179;font-size:12px}</style><main class="card"><header class="brand"><span class="icon">番</span><div><div class="title">番账</div><div class="sub">把每一集看过，记得清清楚楚</div></div></header><div class="status">${escape(message)}</div>${detail ? `<p class="hint">${escape(detail)}</p>` : ''}<p class="hint">本机地址：127.0.0.1:${PORT} · ${local ? localName + ' 独立窗口' : PACKAGED ? '独立 Windows 桌面版' : `开发版 ${VERSION}`}</p></main></html>`
 }
 
 function showStatus(message, detail = '') {
@@ -82,7 +85,7 @@ async function startServer() {
   if (!(await fs.stat(path.join(executableDirectory, 'cloudflared.exe')).catch(() => null))) {
     environment.ANIME_LOG_PUBLIC_SYNC = '0'
   }
-  server = utilityProcess.fork(serverEntry, local ? ['--r7-local'] : [], {
+  server = utilityProcess.fork(serverEntry, r8 ? ['--r8-local'] : local ? ['--r7-local'] : [], {
     cwd: workdir,
     env: environment,
     serviceName: '番账本机服务',
@@ -112,7 +115,7 @@ async function startServer() {
 
 function openWindow() {
   window = new BrowserWindow({
-    title: local ? '番账 R7' : app.name,
+    title: local ? '番账 ' + localName : candidate ? `${app.name} · ${VERSION}` : app.name,
     ...(local ? { icon: path.join(RESOURCES, 'icon.ico') } : {}),
     width: 1440,
     height: 940,

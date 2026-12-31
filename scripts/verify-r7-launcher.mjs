@@ -16,15 +16,17 @@ await mkdir(out, { recursive: true })
 const temp = await mkdtemp(join(out, 'launcher-'))
 console.log(temp)
 const env = { ...process.env, LOCALAPPDATA: temp, APPDATA: temp, USERPROFILE: temp, TEMP: temp, TMP: temp }
-const options = desktopOptions(env)
+const r8 = process.argv.includes('--r8')
+const port = r8 ? 15382 : 15380
+const options = desktopOptions(env, r8 ? 'R8' : 'R7')
 options.args.unshift('--disable-background-networking', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1')
-const address = 'http://127.0.0.1:15380/'
-const profile = join(temp, 'Fanzhang-R7')
+const address = 'http://127.0.0.1:' + port + '/'
+const profile = join(temp, r8 ? 'Fanzhang-R8-Dev' : 'Fanzhang-R7')
 const entry = await readFile(join(root, 'dist/index.html'), 'utf8')
 let connections = 0
 async function reserve() {
   const probe = createServer(socket => { connections++; socket.destroy() })
-  await new Promise((ok, fail) => probe.on('error', fail).listen(15380, '127.0.0.1', ok))
+  await new Promise((ok, fail) => probe.on('error', fail).listen(port, '127.0.0.1', ok))
   return () => new Promise(ok => probe.close(ok))
 }
 async function launch(test) {
@@ -54,7 +56,7 @@ for (const round of [1, 2]) {
       const [w] = BrowserWindow.getAllWindows()
       return [w.getTitle(), w.isVisible()]
     })
-    assert.deepEqual(info, ['番账 R7', true])
+    assert.deepEqual(info, [r8 ? '番账 R8' : '番账 R7', true])
     assert.equal(await (await fetch(address)).text(), entry)
     const instance = async () => (await (await fetch(address + 'api/health')).json()).desktopInstance
     const current = await instance()
@@ -73,7 +75,7 @@ for (const round of [1, 2]) {
         BrowserWindow.getAllWindows()[0].hide()
         app.once('second-instance', () => { globalThis.activatedAgain = true })
       })
-      const result = spawnSync(env.ComSpec, ['/d', '/c', 'anime-log-tunnel.cmd'], {
+      const result = spawnSync(env.ComSpec, ['/d', '/c', r8 ? 'start-r8.cmd' : 'anime-log-tunnel.cmd'], {
         cwd: import.meta.dirname, env, input: '1', encoding: 'utf8', windowsHide: true, timeout: 12000,
       })
       assert.equal(result.status, 0, result.stdout + result.stderr)
@@ -82,7 +84,7 @@ for (const round of [1, 2]) {
       assert(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isVisible()))
       assert.equal(await instance(), current)
       assert.equal(app.windows().length, 1)
-      console.log('通过：菜单按 1 再次唤醒同一实例，服务与窗口均未重复创建')
+      console.log('通过：' + (r8 ? 'start-r8.cmd' : '菜单按 1') + ' 再次唤醒同一实例，服务与窗口均未重复创建')
     }
     await p.screenshot({ path: join(temp, `window-${round}.png`) })
     console.log(`通过：启动 ${round} · 根 dist 一致 · 试用开关${round === 1 ? '初始关闭后手动打开' : '保留'}`)

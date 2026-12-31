@@ -43,7 +43,10 @@ try {
   const load=await add(count,true);assert.match(load.status,/目录已更新/)
   const invalid=await add(1200,false);assert.match(invalid.status,/目录格式不符/)
   await page.getByText(`本机离线目录 · ${count} 条`,{exact:true}).waitFor()
-  await click('关闭设置');await click('影视书架');await click('小说')
+  await click('关闭设置')
+  await page.getByRole('navigation', {name:'主导航'}).getByRole('button', {name:'发现',exact:true}).click()
+  await page.getByRole('group', {name:'作品分类'}).getByRole('button', {name:'小说',exact:true}).click()
+  await click('小说分类查找')
   const times=[]
   for (let i=0;i<10;i++) {
     const index=count-i*29

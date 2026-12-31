@@ -384,7 +384,7 @@ async function runOne(test, { browser, chromium, origin, dir, images, index }) {
     })
     p = ctx.pages()[0] ?? await ctx.newPage()
     // 只在并发编辑场景预开同一临时资料库的第二个空页；随后仍拒绝所有意外弹出页。
-    if (id === 'U4-stale') peer = await ctx.newPage()
+    if (id === 'U4-stale' || id === 'R8-concurrent' || id === 'R8-catalog') peer = await ctx.newPage()
     ctx.on('page', popup => { report.errors.push('非预期新窗口'); void popup.close() })
     for (const page of ctx.pages()) {
       page.on('pageerror', e => report.errors.push(format(e)))

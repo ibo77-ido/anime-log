@@ -98,7 +98,8 @@ export function Hero({ n }: { n: VisibleWork }) {
 
 export function Jump({ n, sub, compact = false }: { n: VisibleWork; sub?: string; compact?: boolean }) {
   const { choose, reveal, current } = useGraph()
-  return <button className="wn-jump" aria-current={n.id === current || undefined} onClick={() => n.locked ? reveal(n.id) : choose(n.id)}>
+  return <button className="wn-jump" aria-current={n.id === current || undefined} data-wn-focus={'node:' + n.id}
+    onClick={() => n.locked ? reveal(n.id) : choose(n.id)}>
     <Art n={n} key={n.id} />
     <span>{n.title}{(!compact || n.locked) && <small>{n.locked ? '防剧透 · 点此揭示' : sub || meta(n)}</small>}</span>
     {n.locked ? <Eye size={16} /> : <ChevronRight size={16} />}
@@ -112,7 +113,7 @@ export function Nearby({ edges, heading, compact }: { edges: Edge[]; heading: st
   return <section className="wn-near">
     <h4>{heading} <small>{edges.length}</small></h4>
     {edges.slice(0, limit).map(e => <div key={e.id} className="wn-link" data-band={edgeStyle[e.kind].band}>
-      <button className="wn-pill" title="查看关系依据" onClick={() => inspect(e)}>{edgeLabel(e.kind, e.to === current)}</button>
+      <button className="wn-pill" title="查看关系依据" data-wn-focus={'nearby:' + e.id} onClick={() => inspect(e)}>{edgeLabel(e.kind, e.to === current)}</button>
       <Jump n={works.get(opposite(e, current))!} compact={compact} />
     </div>)}
     {edges.length > limit && <button className="wn-soft" onClick={() => setLimit(limit + 20)}>再看 {Math.min(edges.length - limit, 20)} 项</button>}
@@ -123,10 +124,16 @@ export function Direction({ edge }: { edge: Edge }) {
   const { works } = useGraph()
   const [a, b] = readingEnds(edge)
   const label = edgeLabel(edge.kind, a === edge.to)
+  const end = (id: NodeKey) => {
+    const work = works.get(id)
+    return <span><span className="wn-end-title">{work?.title}</span>
+      {work?.level === 'record' && !work.locked && work.edition && <small className="wn-end-edition">{work.edition}</small>}
+    </span>
+  }
   return <span className="wn-direction" data-band={edgeStyle[edge.kind].band}>
-    <span>{works.get(a)?.title}</span>
+    {end(a)}
     <strong>{label}{edge.kind === 'personal' ? <ArrowLeftRight size={15}/> : <ArrowRight size={15}/>}</strong>
-    <span>{works.get(b)?.title}</span>
+    {end(b)}
   </span>
 }
 

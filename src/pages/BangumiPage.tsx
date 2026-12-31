@@ -1,9 +1,11 @@
+import { useSearchComposition } from '@/lib/useSearchComposition'
 import AskAssistant from '@/components/AskAssistant'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { BiliItem, SeasonRow } from '@/types'
-import { popularAsItem } from '@/lib/watchPlanner'
-import { bangumiIndex, queryIssue, type Version } from '@/lib/discovery'
+import { bangumiCandidate } from '@/lib/watchPlanner'
+import { mediaQuery, publicQueryIssue, queryIssue } from '@/lib/mediaQuery'
+import { bangumiIndex, type Version } from '@/lib/discovery'
 import { currentPreview, previewBangumi } from '@/lib/discoverySearch'
 import type { LocalKey } from '@/lib/r7'
 import '@/components/discovery.css'
@@ -159,6 +161,7 @@ export default function BangumiPage({ onBack, rows = [], onOpen, onCollect }: Ba
   const [calendarError, setCalendarError] = useState<string | null>(null)
   const [genre, setGenre] = useState<string | null>(initial?.genre ?? null)
   const [offset, setOffset] = useState(initial?.offset ?? 0)
+  const ime = useSearchComposition()
   const [query, setQuery] = useState(initial?.query ?? '')
   const [keyword, setKeyword] = useState(initial?.keyword ?? '')
   const [results, setResults] = useState<Results | null>(initial?.results ?? null)
@@ -181,10 +184,10 @@ export default function BangumiPage({ onBack, rows = [], onOpen, onCollect }: Ba
       return
     }
     checking.current = true
-    if (!preview) resume = { view, dayId, genre, offset, query, keyword, results, days, channelHero, top: window.scrollY }
+    if (!preview) resume = { view, dayId, genre, offset, query: queryIssue(query) ? '' : query, keyword, results, days, channelHero, top: window.scrollY }
     setSubject(null)
     if (version) onOpen?.(version.id)
-    else onCollect?.({ ...popularAsItem(card), yearSeason: card.date?.slice(0, 4) ?? null, tags: card.tags })
+    else onCollect?.(bangumiCandidate(card))
     window.setTimeout(() => { checking.current = false }, 400)
   }
   const calendarAbort = useRef<AbortController | null>(null)
@@ -235,9 +238,13 @@ export default function BangumiPage({ onBack, rows = [], onOpen, onCollect }: Ba
     try {
       const data = tag != null
         ? await fetchBgmTags(genre ? [tag, genre] : tag ? [tag] : [], offset, task.signal)
-        : await fetchBgmSearch(keyword, task.signal)
+        : await fetchBgmSearch(mediaQuery('movie', keyword).title, task.signal)
       if (task.signal.aborted) return
-      showPage(data)
+      const year = mediaQuery('movie', keyword).year
+      if (tag == null && year) {
+        const items = data.items.filter(card => card.date?.slice(0, 4) === year)
+        showPage({ total: items.length, items })
+      } else showPage(data)
       if (tag != null) void writeBrowseCache(browseKey, data.total, data.items)
     } catch (error) {
       if (!task.signal.aborted) setResults({ key: browseKey, total: cached?.total ?? 0, items: cached?.items ?? [], error: errorText(error) })
@@ -291,12 +298,13 @@ export default function BangumiPage({ onBack, rows = [], onOpen, onCollect }: Ba
           </div>
           <form className="bgm-search" role="search" onSubmit={(event) => {
             event.preventDefault()
-            const message = queryIssue(query.trim())
+            if (ime.active()) return
+            const message = publicQueryIssue('anime', query.trim())
             if (message) setIssue(message)
             else { setKeyword(query.trim()); changeView('search') }
           }}>
             <button type="submit" className="bgm-icon" aria-label="搜索" title="搜索"><Search size={19} /></button>
-            <input type="search" maxLength={100} aria-label="搜索番名" placeholder="搜索番名" value={query} onChange={(event) => setQuery(event.target.value)} />
+            <input type="search" {...ime.events} onKeyDown={ime.guard} autoComplete="off" maxLength={100} aria-label="搜索番名" placeholder="搜索番名" value={query} onChange={(event) => setQuery(event.target.value)} />
             {query && <button type="button" className="bgm-icon" aria-label="清除搜索" title="清除搜索" onClick={() => view === 'search' ? changeView('home') : setQuery('')}><X size={16} /></button>}
           </form>
           <a className="bgm-external bgm-icon" href={bangumiHomeUrl()} target="_blank" rel="noopener noreferrer" title="打开 Bangumi 外站" aria-label="打开 Bangumi 外站"><ArrowUpRight size={21} /></a>

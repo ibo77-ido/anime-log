@@ -217,8 +217,7 @@ export const assistantBindings = [
   }),
   bindAction(openWorkEditor, (args, context) => candidates(args, context, row =>
     args.editor === 'related' ? relatedWorks(row, context) : handoff(`${editorNames[args.editor]} · ${assistantSeasonTitle(row)}`, { kind: 'editor', editor: args.editor, row }, context))),
-  bindAction(editWork, (args, context) => candidates(args, context, row => prepareWorkEdit(args, row,
-    context.rows.filter(entry => entry.work.id === row.work.id).sort((a, b) => a.season.order - b.season.order).map(entry => entry.season.id)))),
+  bindAction(editWork, (args, context) => candidates(args, context, row => prepareWorkEdit(args, row, context.rows))),
   bindAction(inspectWork, ({ operation, ...target }, context) => {
     const found = assistantMatches(context.rows, target.title, target.season)
     if (found.length !== 1) return candidates(target, context, row => operation === 'related' ? relatedWorks(row, context) : handoff(`查看${assistantTitle(row)}`, { kind: 'editor', editor: operation === 'history' ? 'history_date' : 'related', row }, context))
@@ -249,9 +248,9 @@ export const assistantBindings = [
       if (!targetInText(args, context.text) || !amount || args.delta !== asNumber(amount[2]) * (/^(多|加|[+＋])/.test(amount[1]) ? 1 : -1)) return unresolved
     }
     return candidates(args, context, row => {
-      const plan = makeProgressPlan(args, row)
+      const plan = makeProgressPlan(args, row, context.rows)
       const details = [`已看 ${plan.from} 集 → ${plan.to} 集`, '按今天的操作记录观看进度。']
-      if (plan.ending) details.push('到达末集后，等待 3 秒转为看完。如果下一季在想看，也会转为在追。')
+      if (plan.continuation) details.push(plan.continuation.detail)
       return { kind: 'confirm', message: plan.title, confirmation: { details, commit: () => executeProgressPlan(plan) } }
     })
   }),

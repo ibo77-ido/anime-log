@@ -9,7 +9,7 @@ import { parseArgs } from 'node:util'
 const root = 'logs/media-lab/pwa'
 const mime = { '.js':'text/javascript', '.css':'text/css', '.png':'image/png', '.webmanifest':'application/manifest+json', '.html':'text/html; charset=utf-8' }
 const fixed = ['index.html','manifest.webmanifest','sw.js','icon-192.png','icon-512.png','apple-touch-icon.png']
-export async function openPwa(dir = root) {
+export async function openPwa(dir = root, port = 0) {
   const assets = (await readdir(join(dir,'assets'),{withFileTypes:true}))
     .filter(e=>e.isFile() && /^[\w.-]+-[\w-]{8}\.(?:css|js)$/.test(e.name)).map(e=>'assets/'+e.name)
   const files = new Map()
@@ -24,7 +24,7 @@ export async function openPwa(dir = root) {
     res.writeHead(200,{'Content-Type':mime[extname(url)],'X-Content-Type-Options':'nosniff','Cache-Control':'no-cache'})
     res.end(req.method==='HEAD' ? undefined : files.get(url))
   })
-  server.listen(0,'127.0.0.1')
+  server.listen(port,'127.0.0.1')
   await once(server,'listening')
   return { entry, port:server.address().port, close:()=>{server.close();server.closeAllConnections()} }
 }

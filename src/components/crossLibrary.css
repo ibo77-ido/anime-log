@@ -5,19 +5,59 @@
   height: 100%;
   min-width: 0;
   min-height: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  /* 动画回执在全局浮层，书架回执占独立一行；两者都不盖住列表。 */
+  padding-bottom: var(--r7-toast-space, 0px);
   container: library / inline-size;
   color: var(--text);
-  scroll-padding: 0 0 10px;
-  overflow-anchor: none;
 }
-.cl-card :is(button, select) { scroll-margin-top: 58px; }
-.cl-content {
+.cl-card :is(button, select) { scroll-margin-top: 60px; }
+.cl-layout {
+  flex: 1 1 0%;
+  min-height: 0;
+  display: flex;
   width: min(100%, 1580px);
   margin-inline: auto;
-  padding: 8px clamp(8px, 2.2cqi, 32px) calc(28px + env(safe-area-inset-bottom));
 }
+.cl-content {
+  flex: 1 1 0%;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-bottom: 10px;
+  overflow-anchor: none;
+  padding: 0 clamp(8px, 2.2cqi, 32px) calc(28px + env(safe-area-inset-bottom));
+}
+.cl-layout.is-split .cl-content { container: library / inline-size; }
+.cl-layout.is-split .cl-list { grid-template-columns: minmax(0, 1fr); }
+.cl-layout.is-split .cl-card-actions { flex-direction: column; }
+.cl-layout.is-split .cl-card-actions select { width: 100px; }
+.cl-preview {
+  flex: 1 1 0%;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 10px clamp(8px, 2.2cqi, 32px) 16px;
+  padding: 10px clamp(14px, 2.2cqi, 32px) 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+.cl-layout.is-split .cl-preview { flex: 0 0 40%; margin-left: 0; }
+.cl-preview .cl-return { padding-inline: 0 10px; color: var(--accent); }
+.cl-preview small { color: var(--text-2); font-size: 14px; }
+.cl-bookmark, .cl-entry-position, .cl-entry-launch { display: grid; gap: 8px; margin: 18px 0; }
+.cl-bookmark h2 { font-size: 24px; line-height: 1.35; margin: 0; }
+.cl-bookmark span { color: var(--text-2); }
+.cl-entry-position { padding: 16px; background: var(--accent-soft); border-radius: var(--radius); }
+.cl-entry-position strong { font-size: 20px; font-variant-numeric: tabular-nums; color: var(--accent); }
+.cl-entry-position .cl-primary { margin-top: 6px; }
+.cl-entry-launch h3 { display: flex; gap: 6px; align-items: center; font-size: 16px; margin: 0; }
+.cl-entry-launch .mr-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.cl-entry-launch .mr-options button { min-height: 44px; background: var(--surface-2); }
 .cl-library :is(button, select), .cl-tools :is(button, select, summary) {
   border-radius: 10px;
   min-height: 44px;
@@ -69,6 +109,7 @@
   z-index: 2;
   justify-content: space-between;
   margin-bottom: 4px;
+  padding-top: 8px;
   padding-bottom: 4px;
   background: var(--bg);
 }
@@ -166,10 +207,8 @@
 .cl-empty { display: flex; align-items: center; flex-direction: column; gap: 12px; padding: 28px 8px; color: var(--muted); }
 .cl-empty strong { color: var(--text); }
 .cl-notice {
-  position: sticky;
-  z-index: 1;
-  bottom: calc(10px + env(safe-area-inset-bottom) + var(--r7-toast-space, 0px));
-  margin-bottom: var(--r7-toast-space, 0px);
+  flex: none;
+  margin-block: 4px 6px;
   background: var(--sheet);
   border: 1px solid var(--line-strong);
   box-shadow: 0 5px 24px #0002;
@@ -201,7 +240,8 @@
   .cl-toolbar, .cl-view-controls { gap: 2px; }
   .cl-view-controls select { width: 94px; padding-inline: 4px; }
   .cl-view-controls > button[aria-label^="筛选和排序"] { padding-inline: 3px; gap: 3px; }
-  .cl-card { padding: 6px 7px; gap: 5px; }
+  .cl-card { padding: 4px 7px; gap: 5px; }
+  .cl-list:not(.cl-wall) { row-gap: 6px; }
   .cl-card .tile-cover { width: 42px; }
   .cl-library .cl-summary { gap: 8px; }
   .cl-resume { grid-template-columns: auto minmax(0, 1fr); gap: 0; padding-bottom: 8px; }
@@ -209,8 +249,13 @@
   /* 仅有平台选择器时不另起整行。有首选时完整保留两个独立按钮。 */
   .cl-resume:not(.is-folded):not(:has(.mr-go)) {
     grid-template-columns: 44px minmax(0, 1fr) auto;
-    padding: 5px 7px 5px 0;
+    padding: 3px 7px 3px 0;
   }
+  .cl-resume > button + button { padding-block: 2px; }
+  .cl-resume > button + button strong { display: block; }
+  .cl-resume > button + button small { display: inline; }
+  .cl-resume .cl-resume-position::before { content: ' · '; }
+  .cl-count { margin-block: 2px; }
   .cl-resume:not(.is-folded):not(:has(.mr-go)) > button:first-child span { display: none; }
   .cl-resume:not(:has(.mr-go)) .cl-continue { display: inline; color: var(--accent); font-size: 12px; }
   .cl-resume:not(:has(.mr-go)) .mr-options { grid-column: auto; }
@@ -239,11 +284,30 @@
   .cl-library button:not(:disabled):hover, .cl-tools button:not(:disabled):hover { box-shadow: inset 0 0 0 60vmax #78898418; }
 }
 @media (max-height: 640px) {
+  .cl-preview { margin-block: 4px 8px; padding-block: 4px 8px; }
+  .cl-bookmark, .cl-entry-position, .cl-entry-launch { margin: 8px 0; gap: 4px; }
+  .cl-entry-position { padding: 10px 12px; }
+  .cl-entry-position .cl-primary { margin-top: 0; }
+  .cl-bookmark h2 { font-size: 21px; }
+  .cl-entry-launch:not(:has(.mr-go)) { grid-template-columns: minmax(0, 1fr) auto; }
+  .cl-entry-launch:not(:has(.mr-go)) .mr-options { grid-column: 2; grid-row: 1 / 3; align-self: center; }
   @container library (max-width: 620px) {
     .cl-wall .tile-cover { width: min(100%, 64px); align-self: center; }
     .cl-wall .cl-summary { gap: 4px; }
     .cl-wall .cl-copy { gap: 0; }
     .cl-wall .cl-card { padding: 4px 6px; }
-    .cl-count { margin-block: 4px; }
+  }
+}
+/* 横向短窗仍是一页详情，利用标题旁的空位显示进度和编辑入口。 */
+@media (max-height: 540px) {
+  @container library (min-width: 620px) {
+    .cl-layout:not(.is-split) .cl-preview {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 16px;
+      align-content: start;
+    }
+    .cl-preview .cl-return { grid-column: 1 / -1; justify-self: start; }
+    .cl-entry-position { grid-column: 2; grid-row: 2 / 4; align-self: start; }
   }
 }
